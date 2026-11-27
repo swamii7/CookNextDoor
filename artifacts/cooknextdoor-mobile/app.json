@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Cook Next Door",
-    "slug": "cooknextdoor-mobile",
+    "slug": "cooknextdoor",
     "version": "0.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
