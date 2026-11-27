@@ -49,6 +49,18 @@
         {
           "locationWhenInUsePermission": "Cook Next Door uses your location only when you ask to find nearby dishes and community shares. Your precise location is never shared with chefs."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "packagingOptions": {
+              "pickFirst": [
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+              ]
+            }
+          }
+        }
       ]
     ],
     "experiments": {
