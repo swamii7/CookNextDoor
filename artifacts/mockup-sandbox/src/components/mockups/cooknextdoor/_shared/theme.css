@@ -1,0 +1,26 @@
+:root {
+  --cnd-red: #B23A2E;
+  --cnd-red-deep: #8F2E24;
+  --cnd-cream: #FAF3E7;
+  --cnd-cream-deep: #F3E8D3;
+  --cnd-blue: #2F5A78;
+  --cnd-gold: #D69A2D;
+  --cnd-ink: #2A2420;
+  --cnd-ink-soft: #7C7065;
+  --cnd-sage: #6F8C5A;
+  --cnd-surface: #FFFFFF;
+  --cnd-line: #EADCC6;
+}
+
+.cnd-app {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--cnd-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cnd-display {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+.cnd-scroll::-webkit-scrollbar { display: none; }
+.cnd-scroll { scrollbar-width: none; -ms-overflow-style: none; }

@@ -1,0 +1,2113 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Cook Next Door API — hyperlocal home-chef marketplace
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dishes
+    description: Dish discovery and menu management
+  - name: chefs
+    description: Chef profiles, dashboards and earnings
+  - name: orders
+    description: Customer orders and chef fulfillment
+  - name: notifications
+    description: In-app notifications for chefs and customers
+paths:
+  /auth/test/session:
+    get:
+      operationId: getTestAuthSession
+      responses:
+        "200":
+          description: Development authentication status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestAuthSession"
+  /auth/test/login:
+    post:
+      operationId: loginTestAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestLoginInput"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestAuthSession"
+        "400":
+          description: Invalid input
+        "401":
+          description: Incorrect credentials
+        "403":
+          description: Origin not allowed
+        "404":
+          description: Test login disabled
+        "429":
+          description: Too many attempts
+  /auth/test/logout:
+    post:
+      operationId: logoutTestAccount
+      responses:
+        "204":
+          description: Session revoked
+        "403":
+          description: Origin not allowed
+  /auth/mobile/sms/status:
+    get:
+      operationId: getMobileSmsStatus
+      responses:
+        "200":
+          description: SMS login availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileSmsStatus"
+  /auth/mobile/sms/request:
+    post:
+      operationId: requestMobileSmsCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileSmsPhone"
+      responses:
+        "400":
+          description: Invalid phone number
+        "503":
+          description: SMS provider not configured; no code sent
+  /auth/mobile/sms/verify:
+    post:
+      operationId: verifyMobileSmsCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileSmsVerification"
+      responses:
+        "400":
+          description: Invalid verification input
+        "503":
+          description: SMS verification not configured; no session issued
+  /market/kitchens:
+    $ref: './marketplace.json#/paths/~1market~1kitchens'
+  /market/test-analytics:
+    $ref: './marketplace.json#/paths/~1market~1test-analytics'
+  /market/profile:
+    $ref: './marketplace.json#/paths/~1market~1profile'
+  /market/addresses:
+    $ref: './marketplace.json#/paths/~1market~1addresses'
+  /market/addresses/{id}:
+    $ref: './marketplace.json#/paths/~1market~1addresses~1{id}'
+  /market/favorites:
+    $ref: './marketplace.json#/paths/~1market~1favorites'
+  /market/favorites/{id}:
+    $ref: './marketplace.json#/paths/~1market~1favorites~1{id}'
+  /market/kitchens/{id}:
+    $ref: './marketplace.json#/paths/~1market~1kitchens~1{id}'
+  /market/kitchens/{id}/slots:
+    $ref: './marketplace.json#/paths/~1market~1kitchens~1{id}~1slots'
+  /market/kitchens/{id}/tiffin-plans:
+    $ref: './marketplace.json#/paths/~1market~1kitchens~1{id}~1tiffin-plans'
+  /market/chef/tiffin-plans:
+    $ref: './marketplace.json#/paths/~1market~1chef~1tiffin-plans'
+  /market/chef/tiffin-plans/{id}:
+    $ref: './marketplace.json#/paths/~1market~1chef~1tiffin-plans~1{id}'
+  /market/chef/tiffin-schedule:
+    $ref: './marketplace.json#/paths/~1market~1chef~1tiffin-schedule'
+  /market/tiffin-subscriptions:
+    $ref: './marketplace.json#/paths/~1market~1tiffin-subscriptions'
+  /market/tiffin-subscriptions/{id}/cancel:
+    $ref: './marketplace.json#/paths/~1market~1tiffin-subscriptions~1{id}~1cancel'
+  /market/test-orders:
+    $ref: './marketplace.json#/paths/~1market~1test-orders'
+  /market/test-orders/{id}:
+    $ref: './marketplace.json#/paths/~1market~1test-orders~1{id}'
+  /market/test-orders/{id}/review:
+    $ref: './marketplace.json#/paths/~1market~1test-orders~1{id}~1review'
+  /market/reviews:
+    $ref: './marketplace.json#/paths/~1market~1reviews'
+  /market/reviews/{id}/reply:
+    $ref: './marketplace.json#/paths/~1market~1reviews~1{id}~1reply'
+  /market/reviews/{id}/report:
+    $ref: './marketplace.json#/paths/~1market~1reviews~1{id}~1report'
+  /market/support:
+    $ref: './marketplace.json#/paths/~1market~1support'
+  /market/support/{id}:
+    $ref: './marketplace.json#/paths/~1market~1support~1{id}'
+  /admin/market/support:
+    $ref: './marketplace.json#/paths/~1admin~1market~1support'
+  /admin/market/support/{id}:
+    $ref: './marketplace.json#/paths/~1admin~1market~1support~1{id}'
+  /admin/market/reviews:
+    $ref: './marketplace.json#/paths/~1admin~1market~1reviews'
+  /admin/market/reviews/{id}:
+    $ref: './marketplace.json#/paths/~1admin~1market~1reviews~1{id}'
+  /admin/fssai-licenses:
+    get:
+      operationId: listFssaiLicenses
+      tags: [chefs]
+      responses:
+        "200":
+          description: Licence records for admin review
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FssaiLicense"
+  /admin/fssai-licenses/{id}:
+    patch:
+      operationId: updateFssaiLicense
+      tags: [chefs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FssaiLicenseInput"
+      responses:
+        "200":
+          description: Saved licence record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FssaiLicense"
+  /availability-alerts:
+    get:
+      operationId: listAvailabilityAlerts
+      tags: [notifications]
+      responses:
+        "200":
+          description: Your nearby-chef alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityAlert"
+    post:
+      operationId: subscribeAvailabilityAlert
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityAlertInput"
+      responses:
+        "200":
+          description: Subscription saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityAlert"
+  /availability-alerts/{id}:
+    delete:
+      operationId: cancelAvailabilityAlert
+      tags: [notifications]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Alert cancelled
+  /storage/uploads/request-url:
+    post:
+      operationId: requestDishUploadUrl
+      tags: [dishes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DishPhotoUploadInput"
+      responses:
+        "200":
+          description: Upload destination
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadURL, objectPath]
+                properties:
+                  uploadURL:
+                    type: string
+                  objectPath:
+                    type: string
+  /storage/uploads/complete:
+    post:
+      operationId: completeDishUpload
+      tags: [dishes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DishPhotoCompleteInput"
+      responses:
+        "200":
+          description: Verified photo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [objectPath]
+                properties:
+                  objectPath:
+                    type: string
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dishes:
+    get:
+      operationId: listDishes
+      tags: [dishes]
+      summary: List published dishes for discovery
+      parameters:
+        - name: cuisine
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A list of dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dish"
+    post:
+      operationId: createDish
+      tags: [dishes]
+      summary: Create a dish (chef menu upload)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DishInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dish"
+
+  /dishes/{id}:
+    get:
+      operationId: getDish
+      tags: [dishes]
+      summary: Get a single dish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The dish
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dish"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateDish
+      tags: [dishes]
+      summary: Update a dish (price, quantity, availability, publish)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DishUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dish"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDish
+      tags: [dishes]
+      summary: Delete a dish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /chefs:
+    get:
+      operationId: listChefs
+      tags: [chefs]
+      summary: List chefs
+      responses:
+        "200":
+          description: A list of chefs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chef"
+
+  /chef/apply:
+    post:
+      operationId: applyAsChef
+      tags: [chefs]
+      summary: Submit a chef application for the signed-in user (open enrollment approves immediately)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChefApplicationInput"
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefApplicationResult"
+        "400":
+          description: Invalid application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: An application already exists for this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /chef/me:
+    get:
+      operationId: getChefSession
+      tags: [chefs]
+      summary: Get the signed-in customer's chef application status
+      responses:
+        "200":
+          description: Chef application status for the signed-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefSession"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /chefs/{id}:
+    get:
+      operationId: getChef
+      tags: [chefs]
+      summary: Get a chef profile with today's menu
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The chef
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /chefs/{id}/dishes:
+    get:
+      operationId: listChefDishes
+      tags: [chefs]
+      summary: List all dishes for a chef (including unpublished)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A list of dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dish"
+
+  /chefs/{id}/orders:
+    get:
+      operationId: listChefOrders
+      tags: [chefs]
+      summary: List orders for a chef
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A list of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /chefs/{id}/summary:
+    get:
+      operationId: getChefSummary
+      tags: [chefs]
+      summary: Chef dashboard summary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefSummary"
+
+  /chefs/{id}/earnings:
+    get:
+      operationId: getChefEarnings
+      tags: [chefs]
+      summary: Chef earnings detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Earnings detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefEarnings"
+
+  /chefs/{id}/profile:
+    get:
+      operationId: getChefProfile
+      tags: [chefs]
+      summary: Get the chef's private kitchen profile (auth required)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The chef's private profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateChefProfile
+      tags: [chefs]
+      summary: Update the chef's kitchen location and pickup details (auth required)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChefProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefProfile"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /geo/search:
+    get:
+      operationId: searchLocations
+      tags: [geo]
+      summary: Look up an address or place name (geocoding)
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeoResult"
+
+  /waitlist:
+    post:
+      operationId: joinWaitlist
+      tags: [geo]
+      summary: Join the waitlist for an area with no chefs yet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaitlistInput"
+      responses:
+        "201":
+          description: Added to waitlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /community:
+    get:
+      operationId: listCommunityPosts
+      tags: [community]
+      summary: List available community food posts
+      responses:
+        "200":
+          description: Available community food posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityPost"
+    post:
+      operationId: createCommunityPost
+      tags: [community]
+      summary: Share free food with the community (signed-in users only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPost"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /community/{id}/status:
+    patch:
+      operationId: updateCommunityPostStatus
+      tags: [community]
+      summary: Mark a community post as claimed or removed (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPost"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Not the owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List the customer's orders
+      responses:
+        "200":
+          description: A list of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order (creates a Stripe PaymentIntent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderCreated"
+        "400":
+          description: Invalid order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get a single order (tracking)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /orders/{id}/confirm-payment:
+    post:
+      operationId: confirmOrderPayment
+      tags: [orders]
+      summary: Verify the Stripe payment and mark the order as paid
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The order with updated payment status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "402":
+          description: Payment not completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /delivery/quote:
+    post:
+      operationId: getDeliveryQuote
+      tags: [orders]
+      summary: Get a courier delivery fee quote for an address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryQuoteInput"
+      responses:
+        "200":
+          description: The delivery quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryQuote"
+        "400":
+          description: Address can't be delivered to
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Delivery service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /stripe/config:
+    get:
+      operationId: getStripeConfig
+      tags: [stripe]
+      summary: Get the Stripe publishable key
+      responses:
+        "200":
+          description: Stripe client configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StripeConfig"
+
+  /orders/{id}/status:
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Advance an order's status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for the signed-in user
+      responses:
+        "200":
+          description: Notifications visible to the current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsResponse"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /notifications/mark-read:
+    post:
+      operationId: markNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as seen for the signed-in user
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required:
+                  - ok
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    TestLoginInput:
+      type: object
+      required: [loginId, password]
+      properties:
+        loginId: { type: string, minLength: 1, maxLength: 80 }
+        password: { type: string, minLength: 1, maxLength: 200 }
+        client: { type: string, enum: [web, native], default: web }
+    TestAuthUser:
+      type: object
+      required: [id, loginId, name, role]
+      properties:
+        id: { type: string }
+        loginId: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [chef, customer] }
+    TestAuthSession:
+      type: object
+      required: [enabled, user]
+      properties:
+        enabled: { type: boolean }
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/TestAuthUser"
+            - { type: "null" }
+        token: { type: ["string", "null"] }
+    MobileSmsStatus:
+      type: object
+      required: [enabled, message]
+      properties:
+        enabled:
+          type: boolean
+        message:
+          type: string
+    MobileSmsPhone:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          pattern: '^\+91[6-9][0-9]{9}$'
+          maxLength: 13
+    MobileSmsVerification:
+      type: object
+      required: [phone, code]
+      properties:
+        phone:
+          type: string
+          pattern: '^\+91[6-9][0-9]{9}$'
+          maxLength: 13
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          maxLength: 6
+    Notification:
+      type: object
+      required:
+        - id
+        - type
+        - title
+        - body
+        - link
+        - unread
+        - createdAt
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        link:
+          type: ["string", "null"]
+        unread:
+          type: boolean
+        createdAt:
+          type: string
+
+    NotificationsResponse:
+      type: object
+      required:
+        - notifications
+        - unreadCount
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unreadCount:
+          type: integer
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Chef:
+      type: object
+      required:
+        - id
+        - name
+        - tagline
+        - bio
+        - avatarImage
+        - coverImage
+        - rating
+        - ratingCount
+        - verified
+        - mealsSold
+        - yearsCooking
+        - avgPrepMinutes
+        - pickupArea
+        - approxLat
+        - approxLng
+        - kitchenVerified
+        - idVerified
+        - foodHandlerCertified
+      properties:
+        approxLat:
+          type: ["number", "null"]
+        approxLng:
+          type: ["number", "null"]
+        id:
+          type: integer
+        name:
+          type: string
+        kitchenName:
+          type: string
+        tagline:
+          type: string
+        bio:
+          type: string
+        avatarImage:
+          type: string
+        coverImage:
+          type: string
+        rating:
+          type: number
+        ratingCount:
+          type: integer
+        verified:
+          type: boolean
+        mealsSold:
+          type: integer
+        yearsCooking:
+          type: integer
+        avgPrepMinutes:
+          type: integer
+        pickupArea:
+          type: string
+        kitchenVerified:
+          type: boolean
+        idVerified:
+          type: boolean
+        foodHandlerCertified:
+          type: boolean
+
+    ChefApplicationInput:
+      type: object
+      required: [name, contactEmail, address, lat, lng, phone]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        kitchenName: { type: string, maxLength: 100 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        tagline: { type: string, maxLength: 120 }
+        bio: { type: string, maxLength: 1000 }
+        yearsCooking: { type: integer, minimum: 0, maximum: 80 }
+        address: { type: string, minLength: 5, maxLength: 200 }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        pickupArea: { type: string, maxLength: 120 }
+        pickupInstructions: { type: string, maxLength: 500 }
+        phone: { type: string, minLength: 1, maxLength: 30, description: "Indian phone; the server normalises to E.164." }
+        foodHandlerCertified: { type: boolean }
+    ChefApplicationResult:
+      type: object
+      required: [chefId, status]
+      properties:
+        chefId: { type: integer }
+        status: { type: string }
+    ChefSession:
+      type: object
+      required:
+        - status
+      properties:
+        chefId:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+            - none
+            - pending
+            - rejected
+            - approved
+
+    ChefDetail:
+      type: object
+      required:
+        - id
+        - name
+        - tagline
+        - bio
+        - avatarImage
+        - coverImage
+        - rating
+        - ratingCount
+        - verified
+        - mealsSold
+        - yearsCooking
+        - avgPrepMinutes
+        - pickupArea
+        - approxLat
+        - approxLng
+        - kitchenVerified
+        - idVerified
+        - foodHandlerCertified
+        - dishes
+      properties:
+        approxLat:
+          type: ["number", "null"]
+        approxLng:
+          type: ["number", "null"]
+        id:
+          type: integer
+        name:
+          type: string
+        kitchenName:
+          type: string
+        tagline:
+          type: string
+        bio:
+          type: string
+        avatarImage:
+          type: string
+        coverImage:
+          type: string
+        rating:
+          type: number
+        ratingCount:
+          type: integer
+        verified:
+          type: boolean
+        mealsSold:
+          type: integer
+        yearsCooking:
+          type: integer
+        avgPrepMinutes:
+          type: integer
+        pickupArea:
+          type: string
+        kitchenVerified:
+          type: boolean
+        idVerified:
+          type: boolean
+        foodHandlerCertified:
+          type: boolean
+        dishes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dish"
+
+    AvailabilityAlertInput:
+      type: object
+      required: [area, lat, lng]
+      properties:
+        area:
+          type: string
+          minLength: 1
+          maxLength: 200
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+    AvailabilityAlert:
+      type: object
+      required: [id, area, lat, lng, active, notifiedAt]
+      properties:
+        id:
+          type: integer
+        area:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        active:
+          type: boolean
+        notifiedAt:
+          type: ["string", "null"]
+    DishPhotoUploadInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        size:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+    DishPhotoCompleteInput:
+      type: object
+      required: [objectPath]
+      properties:
+        objectPath:
+          type: string
+          maxLength: 200
+    Dish:
+      type: object
+      required:
+        - id
+        - chefId
+        - chefName
+        - chefAvatar
+        - chefVerified
+        - chefPickupArea
+        - chefApproxLat
+        - chefApproxLng
+        - name
+        - description
+        - price
+        - image
+        - cuisine
+        - spiceLevel
+        - allergens
+        - dietaryLabels
+        - isVegan
+        - quantityAvailable
+        - quantityTotal
+        - availabilityText
+        - readyTime
+        - restaurantComparePct
+        - rating
+        - ratingCount
+        - published
+      properties:
+        chefFssaiLicensed:
+          type: boolean
+        currency:
+          type: string
+          enum: [USD, INR]
+        chefPickupArea:
+          type: string
+        chefApproxLat:
+          type: ["number", "null"]
+        chefApproxLng:
+          type: ["number", "null"]
+        id:
+          type: integer
+        chefId:
+          type: integer
+        chefName:
+          type: string
+        chefKitchenName:
+          type: string
+        chefAvatar:
+          type: string
+        chefVerified:
+          type: boolean
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        cuisine:
+          type: string
+        category:
+          type: string
+          enum: [Breakfast, Fast Food, Snacks, Salads, Desserts, Meals]
+        spiceLevel:
+          type: string
+        allergens:
+          type: array
+          items:
+            type: string
+        dietaryLabels:
+          type: array
+          items:
+            type: string
+        isVegan:
+          type: boolean
+        quantityAvailable:
+          type: integer
+        quantityTotal:
+          type: integer
+        availabilityText:
+          type: string
+        readyTime:
+          type: string
+        restaurantComparePct:
+          type: integer
+        rating:
+          type: number
+        ratingCount:
+          type: integer
+        published:
+          type: boolean
+        ingredients:
+          type: ["string", "null"]
+        portionSize:
+          type: ["string", "null"]
+        preparationMinutes:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 1440
+        calories:
+          type: ["integer", "null"]
+
+    DishInput:
+      type: object
+      required:
+        - chefId
+        - name
+        - price
+        - cuisine
+        - spiceLevel
+        - quantityAvailable
+      properties:
+        currency:
+          type: string
+          enum: [USD, INR]
+        chefId:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        cuisine:
+          type: string
+        category:
+          type: string
+          enum: [Breakfast, Fast Food, Snacks, Salads, Desserts, Meals]
+        spiceLevel:
+          type: string
+        allergens:
+          type: array
+          items:
+            type: string
+        dietaryLabels:
+          type: array
+          items:
+            type: string
+        isVegan:
+          type: boolean
+        quantityAvailable:
+          type: integer
+        quantityTotal:
+          type: integer
+        availabilityText:
+          type: string
+        readyTime:
+          type: string
+        restaurantComparePct:
+          type: integer
+        ingredients:
+          type: string
+        portionSize:
+          type: ["string", "null"]
+          maxLength: 1000
+        preparationMinutes:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 1440
+        calories:
+          type: integer
+        published:
+          type: boolean
+
+    DishUpdate:
+      type: object
+      properties:
+        repriceReview:
+          type: object
+          required: [confirmed, originalPrice, originalCurrency]
+          properties:
+            confirmed:
+              type: boolean
+            originalPrice:
+              type: number
+            originalCurrency:
+              type: string
+              enum: [USD]
+        currency:
+          type: string
+          enum: [USD, INR]
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        cuisine:
+          type: string
+        category:
+          type: string
+          enum: [Breakfast, Fast Food, Snacks, Salads, Desserts, Meals]
+        spiceLevel:
+          type: string
+        allergens:
+          type: array
+          items:
+            type: string
+        dietaryLabels:
+          type: array
+          items:
+            type: string
+        isVegan:
+          type: boolean
+        quantityAvailable:
+          type: integer
+        quantityTotal:
+          type: integer
+        availabilityText:
+          type: string
+        readyTime:
+          type: string
+        restaurantComparePct:
+          type: integer
+        ingredients:
+          type: string
+        portionSize:
+          type: ["string", "null"]
+          maxLength: 1000
+        preparationMinutes:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 1440
+        calories:
+          type: integer
+        published:
+          type: boolean
+
+    OrderItem:
+      type: object
+      required:
+        - id
+        - name
+        - image
+        - quantity
+        - unitPrice
+      properties:
+        id:
+          type: integer
+        dishId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        image:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        spiceLevel:
+          type: ["string", "null"]
+
+    Order:
+      type: object
+      required:
+        - id
+        - chefId
+        - chefName
+        - chefAvatar
+        - customerName
+        - status
+        - fulfillment
+        - scheduledTime
+        - subtotal
+        - platformFee
+        - deliveryFee
+        - tip
+        - rewardsDiscount
+        - total
+        - placedAt
+        - items
+      properties:
+        currency:
+          type: string
+          enum: [USD, INR]
+        id:
+          type: integer
+        chefId:
+          type: integer
+        chefName:
+          type: string
+        chefAvatar:
+          type: string
+        customerName:
+          type: string
+        status:
+          type: string
+        fulfillment:
+          type: string
+        scheduledTime:
+          type: string
+        subtotal:
+          type: number
+        platformFee:
+          type: number
+        deliveryFee:
+          type: number
+        tip:
+          type: number
+        rewardsDiscount:
+          type: number
+        total:
+          type: number
+        placedAt:
+          type: string
+        allergyNote:
+          type: ["string", "null"]
+        pickupArea:
+          type: ["string", "null"]
+        pickupAddress:
+          type: ["string", "null"]
+        pickupInstructions:
+          type: ["string", "null"]
+        pickupLat:
+          type: ["number", "null"]
+        pickupLng:
+          type: ["number", "null"]
+        paymentStatus:
+          type: string
+        deliveryAddress:
+          type: ["string", "null"]
+        deliveryTrackingUrl:
+          type: ["string", "null"]
+        deliveryStatus:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    OrderCreated:
+      allOf:
+        - $ref: "#/components/schemas/Order"
+        - type: object
+          required:
+            - accessToken
+            - clientSecret
+          properties:
+            accessToken:
+              type: string
+            clientSecret:
+              type: ["string", "null"]
+
+    StripeConfig:
+      type: object
+      required:
+        - publishableKey
+      properties:
+        publishableKey:
+          type: string
+
+    ChefProfile:
+      type: object
+      required:
+        - chefId
+        - address
+        - lat
+        - lng
+        - approxLat
+        - approxLng
+        - pickupArea
+        - pickupInstructions
+        - phone
+      properties:
+        name:
+          type: string
+        tagline:
+          type: string
+        bio:
+          type: string
+        kitchenName:
+          type: string
+        chefId:
+          type: integer
+        address:
+          type: string
+        lat:
+          type: ["number", "null"]
+        lng:
+          type: ["number", "null"]
+        approxLat:
+          type: ["number", "null"]
+        approxLng:
+          type: ["number", "null"]
+        pickupArea:
+          type: string
+        pickupInstructions:
+          type: string
+        phone:
+          type: string
+
+    ChefProfileUpdate:
+      type: object
+      required:
+        - address
+        - lat
+        - lng
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        tagline:
+          type: string
+          maxLength: 160
+        bio:
+          type: string
+          maxLength: 2000
+        kitchenName:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+          minLength: 3
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        pickupArea:
+          type: string
+        pickupInstructions:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+
+    GeoResult:
+      type: object
+      required:
+        - label
+        - lat
+        - lng
+      properties:
+        label:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    WaitlistInput:
+      type: object
+      required:
+        - contact
+      properties:
+        contact:
+          type: string
+          minLength: 3
+        area:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    WaitlistResponse:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+
+    FssaiLicenseInput:
+      type: object
+      required: [fssaiLicenseNumber, fssaiValidUntil, fssaiVerified]
+      properties:
+        fssaiLicenseNumber:
+          type: string
+          maxLength: 14
+        fssaiValidUntil:
+          type: string
+          maxLength: 10
+        fssaiVerified:
+          type: boolean
+    FssaiLicense:
+      type: object
+      required: [id, name, kitchenName, fssaiLicenseNumber, fssaiValidUntil, fssaiVerified, eligible]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        kitchenName:
+          type: string
+        fssaiLicenseNumber:
+          type: string
+        fssaiValidUntil:
+          type: string
+        fssaiVerified:
+          type: boolean
+        eligible:
+          type: boolean
+    CommunityPost:
+      type: object
+      required:
+        - id
+        - posterName
+        - title
+        - description
+        - servings
+        - area
+        - pickupNote
+        - status
+        - createdAt
+        - isOwner
+      properties:
+        allergens:
+          type: array
+          items:
+            type: string
+        id:
+          type: integer
+        posterName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        servings:
+          type: integer
+        area:
+          type: string
+        pickupNote:
+          type: string
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum: [available, claimed, removed]
+        createdAt:
+          type: string
+        isOwner:
+          type: boolean
+        readyAt:
+          type: ["string", "null"]
+          format: date-time
+        endsAt:
+          type: ["string", "null"]
+          format: date-time
+
+    CommunityPostInput:
+      type: object
+      required:
+        - title
+      properties:
+        allergens:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        servings:
+          type: integer
+          minimum: 1
+          maximum: 100
+        area:
+          type: string
+          maxLength: 120
+        pickupNote:
+          type: string
+          maxLength: 200
+        lat:
+          type: number
+        lng:
+          type: number
+        posterName:
+          type: string
+          maxLength: 80
+        readyAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+
+    CommunityPostStatusUpdate:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [claimed, removed]
+
+    OrderItemInput:
+      type: object
+      required:
+        - dishId
+        - quantity
+      properties:
+        dishId:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+
+    OrderInput:
+      type: object
+      required:
+        - chefId
+        - fulfillment
+        - items
+      properties:
+        chefId:
+          type: integer
+        customerName:
+          type: string
+        fulfillment:
+          type: string
+        scheduledTime:
+          type: string
+        tip:
+          type: number
+          minimum: 0
+        applyRewards:
+          type: boolean
+        allergyNote:
+          type: string
+        deliveryAddress:
+          type: string
+        deliveryPhone:
+          type: string
+        expectedDeliveryFee:
+          type: number
+          description: The delivery fee the customer saw; order creation fails with 409 if the live quote differs.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItemInput"
+
+    DeliveryQuoteInput:
+      type: object
+      required:
+        - chefId
+        - dropoffAddress
+      properties:
+        chefId:
+          type: integer
+        dropoffAddress:
+          type: string
+
+    DeliveryQuote:
+      type: object
+      required:
+        - fee
+        - currency
+      properties:
+        fee:
+          type: number
+        currency:
+          type: string
+        durationMinutes:
+          type: ["integer", "null"]
+
+    OrderStatusUpdate:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+
+    EarningsPoint:
+      type: object
+      required:
+        - day
+        - val
+      properties:
+        day:
+          type: string
+        val:
+          type: number
+
+    Payout:
+      type: object
+      required:
+        - date
+        - amount
+        - status
+      properties:
+        date:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+
+    ChefSummary:
+      type: object
+      required:
+        - chefId
+        - chefName
+        - avatarImage
+        - ordersToday
+        - revenueToday
+        - rating
+        - mealsLeft
+        - mealsTotal
+        - mealsSold
+        - weeklyTotal
+        - weeklyEarnings
+        - availablePayout
+        - nextPayout
+        - actionNeeded
+      properties:
+        chefId:
+          type: integer
+        chefName:
+          type: string
+        avatarImage:
+          type: string
+        ordersToday:
+          type: integer
+        revenueToday:
+          type: number
+        rating:
+          type: number
+        mealsLeft:
+          type: integer
+        mealsTotal:
+          type: integer
+        mealsSold:
+          type: integer
+          description: Portions in completed, paid real orders across all time. Excludes test orders.
+        weeklyTotal:
+          type: number
+        weeklyEarnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarningsPoint"
+        availablePayout:
+          type: number
+        nextPayout:
+          type: string
+        actionNeeded:
+          type: integer
+
+    ChefEarnings:
+      type: object
+      required:
+        - chefId
+        - availableBalance
+        - nextPayout
+        - weeklyTotal
+        - monthlyTotal
+        - weeklyChart
+        - monthlyChart
+        - platformFeePct
+        - recentPayouts
+      properties:
+        chefId:
+          type: integer
+        availableBalance:
+          type: number
+        nextPayout:
+          type: string
+        weeklyTotal:
+          type: number
+        monthlyTotal:
+          type: number
+        weeklyChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarningsPoint"
+        monthlyChart:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarningsPoint"
+        platformFeePct:
+          type: integer
+        recentPayouts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payout"

@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/mobile/"
+title = "Cook Next Door"
+description = "Cook Next Door for Android and iPhone: neighbourhood home kitchens, community food sharing, test ordering and chef management. Shares the website backend; payment collection and payouts remain disabled."
+version = "1.0.0"
+id = "artifacts/cooknextdoor-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/mobile/" ]
+localPort = 21394
+
+[services.development]
+run = "pnpm --filter @workspace/cooknextdoor-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cooknextdoor-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/cooknextdoor-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "21394"
+BASE_PATH = "/mobile/"

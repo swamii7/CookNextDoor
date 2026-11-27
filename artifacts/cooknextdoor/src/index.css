@@ -1,0 +1,160 @@
+@layer theme, base, clerk, components, utilities;
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import "tailwindcss";
+@import '@clerk/themes/shadcn.css';
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-cnd-red: #B4532A; /* clay orange (brand CTA) */
+  --color-cnd-red-deep: #94421F;
+  --color-cnd-cream: #FAF6EC; /* warm ivory */
+  --color-cnd-cream-deep: #E3EBCF; /* soft pistachio */
+  --color-cnd-blue: #4A5427; /* deep olive */
+  --color-cnd-olive: #4A5427;
+  --color-cnd-pistachio: #E3EBCF;
+  --color-cnd-gold: #D9B26A; /* golden sand */
+  --color-cnd-ink: #2B211C; /* dark cocoa */
+  --color-cnd-ink-soft: #6E6157;
+  --color-cnd-sage: #6F8C5A;
+  --color-cnd-surface: #FFFDF8;
+  --color-cnd-line: #E6DEC9;
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: 43 63% 95%; /* ivory #FAF6EC */
+  --foreground: 20 21% 14%; /* cocoa #2B211C */
+  --heading: 73 37% 24%; /* olive #4A5427 */
+
+  --border: 43 36% 84%; /* #E6DEC9 */
+
+  --card: 43 100% 99%; /* #FFFDF8 */
+  --card-foreground: 20 21% 14%;
+  --card-border: 43 36% 84%;
+
+  --popover: 43 100% 99%;
+  --popover-foreground: 20 21% 14%;
+  --popover-border: 43 36% 84%;
+
+  --primary: 18 62% 44%; /* clay #B4532A, white text 4.97:1 */
+  --primary-foreground: 43 100% 99%;
+
+  --secondary: 77 41% 87%; /* pistachio #E3EBCF */
+  --secondary-foreground: 73 37% 20%; /* deep olive text */
+
+  --muted: 77 41% 87%;
+  --muted-foreground: 26 12% 39%; /* #6E6157 */
+
+  --accent: 39 59% 63%; /* golden sand #D9B26A */
+  --accent-foreground: 20 21% 14%; /* cocoa on sand */
+
+  --destructive: 6 59% 44%; /* semantic red #B23A2E (unchanged) */
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 43 36% 84%;
+  --ring: 18 62% 44%;
+
+  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --app-font-serif: 'Fraunces', Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --heading: 77 41% 87%;
+  --background: 24 13% 15%; /* ink */
+  --foreground: 38 55% 94%; /* cream */
+
+  --border: 29 10% 44%; /* inkSoft */
+  
+  --card: 24 13% 20%; /* ink lighter */
+  --card-foreground: 38 55% 94%; /* cream */
+  --card-border: 29 10% 44%; /* inkSoft */
+
+  --popover: 24 13% 20%; /* ink lighter */
+  --popover-foreground: 38 55% 94%; /* cream */
+  --popover-border: 29 10% 44%; /* inkSoft */
+
+  --primary: 18 62% 44%; /* clay with accessible white button text */
+  --primary-foreground: 0 0% 100%; /* white */
+
+  --secondary: 29 10% 44%; /* inkSoft */
+  --secondary-foreground: 40 52% 89%; /* creamDeep */
+
+  --muted: 29 10% 44%; /* inkSoft */
+  --muted-foreground: 37 47% 85%; /* line */
+
+  --accent: 39 59% 63%; /* sand */
+  --accent-foreground: 24 13% 15%; /* ink */
+
+  --destructive: 6 59% 44%; /* red */
+  --destructive-foreground: 0 0% 100%; /* white */
+
+  --input: 29 10% 44%; /* inkSoft */
+  --ring: 18 62% 50%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  h1, h2, h3 {
+    color: hsl(var(--heading, var(--foreground)));
+  }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

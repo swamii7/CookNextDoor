@@ -1,0 +1,436 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "XipvGM8tyEN3PKu4ZrsEx"
+uri = "file://.local/outputs/Cook-Next-Door-Local-Test-Logins.txt"
+type = "text"
+title = "Cook Next Door — Test Login Credentials"
+description = "Private download containing the login IDs and passwords for five customer accounts and five chef accounts. Do not share publicly."
+logical_id = "75e71fdb-9997-4b22-a9b3-fad895659a86"
+content_hash = "sha256:3e61f1c3670a82bd5a9a77d622fd788aef81db2119028ceaf3dcda854b400df1"
+size = 952
+mtime_ms = 1794834748984
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/75e71fdb-9997-4b22-a9b3-fad895659a86/d86e6e6e-b726-40cd-bb13-cb291d770579"
+storage_version_token = "1795170054989568"
+content_type = "text/plain"
+
+[[outputs]]
+id = "2UlAALv9h3Ql5ezzYs-gT"
+uri = "file://.local/outputs/Cook-Next-Door-Features-and-Improvements.pdf"
+type = "pdf"
+title = "Cook Next Door — Features & Improvements"
+description = "Six-page PDF covering existing customer and chef features, limitations, priority improvements and a phased launch roadmap."
+logical_id = "22527051-7815-4729-a280-8a2baeb19e2c"
+content_hash = "sha256:77ddbc0a4f826092970210297fb854a34ce9dbcaa59e32a50770425f372a0485"
+size = 14376
+mtime_ms = 1794846089739
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/22527051-7815-4729-a280-8a2baeb19e2c/6a5e573a-230c-4420-b0eb-0fdc7ce85a6a"
+storage_version_token = "1794846101045965"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "q5xxj2uh9naKtXs_mU6bY"
+uri = "file://.local/outputs/cook-next-door-play-icon-512.png"
+type = "image"
+title = "Google Play App Icon (512 × 512)"
+description = "Cook Next Door logo icon: PNG, 512 × 512 px, 50 KB, full square with no transparency."
+logical_id = "1a69e67d-6f63-4243-a687-de058ef252dd"
+content_hash = "sha256:22bd15141f2b43e885b46460885d6a6a2a209a87de25fa794c7a5caf9ed55a22"
+size = 50841
+mtime_ms = 1795700655500
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/1a69e67d-6f63-4243-a687-de058ef252dd/f20c6360-af55-4508-ad74-e67805b18745"
+storage_version_token = "1795700659007196"
+content_type = "image/png"
+
+[[outputs]]
+id = "fm6_1OtX0ot56hI5o38Ta"
+uri = "file://.local/outputs/cook-next-door-feature-graphic-1024x500.png"
+type = "image"
+title = "Google Play Feature Graphic (1024 × 500)"
+description = "Cook Next Door feature graphic: PNG, 1024 × 500 px, 72 KB, in the brand olive, ivory, pistachio and clay colours."
+logical_id = "2513f7c6-ab09-4876-bca5-4e9b795f14f8"
+content_hash = "sha256:dcb2e61dfa16ff15d0e1e01f4ec42122533bddd9183a976e5b0069cd18f5a2fc"
+size = 72079
+mtime_ms = 1795700770801
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/2513f7c6-ab09-4876-bca5-4e9b795f14f8/d1befe86-e388-4308-a954-5ed52d576c72"
+storage_version_token = "1795700777070731"
+content_type = "image/png"
+
+[[outputs]]
+id = "MbEtZ4iR8qo5e3fMfYdD3"
+uri = "file://.local/outputs/play-screenshot-1-discover.png"
+type = "image"
+title = "Screenshot 1 — Discover kitchens"
+description = "Home screen with location, search, Veg/Non-veg and category filters. 1080 × 1920 PNG."
+logical_id = "90f19ff3-f166-4962-ae83-d4f7aed58808"
+content_hash = "sha256:0e3ee2e51c3f5a82e139d85cb3879b11e52a609d0e46717fc50cf8dfd4003849"
+size = 545799
+mtime_ms = 1795701012419
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/90f19ff3-f166-4962-ae83-d4f7aed58808/8972aac2-d30e-4769-b784-a0c8bd73436d"
+storage_version_token = "1795701017233759"
+content_type = "image/png"
+
+[[outputs]]
+id = "a3seHEYrxzVOVXt_Px2BA"
+uri = "file://.local/outputs/play-screenshot-2-dish.png"
+type = "image"
+title = "Screenshot 2 — Dish details"
+description = "Mumbai Pav Bhaji dish page with price and Add to cart. 1080 × 1920 PNG."
+logical_id = "4aa06d60-d0fb-4df8-ad30-99c050505136"
+content_hash = "sha256:4e9ce0aea66ddc9d435661d2e2c91c7e4875a0c9a9a3250e1e4174a293274e2c"
+size = 1367629
+mtime_ms = 1795701012436
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/4aa06d60-d0fb-4df8-ad30-99c050505136/8c40d249-3658-4f6a-bf28-6a513c60b12f"
+storage_version_token = "1795701017797790"
+content_type = "image/png"
+
+[[outputs]]
+id = "z70OqhJGFcHrsaJtaqKuJ"
+uri = "file://.local/outputs/play-screenshot-3-kitchen.png"
+type = "image"
+title = "Screenshot 3 — Kitchen profile"
+description = "Asha's Marathi Kitchen profile with today's menu. 1080 × 1920 PNG."
+logical_id = "62803536-ede2-48dc-b465-65ab2a68cefc"
+content_hash = "sha256:4ae06512099307160a8dd7eedc1328b7ace527bc76de2dcee775eba9f6841831"
+size = 1043097
+mtime_ms = 1795701012456
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/62803536-ede2-48dc-b465-65ab2a68cefc/b778651f-8cff-4d7e-9ab5-5f3f86d98764"
+storage_version_token = "1795701018458293"
+content_type = "image/png"
+
+[[outputs]]
+id = "_ARbhTsRWW7dcSGO0b1D3"
+uri = "file://.local/outputs/foldable-1-unfolded-1x1.png"
+type = "image"
+title = "Foldable 1 — Unfolded (1:1)"
+description = "Kitchen list on the inner unfolded screen. 1440 × 1440 PNG."
+logical_id = "a335d77e-399a-47f5-957e-878a3a0d5e2e"
+content_hash = "sha256:83d0217181bbcf76d85db8df97e3a3a33b545e319adc95e1f9207aa18317524c"
+size = 1644572
+mtime_ms = 1795701270276
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/a335d77e-399a-47f5-957e-878a3a0d5e2e/4f0f5522-cc03-46f0-a2e2-f0061d678cb5"
+storage_version_token = "1795701274694169"
+content_type = "image/png"
+
+[[outputs]]
+id = "3Wu01eZcpr3UHZHu4kTac"
+uri = "file://.local/outputs/foldable-2-unfolded-4x3.png"
+type = "image"
+title = "Foldable 2 — Unfolded (4:3)"
+description = "Butter Chicken dish page on the unfolded screen. 1600 × 1200 PNG."
+logical_id = "33d3161b-4517-4d71-8a60-cab0be1227ee"
+content_hash = "sha256:6d68988b20055073fbee79a8ed1b14f87c9373a87100d5eb126f1ee7344d22dc"
+size = 1426247
+mtime_ms = 1795701270294
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/33d3161b-4517-4d71-8a60-cab0be1227ee/883ed21b-65ea-4ca0-816e-8daba3148785"
+storage_version_token = "1795701275316439"
+content_type = "image/png"
+
+[[outputs]]
+id = "egZT4LRmaH4reV7-iWT1I"
+uri = "file://.local/outputs/foldable-3-folded-10x16.png"
+type = "image"
+title = "Foldable 3 — Outer screen (10:16)"
+description = "Meera's Breakfast Kitchen profile on the folded cover screen. 960 × 1536 PNG."
+logical_id = "129788f3-99fa-491e-bcba-99c88bf28161"
+content_hash = "sha256:ce743de680afdd0f5f74a03315087788b2ec1287b3aad27599d357ee1826421d"
+size = 743733
+mtime_ms = 1795701270312
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/129788f3-99fa-491e-bcba-99c88bf28161/68a375bf-adab-4c38-ae94-2e994adc21ca"
+storage_version_token = "1795701275904790"
+content_type = "image/png"
+
+[[outputs]]
+id = "5Br6Dr7KtU9wOw-PnikOY"
+uri = "file://.local/outputs/foldable-4-unfolded-1x1.png"
+type = "image"
+title = "Unfolded 1:1 — Kitchens near you"
+description = "Discover screen with search and filters. 1440 × 1440 PNG."
+logical_id = "7a10a250-f1bb-49f6-bd31-a50e84fee291"
+content_hash = "sha256:1c2f80f4d899cec86d6f2e6bc5b305126d67fc026e0641c33f4d982346d0bdb6"
+size = 701404
+mtime_ms = 1795701395580
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/7a10a250-f1bb-49f6-bd31-a50e84fee291/86a14198-1429-431a-8648-56c481eb29b4"
+storage_version_token = "1795701399027391"
+content_type = "image/png"
+
+[[outputs]]
+id = "O7lOVaKtJ4zDwk1SX_ptV"
+uri = "file://.local/outputs/foldable-5-unfolded-4x3.png"
+type = "image"
+title = "Unfolded 4:3 — Asha's Marathi Kitchen"
+description = "Kitchen profile with today's menu. 1600 × 1200 PNG."
+logical_id = "cbb7b8b5-900e-474d-b081-a9f528b13563"
+content_hash = "sha256:fa4348586546bcb5b869964ff44c2d762e5582dd837e44e5a568ab1ee3d7cefe"
+size = 837073
+mtime_ms = 1795701395596
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/cbb7b8b5-900e-474d-b081-a9f528b13563/2cf6ceae-5565-4d57-875c-be4795d45521"
+storage_version_token = "1795701399613185"
+content_type = "image/png"
+
+[[outputs]]
+id = "kaizYfXBDRZn_Q2_N8Ibt"
+uri = "file://.local/outputs/foldable-6-folded-10x16.png"
+type = "image"
+title = "Folded 10:16 — Kanda Poha"
+description = "Dish page on the outer cover screen. 1000 × 1600 PNG."
+logical_id = "6da1f1ca-8c9b-4e33-8dd7-98a2804d65f2"
+content_hash = "sha256:5d058e12934d3dbd1752c43bf7103457f737734bf4aa7eee07f5c394ed1df421"
+size = 890111
+mtime_ms = 1795701395616
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/6da1f1ca-8c9b-4e33-8dd7-98a2804d65f2/57254997-cd4c-4703-ab54-d39da04c2e24"
+storage_version_token = "1795701401014898"
+content_type = "image/png"
+
+[[outputs]]
+id = "nl7XJlADWSJaNYv9sytgM"
+uri = "file://.local/outputs/tablet7-1-discover-16x9.png"
+type = "image"
+title = "7-inch tablet 1 — Discover (16:9)"
+description = "Search, Veg/Non-veg, categories and sorting. 2048 × 1152 PNG."
+logical_id = "8bd079cd-331b-4167-b60e-d3460e9a67cb"
+content_hash = "sha256:51a6ec2f267e4752a6ab4ae064ca979bdec8b05e05111c302acb3f40de44c12e"
+size = 330596
+mtime_ms = 1795701817909
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/8bd079cd-331b-4167-b60e-d3460e9a67cb/4801b9cb-82f4-4087-a067-288996521636"
+storage_version_token = "1795701821062718"
+content_type = "image/png"
+
+[[outputs]]
+id = "hvTzOWpscfwUqHFHDSTIf"
+uri = "file://.local/outputs/tablet7-2-idli-9x16.png"
+type = "image"
+title = "7-inch tablet 2 — Idli Sambar (9:16)"
+description = "Dish page with tags and Add to cart. 1152 × 2048 PNG."
+logical_id = "0883a8c0-87fb-462a-b6ec-a57c9c6bb712"
+content_hash = "sha256:6fedd199037c69cf59a1092b97f04083be4c51e1ce7a0499c9159e22d23a9173"
+size = 905196
+mtime_ms = 1795701817932
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/0883a8c0-87fb-462a-b6ec-a57c9c6bb712/fc4022ba-ccda-4450-9c0b-fbcdaac123b6"
+storage_version_token = "1795701821742868"
+content_type = "image/png"
+
+[[outputs]]
+id = "gn4S0wwPDTHGcuwh-xKAA"
+uri = "file://.local/outputs/tablet7-3-arjun-kitchen-16x9.png"
+type = "image"
+title = "7-inch tablet 3 — Arjun's Punjabi Kitchen (16:9)"
+description = "Kitchen profile with Butter Chicken on the menu. 2048 × 1152 PNG."
+logical_id = "865c25f2-469d-4e3c-ac73-336e9fb66bc7"
+content_hash = "sha256:3a1b2ecaac2f0b66349d6512750e20251005cf693ffe33fc665fc56805176def"
+size = 884683
+mtime_ms = 1795701817952
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/865c25f2-469d-4e3c-ac73-336e9fb66bc7/4f83e53b-d000-4222-9b63-9918b4513203"
+storage_version_token = "1795701822265670"
+content_type = "image/png"
+
+[[outputs]]
+id = "rPqwiqgWO0lCiPezqncb_"
+uri = "file://.local/outputs/tablet7-4-kitchen-list-9x16.png"
+type = "image"
+title = "7-inch tablet 4 — Kitchen list (9:16)"
+description = "Four nearby kitchens with distances. 1152 × 2048 PNG."
+logical_id = "202d003f-80fd-4dfd-9be7-16700877a2d6"
+content_hash = "sha256:fb9ea15dac0bb353d0c5a314b7ff118ff0a8b25d9f3a3f9a3d20ffd41904d8f6"
+size = 1899602
+mtime_ms = 1795701817968
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/202d003f-80fd-4dfd-9be7-16700877a2d6/106a2381-830a-4245-850b-a5b1c6cab95f"
+storage_version_token = "1795701822901148"
+content_type = "image/png"
+
+[[outputs]]
+id = "8_W-u0P7FaWe2cwQUNTyf"
+uri = "file://.local/outputs/tablet10-1-kitchens-16x9.png"
+type = "image"
+title = "10-inch tablet 1 — Nearby kitchens (16:9)"
+description = "Kitchen cards with food photos and distances. 2560 × 1440 PNG."
+logical_id = "28b80716-6222-4bfd-a4cc-cb6c829440bc"
+content_hash = "sha256:ed5f30271a3ce69420bc744c9138362995e5c86a20d0a6f2c13955e8db5af58f"
+size = 2552129
+mtime_ms = 1795702318384
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/28b80716-6222-4bfd-a4cc-cb6c829440bc/40d11ba5-6bdd-4f4f-b810-4b50c3773e2c"
+storage_version_token = "1795702321509442"
+content_type = "image/png"
+
+[[outputs]]
+id = "SC28ZDtQYvzjVwp54rmyB"
+uri = "file://.local/outputs/tablet10-2-dhokla-9x16.png"
+type = "image"
+title = "10-inch tablet 2 — Khaman Dhokla (9:16)"
+description = "Dish page with ingredients, tags and Add to cart. 1440 × 2560 PNG."
+logical_id = "1180ece9-c532-4b12-a2e4-bfe1036739e2"
+content_hash = "sha256:0fee2954aa42ae6268f9b695e0d7acc8cc3ad437b6ba170ee5fb423018a1add9"
+size = 1081354
+mtime_ms = 1795702318404
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/1180ece9-c532-4b12-a2e4-bfe1036739e2/25556f9d-cdcb-4554-a0c2-baa51928242c"
+storage_version_token = "1795702322102973"
+content_type = "image/png"
+
+[[outputs]]
+id = "pT1lW0uxTdoaBX6gBfLmq"
+uri = "file://.local/outputs/tablet10-3-pavbhaji-16x9.png"
+type = "image"
+title = "10-inch tablet 3 — Mumbai Pav Bhaji (16:9)"
+description = "Dish page in landscape. 2560 × 1440 PNG."
+logical_id = "45085ade-0966-402e-8737-8533fbb11ca7"
+content_hash = "sha256:f42570ba3856d28d7b83c57b090cd2215b4da5ee5a44d0106aea8c55e492896f"
+size = 1816832
+mtime_ms = 1795702318424
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/45085ade-0966-402e-8737-8533fbb11ca7/095a8dca-e0b4-4a29-8524-3f4c676c5436"
+storage_version_token = "1795702322646328"
+content_type = "image/png"
+
+[[outputs]]
+id = "DI3iEg9ETMOeeene7alI3"
+uri = "file://.local/outputs/tablet10-4-discover-9x16.png"
+type = "image"
+title = "10-inch tablet 4 — Discover (9:16)"
+description = "Search, filters and the nearest kitchens. 1440 × 2560 PNG."
+logical_id = "f32da9f7-b5e7-4722-8274-b6d1ba4f0a05"
+content_hash = "sha256:5bab2d579dc485b890d68493e96f0236830a0afa4639ba947aecdb85765b8b84"
+size = 2192043
+mtime_ms = 1795702318448
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/f32da9f7-b5e7-4722-8274-b6d1ba4f0a05/0045c76e-9e43-481b-b9cf-e66ef67f95ca"
+storage_version_token = "1795702323192175"
+content_type = "image/png"
+
+[[outputs]]
+id = "e2AOcU0ddPJ_68x27RiXc"
+uri = "file://.local/outputs/Cook-Next-Door-Play-Store-Translations.csv"
+type = "table"
+title = "Google Play Store Listing Translations — 12 languages"
+description = "English (India), Hindi, Marathi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Urdu and Nepali (UTF-8 CSV)."
+logical_id = "9b9a16aa-c04c-4060-8ca5-e816af27cac0"
+content_hash = "sha256:892652c0b20b15b8d870d0e5d4d9c4f10721fb3164325caa5c52bfc9799c27ec"
+size = 27126
+mtime_ms = 1795703263568
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/9b9a16aa-c04c-4060-8ca5-e816af27cac0/26d9a3bc-839e-4c03-b837-f9929d12c534"
+storage_version_token = "1795703265173645"
+content_type = "text/csv"
+
+[[outputs]]
+id = "Ymh0CAimjPQaTBHD9UkIC"
+uri = "file://.local/outputs/screens-1080p-1-kanda-poha.png"
+type = "image"
+title = "Screenshot 1 — Kanda Poha"
+description = "Dish page, 16:9, 1920 × 1080 PNG."
+logical_id = "5e56da26-b2ca-4261-9a53-35844d387ba1"
+content_hash = "sha256:0416e186ec5ac73aad81e9786a23d91c88d37e5ef68bbd740e2e09b4a3cc8f0f"
+size = 1042732
+mtime_ms = 1795703447204
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/5e56da26-b2ca-4261-9a53-35844d387ba1/813454c2-7742-4e84-adb3-a56dc3ad76ab"
+storage_version_token = "1795703450078360"
+content_type = "image/png"
+
+[[outputs]]
+id = "7V25aFg3QECa-5B902EvX"
+uri = "file://.local/outputs/screens-1080p-2-biryani.png"
+type = "image"
+title = "Screenshot 2 — Chicken Dum Biryani"
+description = "Dish page, 16:9, 1920 × 1080 PNG."
+logical_id = "2a0e4c37-7da3-4fe7-b5ba-d402ac35872c"
+content_hash = "sha256:16b815174146001271eaac33fcc3197ad62428ae41cbc8f99195197a6da7c1ff"
+size = 1320844
+mtime_ms = 1795703447224
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/2a0e4c37-7da3-4fe7-b5ba-d402ac35872c/d1fd5731-a6cd-44dd-a782-aef1cefc4786"
+storage_version_token = "1795703450723296"
+content_type = "image/png"
+
+[[outputs]]
+id = "ix14sdf80Hn-hGqWSp-Iq"
+uri = "file://.local/outputs/screens-1080p-3-butter-chicken.png"
+type = "image"
+title = "Screenshot 3 — Butter Chicken"
+description = "Dish page with Non-vegetarian and allergen tags, 16:9, 1920 × 1080 PNG."
+logical_id = "88f102f3-ff3a-49d4-9cc8-4ede2ce9c098"
+content_hash = "sha256:1d6c39f635b88b2a8b83a846c9101e06d7e4898f66db19edb1a7224a996f0a69"
+size = 1219468
+mtime_ms = 1795703447244
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/88f102f3-ff3a-49d4-9cc8-4ede2ce9c098/027851dc-4103-4f4e-a01f-fa310327f49d"
+storage_version_token = "1795703451392759"
+content_type = "image/png"
+
+[[outputs]]
+id = "GdALwlq5Eq15PyiKiQTGj"
+uri = "file://.local/outputs/screens-1080p-4-more-kitchens.png"
+type = "image"
+title = "Screenshot 4 — More nearby kitchens"
+description = "Kitchen list with Arjun, Hetal and Ayesha, 16:9, 1920 × 1080 PNG."
+logical_id = "57a7c260-785f-4427-9b8f-4ec97ce317cc"
+content_hash = "sha256:d0ad4720f074c84698a48b0f757c9f86123683a2ee1c068765c4e21a2c9c35c9"
+size = 1523256
+mtime_ms = 1795703447272
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/57a7c260-785f-4427-9b8f-4ec97ce317cc/21576339-8793-4168-91bb-8b8c12df16fb"
+storage_version_token = "1795703451938026"
+content_type = "image/png"
+
+[[outputs]]
+id = "g1JqqqEZjE0u8jmfqP-3s"
+uri = "file://.local/outputs/design-16x9-1-discover.png"
+type = "image"
+title = "Design 1 — Home kitchens near you"
+description = "Ivory/pistachio, 2560 × 1440 PNG."
+logical_id = "23ab666e-1b6a-40bd-9c8c-b89d0670066b"
+content_hash = "sha256:044a7916bdb7f1cdad2c0642048f744a3522c2051cd0841e4fc14e426d568946"
+size = 1073133
+mtime_ms = 1795703828820
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/23ab666e-1b6a-40bd-9c8c-b89d0670066b/aa3a4a7e-5269-4215-b912-bad7f319d0e9"
+storage_version_token = "1795703837684882"
+content_type = "image/png"
+
+[[outputs]]
+id = "jghHR3wjo79cnMcyDTM8Y"
+uri = "file://.local/outputs/design-16x9-2-dishes.png"
+type = "image"
+title = "Design 2 — Every dish, clearly described"
+description = "Pistachio, 2560 × 1440 PNG."
+logical_id = "35cbd323-e69e-4959-b526-4d2a8148d389"
+content_hash = "sha256:048d38fc561f9a87c4c84778502688f4338a08e9327baa359e0b430f2d3ab9b8"
+size = 1010258
+mtime_ms = 1795703830268
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/35cbd323-e69e-4959-b526-4d2a8148d389/49e2470c-7136-481d-a462-b5e43946b73e"
+storage_version_token = "1795703838298510"
+content_type = "image/png"
+
+[[outputs]]
+id = "sR418tzvC6sDuuU4uld0m"
+uri = "file://.local/outputs/design-16x9-3-kitchens.png"
+type = "image"
+title = "Design 3 — Know whose kitchen it is"
+description = "Olive, 2560 × 1440 PNG."
+logical_id = "b1922e4a-e27d-4f65-88fc-636f0848e690"
+content_hash = "sha256:2cd1f746ccc70a7feff1194d41ae62f91242524ca326878020fe0c98c17ee79b"
+size = 910559
+mtime_ms = 1795703831532
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/b1922e4a-e27d-4f65-88fc-636f0848e690/e9da015e-1a6e-4e9b-bed2-304ea01a2021"
+storage_version_token = "1795703838857840"
+content_type = "image/png"
+
+[[outputs]]
+id = "1fAGL1C7-XNQqvJRgN9fe"
+uri = "file://.local/outputs/design-16x9-4-community.png"
+type = "image"
+title = "Design 4 — Share extra food with neighbours"
+description = "Ivory/sand, 2560 × 1440 PNG."
+logical_id = "25e1cfc4-fec5-4812-8bc1-dea334d4a917"
+content_hash = "sha256:2778ee9661eaa4d38c46a52db3a9796ca087b1f6d212482350d8ae232bfecab1"
+size = 466635
+mtime_ms = 1795703832512
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/25e1cfc4-fec5-4812-8bc1-dea334d4a917/35f70fc1-9929-422a-b5fb-19d96ffd783a"
+storage_version_token = "1795703839470229"
+content_type = "image/png"
+
+[[outputs]]
+id = "EFzx61A_bwepLzgFrskPS"
+uri = "file://.local/outputs/design-phone-9x16-biryani.png"
+type = "image"
+title = "Phone screenshot design — Biryani from the kitchen next door"
+description = "Portrait 9:16, 1440 × 2560 PNG, 1.1 MB."
+logical_id = "916ce12f-1195-445f-809e-96535f96a0f1"
+content_hash = "sha256:228527c8c237ff237b677571e75b1244cd74e5e72bed7662b7b1a9fa7b0d574f"
+size = 1093604
+mtime_ms = 1795704111528
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/916ce12f-1195-445f-809e-96535f96a0f1/74038281-c975-4903-8211-620fcf8f00e2"
+storage_version_token = "1795704118367697"
+content_type = "image/png"

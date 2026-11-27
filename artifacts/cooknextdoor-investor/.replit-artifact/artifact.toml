@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/cooknextdoor-investor/"
+title = "Cook Next Door — Investor Presentation"
+description = "Nine-slide investor introduction covering the homemade-food marketplace, Mumbai pilot, product readiness, proposed revenue opportunities and funding priorities."
+version = "1.0.0"
+id = "artifacts/cooknextdoor-investor"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/cooknextdoor-investor/" ]
+localPort = 24455
+
+[services.development]
+run = "pnpm --filter @workspace/cooknextdoor-investor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cooknextdoor-investor", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/cooknextdoor-investor/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24455"
+BASE_PATH = "/cooknextdoor-investor/"

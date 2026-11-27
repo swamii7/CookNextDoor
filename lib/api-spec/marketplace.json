@@ -1,0 +1,2467 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Marketplace",
+    "version": "1"
+  },
+  "paths": {
+    "/market/kitchens": {
+      "get": {
+        "operationId": "batchKitchenAvailability",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 549
+            },
+            "description": "Comma-separated IDs, at most 50."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved kitchens only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KitchenPublic"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/test-analytics": {
+      "get": {
+        "operationId": "getTestAnalytics",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chef-owned test aggregates by IST service date, maximum 366 days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestAnalytics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/profile": {
+      "get": {
+        "operationId": "getMarketProfile",
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveMarketProfile",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketProfile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/addresses": {
+      "get": {
+        "operationId": "listMarketAddresses",
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketAddress"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addMarketAddress",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAddress"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/addresses/{id}": {
+      "put": {
+        "operationId": "editMarketAddress",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketAddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketAddress"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMarketAddress",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/favorites": {
+      "get": {
+        "operationId": "listMarketFavorites",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "dishId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "dishIds",
+            "in": "query",
+            "description": "Batch membership check, at most 50 comma-separated dish IDs.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavoritePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveMarketFavorite",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketFavoriteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/favorites/{id}": {
+      "delete": {
+        "operationId": "deleteMarketFavorite",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/kitchens/{id}": {
+      "get": {
+        "operationId": "getKitchenAvailability",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenPublic"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveKitchenSettings",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/kitchens/{id}/slots": {
+      "get": {
+        "operationId": "listKitchenSlots",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketSlot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/test-orders": {
+      "get": {
+        "operationId": "listTestOrders",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "placeTestOrder",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOrder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/test-orders/{id}": {
+      "get": {
+        "operationId": "getTestOrder",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOrder"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "changeTestOrder",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestOrderChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOrder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/test-orders/{id}/review": {
+      "post": {
+        "operationId": "addTestReview",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketReview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/reviews": {
+      "get": {
+        "operationId": "listMarketReviews",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/reviews/{id}/reply": {
+      "put": {
+        "operationId": "replyMarketReview",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewReply"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketReview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/reviews/{id}/report": {
+      "post": {
+        "operationId": "reportMarketReview",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/support": {
+      "get": {
+        "operationId": "listSupportCases",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSupportCase",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportCase"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/support/{id}": {
+      "patch": {
+        "operationId": "replySupportCase",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportCase"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/market/support": {
+      "get": {
+        "operationId": "listAdminSupport",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/market/support/{id}": {
+      "patch": {
+        "operationId": "updateAdminSupport",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportCase"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/market/reviews": {
+      "get": {
+        "operationId": "listAdminReviews",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/market/reviews/{id}": {
+      "patch": {
+        "operationId": "moderateMarketReview",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewModeration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketReview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/kitchens/{id}/tiffin-plans": {
+      "get": {
+        "operationId": "listKitchenTiffinPlans",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TiffinPlan"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/chef/tiffin-plans": {
+      "get": {
+        "operationId": "listMyTiffinPlans",
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TiffinPlan"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTiffinPlan",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TiffinPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TiffinPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/chef/tiffin-plans/{id}": {
+      "put": {
+        "operationId": "updateTiffinPlan",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TiffinPlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TiffinPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/chef/tiffin-schedule": {
+      "get": {
+        "operationId": "getTiffinCookSchedule",
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TiffinCookDay"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/tiffin-subscriptions": {
+      "get": {
+        "operationId": "listMyTiffinSubscriptions",
+        "tags": [
+          "marketplace"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TiffinSubscription"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "subscribeTiffinPlan",
+        "tags": [
+          "marketplace"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TiffinSubscriptionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TiffinSubscription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/tiffin-subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "cancelTiffinSubscription",
+        "tags": [
+          "marketplace"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TiffinSubscription"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "description": "Exclusive descending ID cursor. Always scoped to the signed-in owner.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 25
+        }
+      }
+    },
+    "schemas": {
+      "OrderPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestOrder"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SupportPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportCase"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReviewPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketReview"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FavoritePage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketFavorite"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TestAnalytics": {
+        "type": "object",
+        "required": [
+          "days",
+          "top"
+        ],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestDay"
+            }
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestTopDish"
+            }
+          }
+        }
+      },
+      "TestDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "orders",
+          "completed",
+          "cancelled",
+          "gross",
+          "fees"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "cancelled": {
+            "type": "integer"
+          },
+          "gross": {
+            "type": "number"
+          },
+          "fees": {
+            "type": "number"
+          }
+        }
+      },
+      "TestTopDish": {
+        "type": "object",
+        "required": [
+          "name",
+          "qty",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "MarketProfile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "MarketAddressInput": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "Home",
+              "Work",
+              "Other"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "address",
+          "lat",
+          "lng"
+        ]
+      },
+      "MarketAddress": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "address",
+          "lat",
+          "lng"
+        ]
+      },
+      "MarketFavoriteInput": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dishId"
+        ]
+      },
+      "MarketFavorite": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dishId"
+        ]
+      },
+      "KitchenSettings": {
+        "type": "object",
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          },
+          "openDays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closesAt": {
+            "type": "string"
+          },
+          "holidays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "slotMinutes": {
+            "type": "integer"
+          },
+          "slotCapacity": {
+            "type": "integer"
+          },
+          "dailyLimit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paused",
+          "openDays",
+          "opensAt",
+          "closesAt",
+          "holidays",
+          "slotMinutes",
+          "slotCapacity",
+          "dailyLimit"
+        ]
+      },
+      "KitchenPublic": {
+        "type": "object",
+        "properties": {
+          "chefId": {
+            "type": "integer"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/KitchenSettings"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chefId",
+          "settings",
+          "available",
+          "reason"
+        ]
+      },
+      "MarketSlot": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "stock": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "dishId",
+                "remaining",
+                "preparationMinutes"
+              ],
+              "properties": {
+                "dishId": {
+                  "type": "integer"
+                },
+                "remaining": {
+                  "type": "integer"
+                },
+                "preparationMinutes": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "at",
+          "remaining",
+          "stock"
+        ]
+      },
+      "TestOrderItemInput": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "expectedPrice": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity",
+          "expectedPrice"
+        ]
+      },
+      "TestOrderInput": {
+        "type": "object",
+        "properties": {
+          "paymentPreference": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "upi"
+            ]
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "chefId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestOrderItemInput"
+            }
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "requestKey",
+          "chefId",
+          "items",
+          "scheduledAt",
+          "name",
+          "phone",
+          "instructions",
+          "lat",
+          "lng"
+        ]
+      },
+      "TestOrderItem": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unitPrice": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "dishId",
+          "name",
+          "image",
+          "quantity",
+          "unitPrice"
+        ]
+      },
+      "TestOrderEvent": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "at",
+          "note"
+        ]
+      },
+      "TestOrder": {
+        "type": "object",
+        "properties": {
+          "paymentPreference": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "upi"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "chefId": {
+            "type": "integer"
+          },
+          "chefName": {
+            "type": "string"
+          },
+          "kitchenName": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "accepted",
+              "cooking",
+              "ready",
+              "completed",
+              "cancelled",
+              "declined"
+            ]
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestOrderItem"
+            }
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "platformFee": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "prepMinutes": {
+            "type": "integer"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestOrderEvent"
+            }
+          },
+          "pickupArea": {
+            "type": "string"
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "pickupLat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pickupLng": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "isTest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "chefId",
+          "chefName",
+          "kitchenName",
+          "customerName",
+          "phone",
+          "status",
+          "scheduledAt",
+          "placedAt",
+          "items",
+          "instructions",
+          "subtotal",
+          "platformFee",
+          "total",
+          "prepMinutes",
+          "events",
+          "pickupArea",
+          "pickupAddress",
+          "pickupLat",
+          "pickupLng",
+          "isTest"
+        ]
+      },
+      "TestOrderChange": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "accepted",
+              "cooking",
+              "ready",
+              "completed",
+              "cancelled",
+              "declined"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "prepMinutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "prepMinutes"
+        ]
+      },
+      "MarketReviewInput": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "MarketReview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "orderId": {
+            "type": "integer"
+          },
+          "chefId": {
+            "type": "integer"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "reportReason": {
+            "type": "string"
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportMessage"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "chefId",
+          "customerName",
+          "rating",
+          "comment",
+          "response",
+          "hidden",
+          "reportReason",
+          "createdAt"
+        ]
+      },
+      "ReviewReply": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "response"
+        ]
+      },
+      "ReviewReport": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "SupportInput": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "message": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          },
+          "orderId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "subject",
+          "message",
+          "orderId"
+        ]
+      },
+      "SupportMessage": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "message",
+          "at"
+        ]
+      },
+      "SupportCase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportMessage"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "orderId",
+          "status",
+          "messages",
+          "createdAt"
+        ]
+      },
+      "SupportUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "in_progress",
+              "resolved"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ]
+      },
+      "ReviewModeration": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "hidden",
+          "note"
+        ]
+      },
+      "MarketResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "TiffinPlanInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "pricePerMeal": {
+            "type": "number"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "pickupFrom": {
+            "type": "string"
+          },
+          "pickupTo": {
+            "type": "string"
+          },
+          "maxPlates": {
+            "type": "integer"
+          },
+          "isVeg": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "meal",
+          "description",
+          "pricePerMeal",
+          "days",
+          "pickupFrom",
+          "pickupTo",
+          "maxPlates",
+          "isVeg",
+          "active"
+        ]
+      },
+      "TiffinDayAvailability": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "remaining"
+        ]
+      },
+      "TiffinPlan": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "pricePerMeal": {
+            "type": "number"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "pickupFrom": {
+            "type": "string"
+          },
+          "pickupTo": {
+            "type": "string"
+          },
+          "maxPlates": {
+            "type": "integer"
+          },
+          "isVeg": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "chefId": {
+            "type": "integer"
+          },
+          "availability": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TiffinDayAvailability"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "meal",
+          "description",
+          "pricePerMeal",
+          "days",
+          "pickupFrom",
+          "pickupTo",
+          "maxPlates",
+          "isVeg",
+          "active",
+          "id",
+          "chefId",
+          "availability"
+        ]
+      },
+      "TiffinSubscriptionInput": {
+        "type": "object",
+        "properties": {
+          "requestKey": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "integer"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "meals": {
+            "type": "integer"
+          },
+          "plates": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "requestKey",
+          "planId",
+          "startDate",
+          "meals",
+          "plates",
+          "name",
+          "phone",
+          "instructions",
+          "lat",
+          "lng"
+        ]
+      },
+      "TiffinSubscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "planId": {
+            "type": "integer"
+          },
+          "chefId": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "planTitle": {
+            "type": "string"
+          },
+          "meal": {
+            "type": "string"
+          },
+          "kitchenName": {
+            "type": "string"
+          },
+          "chefName": {
+            "type": "string"
+          },
+          "pickupArea": {
+            "type": "string"
+          },
+          "pickupFrom": {
+            "type": "string"
+          },
+          "pickupTo": {
+            "type": "string"
+          },
+          "pricePerMeal": {
+            "type": "number"
+          },
+          "plates": {
+            "type": "integer"
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cancelledDates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "isTest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "chefId",
+          "status",
+          "planTitle",
+          "meal",
+          "kitchenName",
+          "chefName",
+          "pickupArea",
+          "pickupFrom",
+          "pickupTo",
+          "pricePerMeal",
+          "plates",
+          "dates",
+          "cancelledDates",
+          "total",
+          "customerName",
+          "phone",
+          "instructions",
+          "createdAt",
+          "isTest"
+        ]
+      },
+      "TiffinCookDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "planId": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "meal": {
+                  "type": "string"
+                },
+                "pickupFrom": {
+                  "type": "string"
+                },
+                "pickupTo": {
+                  "type": "string"
+                },
+                "plates": {
+                  "type": "integer"
+                },
+                "maxPlates": {
+                  "type": "integer"
+                },
+                "subscribers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "subscriptionId": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "plates": {
+                        "type": "integer"
+                      },
+                      "instructions": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "subscriptionId",
+                      "name",
+                      "phone",
+                      "plates",
+                      "instructions"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "planId",
+                "title",
+                "meal",
+                "pickupFrom",
+                "pickupTo",
+                "plates",
+                "maxPlates",
+                "subscribers"
+              ]
+            }
+          }
+        },
+        "required": [
+          "date",
+          "plans"
+        ]
+      }
+    }
+  }
+}

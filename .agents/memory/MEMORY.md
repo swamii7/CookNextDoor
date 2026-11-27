@@ -1,0 +1,28 @@
+- [Mobile SMS authentication](mobile-sms-auth.md) — OTP UI prepared; provider and live login deferred, existing account access must remain available.
+- [Mobile auth navigation](mobile-auth-navigation.md) — preserve navigator mounting during account and cart hydration; isolate state without resetting deep links.
+- [Seed data does not merge from tasks](seed-data-not-merged.md) — DB rows created in a task agent's isolated DB are lost on merge; keep a committed, re-runnable seed script.
+- [Env vars vs secrets](replit-env-vars-vs-secrets.md) — setEnvVars writes plaintext to version-controlled .replit; use requestEnvVar for secrets and rotate anything already leaked.
+- [Stripe key account mismatch](stripe-key-account-mismatch.md) — Payment Element silently never mounts if STRIPE_PUBLISHABLE_KEY is from a different account than the secret key; sync from the Stripe connector.
+- [Serial sequence drift](serial-sequence-drift.md) — explicit-id seed inserts leave serial sequences stale; always setval to MAX(id) or the first runtime insert 500s on a PK collision.
+- [Stripe account env override](stripe-account-override.md) — app uses user's own Stripe account via STRIPE_TEST_API_KEY + STRIPE_PUBLISHABLE_KEY; connector update didn't take effect, env override wins.
+- [stripe-replit-sync bundled migrations](stripe-replit-sync-bundled-migrations.md) — runMigrations silently applies nothing from an esbuild bundle; build now copies migrations into dist and asserts they exist.
+- [Deploy startup must not block](deploy-startup-must-not-block.md) — port must open within ~60s; listen first, run Stripe/DB init in background; helium is dev-only DB, prod has its own Neon DB.
+- [Order stock lifecycle](order-stock-lifecycle.md) — stock returns and courier deliveryStatus move via guarded, monotonic conditional updates only; never write status unconditionally.
+- [External Clerk and domains](clerk-on-replit-domains.md) — user requires their own Clerk; preview needs development keys, production keys require the configured custom domain.
+- [Refund outbox pattern](refund-outbox.md) — money-moving side effects must persist a "due" state in the triggering transaction and be sweep-retried; only flip to done on a live succeeded Stripe status.
+- [Fees and daily payouts](platform-fee-settlement.md) — no platform fee on new orders or chef commission; daily payout target, payments and unconfirmed GST remain deferred.
+- [Expo browser test target](expo-browser-test-target.md) — test Expo on its direct expo.kirk.replit.dev host; shared artifact routes can be blank or open the separate web app.
+- [U.S. food-market launch](us-food-market-launch.md) — food-selling and courier eligibility need separate local checks; technical support is not regulatory permission.
+- [Brand palette](brand-palette.md) — user-specified olive, ivory, clay, cocoa, pistachio and sand roles; exact shades not yet confirmed.
+- [Development scope](development-scope.md) — Android and iPhone work has resumed alongside the website; shared backend and payment deferral remain.
+- [Workspace package tooling](workspace-package-tooling.md) — installation callback cannot target a pnpm workspace; avoid accidental root dependencies.
+- [Dependency compatibility](dependency-compatibility.md) — Expo transitive major overrides can break assets; Orval needs correct consumer metadata and generated-output checks.
+- [Community pickup timing](community-timing.md) — countdowns describe pickup windows, not food safety; never invent expiry times for older untimed listings.
+- [Food preferences](food-preferences.md) — Veg/Non-Veg uses explicit chef declarations; non-vegan is not automatically Non-Veg, and unknown dishes remain under All food.
+- [FSSAI licensing](fssai-verification.md) — only separately reviewed, unexpired licence records qualify; never infer licensing from general verification or training.
+- [Dish photo storage](dish-photo-storage.md) — publish verified immutable copies; a still-valid signed PUT must not be able to replace a public photo.
+- [Nearby chef alerts](nearby-chef-alerts.md) — automatic in-app alerts are separate from the contact waitlist; never promise email/SMS delivery without a provider.
+- [Non-payment ordering](non-payment-ordering.md) — test orders must stay isolated from real stock, earnings, ratings and fulfilment until live ordering is authorized.
+- [Marketplace traffic constraints](market-traffic-constraints.md) — shared quotas distinguish attempts from successful writes; synthetic history checks are not production-capacity evidence.
+- [Notification browser testing](notification-browser-testing.md) — automated tabs may remain visible; distinguish visibility simulation from native background-tab verification.
+- [Tiffin plans](tiffin-plans.md) — test-only recurring meal subscriptions; prices/dates frozen at subscribe; website UI not built yet.

@@ -1,0 +1,32 @@
+diff --git a/src/sprintf.js b/src/sprintf.js
+index c0fc7c08b2e6fe38de2883034b8d28c8f34e9866..735bb29900188b09e2dab787aa34cff6a1a72948 100644
+--- a/src/sprintf.js
++++ b/src/sprintf.js
+@@ -58,6 +58,10 @@
+                     is_positive = arg >= 0
+                 }
+ 
++                // Bound attacker-controlled precision before calling native
++                // Number formatting APIs. Preserve valid precision unchanged.
++                var precision = match[7] ? Math.min(100, Number(match[7])) : undefined
++
+                 switch (match[8]) {
+                     case "b":
+                         arg = arg.toString(2)
+@@ -73,13 +77,13 @@
+                         arg = JSON.stringify(arg, null, match[6] ? parseInt(match[6]) : 0)
+                     break
+                     case "e":
+-                        arg = match[7] ? arg.toExponential(match[7]) : arg.toExponential()
++                        arg = match[7] ? arg.toExponential(precision) : arg.toExponential()
+                     break
+                     case "f":
+-                        arg = match[7] ? parseFloat(arg).toFixed(match[7]) : parseFloat(arg)
++                        arg = match[7] ? parseFloat(arg).toFixed(precision) : parseFloat(arg)
+                     break
+                     case "g":
+-                        arg = match[7] ? parseFloat(arg).toPrecision(match[7]) : parseFloat(arg)
++                        arg = match[7] ? parseFloat(arg).toPrecision(Math.max(1, precision)) : parseFloat(arg)
+                     break
+                     case "o":
+                         arg = arg.toString(8)

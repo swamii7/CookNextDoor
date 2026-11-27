@@ -1,0 +1,74 @@
+[
+  {
+    "id": "d7e1358a-6e9c-4c99-9991-15148b90f4f8",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "Cook Next Door",
+    "description": "Title",
+    "speakerNotes": ""
+  },
+  {
+    "id": "85776f94-b9da-48ab-a39f-e3f786a982e6",
+    "position": 2,
+    "filepath": "src/pages/slides/Problem.tsx",
+    "title": "Problem hypotheses",
+    "description": "Opportunity",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e8d98847-52c5-4060-b5c5-cb0245ddd133",
+    "position": 3,
+    "filepath": "src/pages/slides/Product.tsx",
+    "title": "Connected customer–chef solution",
+    "description": "Product",
+    "speakerNotes": ""
+  },
+  {
+    "id": "7257acb8-e657-46c5-9f98-1a26d872964b",
+    "position": 4,
+    "filepath": "src/pages/slides/Status.tsx",
+    "title": "Product readiness",
+    "description": "Current status",
+    "speakerNotes": ""
+  },
+  {
+    "id": "64411a93-fa22-4500-8b9a-9acc762916fe",
+    "position": 5,
+    "filepath": "src/pages/slides/Positioning.tsx",
+    "title": "Positioning",
+    "description": "Positioning",
+    "speakerNotes": ""
+  },
+  {
+    "id": "5d9a3570-a3b1-4d9e-a8ad-56b3e993630b",
+    "position": 6,
+    "filepath": "src/pages/slides/GoToMarket.tsx",
+    "title": "Mumbai neighbourhood pilot",
+    "description": "Go-to-market",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8946fbff-989b-4261-8439-b81ff6e3c992",
+    "position": 7,
+    "filepath": "src/pages/slides/Revenue.tsx",
+    "title": "Proposed business model",
+    "description": "Business model",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b1c32ba8-dcdc-441b-8387-c925915e76c1",
+    "position": 8,
+    "filepath": "src/pages/slides/Metrics.tsx",
+    "title": "Expansion gates",
+    "description": "Pilot metrics",
+    "speakerNotes": ""
+  },
+  {
+    "id": "aa99f00d-6044-4acd-8496-490120601ede",
+    "position": 9,
+    "filepath": "src/pages/slides/Funding.tsx",
+    "title": "Investor invitation",
+    "description": "Funding priorities",
+    "speakerNotes": ""
+  }
+]
