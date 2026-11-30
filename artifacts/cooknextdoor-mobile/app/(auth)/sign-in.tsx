@@ -7,7 +7,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGetMobileSmsStatus, useRequestMobileSmsCode } from '@workspace/api-client-react';
 import { AUTH_MODE } from '@/lib/auth';
 import { TestSignInScreen, AuthUnavailableScreen } from '@/components/TestSignIn';
-import { FssaiRegisterNotice } from '@/components/FssaiRegisterNotice';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { INDIAN_MOBILE, toE164, formatLocal, markCodeRequested, clearCodeRequest } from '@/lib/phoneAuth';
@@ -132,7 +131,6 @@ function ClerkPhoneSignInScreen() {
           <Pressable hitSlop={10} onPress={() => router.push('/sign-up' as never)} testID="link-sign-up"><Text style={[s.link, { color: c.primary }]}>Create an account</Text></Pressable>
         </View>
 
-        <FssaiRegisterNotice />
       </KeyboardAwareScrollViewCompat>
     </View>
   );

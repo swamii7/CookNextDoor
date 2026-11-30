@@ -35,15 +35,6 @@ export function activeFilterCount(f: DiscoveryFilters) {
 }
 
 /* ---------- Notification links: website paths -> native routes ---------- */
-const LEGACY: Record<string, string> = {
-  '/kitchen': '/chef-portal', '/kitchen/orders': '/chef-portal/orders', '/kitchen/menu': '/chef-portal/menu',
-  '/kitchen/earnings': '/chef-portal/cashout', '/kitchen/location': '/chef-portal/kitchen', '/chef/orders': '/chef-portal/orders',
-};
-const PORTAL: Record<string, string> = {
-  '/chef-portal': '/chef-portal', '/chef-portal/orders': '/chef-portal/orders', '/chef-portal/menu': '/chef-portal/menu',
-  '/chef-portal/earnings': '/chef-portal/cashout', '/chef-portal/cashout': '/chef-portal/cashout', '/chef-portal/map': '/chef-portal/kitchen',
-  '/chef-portal/settings': '/chef-portal/kitchen', '/chef-portal/apply': '/chef-portal', '/chef-portal/feedback': '/chef-portal/feedback', '/chef-portal/tiffin': '/chef-portal/tiffin',
-};
 /** Returns a native route, or null when the link has no native screen. */
 export function nativeRouteFor(link: string | null | undefined): string | null {
   if (!link) return null;
@@ -51,9 +42,7 @@ export function nativeRouteFor(link: string | null | undefined): string | null {
   try { if (/^https?:\/\//.test(path)) path = new URL(path).pathname + new URL(path).search; } catch { return null; }
   const [bare] = path.split('?');
   const clean = bare.replace(/\/+$/, '') || '/';
-  const mapped = LEGACY[clean] ?? clean;
-  if (PORTAL[mapped]) return PORTAL[mapped];
-  if (mapped.startsWith('/chef-portal/')) return '/chef-portal';
+  const mapped = clean;
   let m = mapped.match(/^\/test-orders\/(\d+)$/); if (m) return `/order/${m[1]}`;
   m = mapped.match(/^\/order\/(\d+)$/); if (m) return `/order/${m[1]}`;
   m = mapped.match(/^\/dish\/(\d+)$/); if (m) return `/dish/${m[1]}`;

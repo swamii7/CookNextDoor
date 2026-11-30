@@ -77,7 +77,6 @@ function RootLayoutNav() {
       <Stack.Screen name="favorites" options={{ title: 'Favourites' }} />
       <Stack.Screen name="tiffin/index" options={{ title: 'My tiffin plans' }} />
       <Stack.Screen name="tiffin/subscribe" options={{ title: 'Subscribe to tiffin' }} />
-      <Stack.Screen name="chef-portal" options={{ headerShown: false }} />
       <Stack.Screen
         name="(auth)"
         options={{ presentation: 'modal', headerShown: false }}

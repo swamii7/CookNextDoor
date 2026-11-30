@@ -4,11 +4,9 @@ import { useUser, useAuth, useClerk } from '@/lib/auth';
 import { router } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import {
-  getGetChefSessionQueryKey,
   getListNotificationsQueryKey,
-  useGetChefSession,
   useListNotifications,
 } from '@workspace/api-client-react';
 import { Image } from 'expo-image';
@@ -101,22 +99,10 @@ function SignedInView() {
       enabled: !!user,
     },
   });
-  const { data: chefSession, isLoading: isChefSessionLoading } =
-    useGetChefSession({
-      query: {
-        queryKey: [...getGetChefSessionQueryKey(), user?.id],
-        enabled: !!user,
-        staleTime: 30_000,
-      },
-    });
   
   const unreadCount = notificationsData?.unreadCount || 0;
   
   const name = user?.fullName || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || 'Neighbor';
-
-  const handleChefDestination = async () => {
-    router.push('/chef-portal' as any);
-  };
 
   return (
     <View style={styles.signedInContainer}>
@@ -178,41 +164,6 @@ function SignedInView() {
           )}
           <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
         </Pressable>
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        {chefSession?.status === 'pending' ? (
-          <Pressable style={styles.menuItem} testID="chef-status-pending" onPress={handleChefDestination}>
-            <Ionicons name="restaurant-outline" size={20} color={colors.mutedForeground} />
-            <Text style={[styles.menuItemText, { color: colors.foreground }]}>
-              Chef application
-            </Text>
-            <View style={[styles.statusBadge, { backgroundColor: colors.secondary }]}>
-              <Text style={[styles.statusBadgeText, { color: colors.primary }]}>
-                In review
-              </Text>
-            </View>
-          </Pressable>
-        ) : (
-          <Pressable
-            style={styles.menuItem}
-            onPress={handleChefDestination}
-            testID={
-              chefSession?.status === 'approved'
-                ? 'link-account-kitchen'
-                : 'link-become-a-chef'
-            }
-            disabled={isChefSessionLoading}
-          >
-            {isChefSessionLoading ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <Ionicons name="restaurant-outline" size={20} color={colors.primary} />
-            )}
-            <Text style={[styles.menuItemText, { color: colors.foreground }]}>
-              {chefSession?.status === 'approved' ? 'My Kitchen' : 'Become a chef'}
-            </Text>
-            <Feather name="chevron-right" size={20} color={colors.mutedForeground} />
-          </Pressable>
-        )}
       </View>
 
       <CustomerCareCard />

@@ -14,11 +14,10 @@ test('test order notifications open the native test detail', () => {
 test('legacy paid orders cannot open unrelated test orders with the same id', () => {
   assert.equal(notificationRoute('/order/42'), '/historical-order/42');
 });
-test('kitchen aliases point to existing native routes', () => {
-  for (const route of ['/chef/orders', '/kitchen/orders', '/chef-portal/orders']) {
-    assert.equal(notificationRoute(route), '/chef-portal/orders');
+test('chef portal links stay in notifications now that chef tools live in a separate app', () => {
+  for (const route of ['/chef/orders', '/kitchen', '/kitchen/orders', '/chef-portal', '/chef-portal/orders']) {
+    assert.equal(notificationRoute(route), '/notifications');
   }
-  assert.equal(notificationRoute('/kitchen'), '/chef-portal');
 });
 test('unknown, external and malformed targets stay within notifications', () => {
   for (const route of [undefined, null, '', '//evil.example', 'https://evil.example', '/admin', '/test-orders/nope', '/test-orders/-1']) {

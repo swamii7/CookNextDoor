@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { FssaiRegisterNotice } from '@/components/FssaiRegisterNotice';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { useSignIn, useSSO } from '@clerk/expo';
@@ -231,7 +230,6 @@ function ClerkSignInScreen() {
           </Pressable>
         </View>
 
-        <FssaiRegisterNotice />
       </KeyboardAwareScrollViewCompat>
     </View>
   );

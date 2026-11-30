@@ -4,7 +4,6 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { FssaiRegisterNotice } from '@/components/FssaiRegisterNotice';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { AuthPersistenceError, useAuth, useLocalTestLogin } from '@/lib/auth';
@@ -69,7 +68,7 @@ export function TestSignInScreen() {
       const res = await ctl.login(loginId, password);
       if (!res.user) { setError('That login ID and password didn’t match a test account.'); return; }
       setPassword('');
-      router.replace((res.user.role === 'chef' ? '/chef-portal' : '/') as never);
+      router.replace('/' as never);
     } catch (e) {
       if (e instanceof AuthPersistenceError) { setError(`${e.message} Please try again.`); return; }
       const st = (e as { status?: number })?.status;
@@ -128,7 +127,6 @@ export function TestSignInScreen() {
           </Pressable>
         </>
       )}
-      <FssaiRegisterNotice />
     </Frame>
   );
 }
