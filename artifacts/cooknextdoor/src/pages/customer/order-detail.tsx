@@ -76,7 +76,8 @@ export default function OrderDetailPage() {
   if (!order) return <CustomerLayout active="orders" width="medium"><div className="p-5">Order not found</div></CustomerLayout>;
 
   const steps = ["new", "cooking", "ready", "completed"];
-  const currentStepIdx = steps.indexOf(order.status);
+  const currentStepIdx = steps.indexOf(order.status === "accepted" ? "cooking" : order.status);
+  const preparing = order.status === "accepted" || order.status === "cooking";
   const isDeclined = order.status === "declined";
 
   return (
@@ -103,13 +104,13 @@ export default function OrderDetailPage() {
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
               {order.status === "completed" ? <CheckCircle2 className="w-8 h-8" /> : 
                order.status === "ready" ? <MapPin className="w-8 h-8" /> :
-               order.status === "cooking" ? <ChefHat className="w-8 h-8" /> :
+               preparing ? <ChefHat className="w-8 h-8" /> :
                <Clock className="w-8 h-8" />}
             </div>
             <h2 className="font-serif text-2xl font-bold mb-1">
               {order.status === "completed" ? "Order Complete" : 
                order.status === "ready" ? (order.fulfillment === "delivery" ? "On Its Way!" : "Ready for Pickup!") :
-               order.status === "cooking" ? "Chef is cooking" :
+               preparing ? "Your order is getting prepared." :
                "Order Confirmed"}
             </h2>
             <p className="text-muted-foreground text-sm">
@@ -134,7 +135,7 @@ export default function OrderDetailPage() {
             </div>
             <div className="flex justify-between text-[10px] uppercase font-bold tracking-wider text-muted-foreground mt-2 px-1">
               <span>Confirmed</span>
-              <span>Cooking</span>
+              <span>Preparing</span>
               <span>Ready</span>
               <span>Complete</span>
             </div>

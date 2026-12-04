@@ -23,7 +23,7 @@ export default function OrdersPage() {
 
 const COLUMNS = [
   { key: "new", label: "New requests", tint: "bg-primary" },
-  { key: "cooking", label: "Cooking", tint: "bg-cnd-gold" },
+  { key: "cooking", label: "Preparing", tint: "bg-cnd-gold" },
   { key: "ready", label: "Ready", tint: "bg-cnd-olive" },
 ] as const;
 
@@ -152,25 +152,9 @@ function OrderCard({ order, busy, onUpdate }: { order: Order; busy: boolean; onU
           )}
         </div>
       )}
-      <div className="flex gap-2 mt-4">
-        {order.status === "new" && (
-          <>
-            <button disabled={busy} onClick={() => onUpdate(order.id, "declined")} className={`${primary} border border-border text-destructive hover:bg-destructive/5`} data-testid={`button-decline-${order.id}`}>Decline</button>
-            <button disabled={busy} onClick={() => onUpdate(order.id, "cooking")} className={`${primary} bg-primary text-primary-foreground hover:bg-cnd-red-deep`} data-testid={`button-accept-${order.id}`}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}Accept</button>
-          </>
-        )}
-        {order.status === "cooking" && (
-          <button disabled={busy} onClick={() => onUpdate(order.id, "ready")} className={`${primary} bg-cnd-gold text-cnd-ink hover:brightness-95`} data-testid={`button-ready-${order.id}`}>
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}{order.fulfillment === "delivery" ? "Mark ready, request courier" : "Mark ready for pickup"}
-          </button>
-        )}
-        {order.status === "ready" && order.fulfillment === "pickup" && (
-          <button disabled={busy} onClick={() => onUpdate(order.id, "completed")} className={`${primary} bg-cnd-olive text-cnd-cream hover:opacity-90`} data-testid={`button-complete-${order.id}`}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}Complete order</button>
-        )}
-        {order.status === "ready" && order.fulfillment === "delivery" && (
-          <p className="text-xs text-muted-foreground">Delivery completes automatically when the courier confirms arrival.</p>
-        )}
-      </div>
+      {order.status === "new" && <div className="flex gap-2 mt-4">
+        <button disabled={busy} onClick={() => onUpdate(order.id, "cooking")} className={`${primary} bg-primary text-primary-foreground hover:bg-cnd-red-deep`} data-testid={`button-accept-${order.id}`}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}Accept order</button>
+      </div>}
     </article>
   );
 }

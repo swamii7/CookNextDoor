@@ -7,8 +7,9 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 
 export function customerStatusLabel(status: string) {
   if (status === "new") return "Order Placed";
-  if (["accepted", "cooking", "ready"].includes(status)) return "Order Accepted";
-  if (status === "completed") return "Order Delivered";
+  if (["accepted", "cooking"].includes(status)) return "Preparing";
+  if (status === "ready") return "Ready for pickup";
+  if (status === "completed") return "Completed";
   return STATUS_LABEL[status] ?? status;
 }
 
@@ -19,12 +20,13 @@ export function StatusTimeline({ order, simplified = false }: { order: TestOrder
   if (simplified) {
     const stages = [
       { status: "new", label: "Order Placed", done: true },
-      { status: "accepted", label: "Order Accepted", done: reached("accepted") || ["accepted", "cooking", "ready", "completed"].includes(order.status) },
-      { status: "completed", label: "Order Delivered", done: reached("completed") || order.status === "completed" },
+      { status: "accepted", label: "Preparing", done: reached("accepted") || ["accepted", "cooking", "ready", "completed"].includes(order.status) },
+      ...(order.status === "completed" ? [{ status: "completed", label: "Completed", done: true }] : []),
     ];
     const terminal = order.events.find(e => e.status === order.status);
     return (
       <div>
+        {["accepted", "cooking"].includes(order.status) && <p role="status" className="mb-4 rounded-xl bg-primary/5 p-3 text-sm font-semibold" data-testid="text-preparing-message">Your order is getting prepared.</p>}
         {stopped && <div role="status" className="mb-4 rounded-xl bg-destructive/5 p-3 text-sm">
           <p className="font-bold">{STATUS_LABEL[order.status]}</p>
           {terminal?.note && <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{terminal.note}</p>}
@@ -45,9 +47,9 @@ export function StatusTimeline({ order, simplified = false }: { order: TestOrder
         {!stopped && order.status !== "completed" && <div className="mt-5 rounded-xl bg-primary/5 p-3" data-testid="expected-fulfilment-time">
           <p className="text-sm font-bold">Expected pickup time</p>
           <time dateTime={order.scheduledAt} className="block text-sm mt-1">{formatIST(order.scheduledAt)} IST</time>
-          <p className="text-xs text-muted-foreground mt-1">{Date.parse(order.scheduledAt) < Date.now() ? "Scheduled time has passed. Awaiting an update from the cook." : "Based on your selected pickup slot, subject to the cook’s confirmation."}</p>
+          <p className="text-xs text-muted-foreground mt-1">{Date.parse(order.scheduledAt) < Date.now() ? "Your selected pickup window has passed. Contact the kitchen if you need help." : "Based on your selected pickup slot, subject to the cook’s confirmation."}</p>
         </div>}
-        <p className="mt-4 text-xs leading-5 text-muted-foreground">Pickup-only test order: “Order Delivered” means the cook has marked pickup complete. No courier delivery or live tracking is available.</p>
+        <p className="mt-4 text-xs leading-5 text-muted-foreground">Pickup-only test order. Acceptance confirms preparation, not readiness or collection. No courier delivery or live tracking is available.</p>
       </div>
     );
   }

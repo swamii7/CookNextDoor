@@ -58,6 +58,7 @@ export default function OrdersTab() {
               </View>
               <Text style={[st.sub, { color: c.mutedForeground }]} numberOfLines={1}>{o.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')}</Text>
               <Text style={[st.sub, { color: c.mutedForeground }]}>Pickup {istDateTime(o.scheduledAt)} · {inr(o.total)}</Text>
+              {["accepted", "cooking"].includes(o.status) && <Text testID={`preparing-message-${o.id}`} style={[st.sub, { color: c.foreground }]}>Your order is getting prepared.</Text>}
             </View>
             <Feather name="chevron-right" size={18} color={c.mutedForeground} />
           </Pressable>
