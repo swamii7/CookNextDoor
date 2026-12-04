@@ -90,6 +90,7 @@ export default function TestOrderDetail() {
         </View>
         <P muted size={13}>Pickup {istDateTime(o.scheduledAt)}</P>
         <P muted size={13}>Payment preference: {o.paymentPreference === 'upi' ? 'UPI' : 'Cash at pickup'} (not collected)</P>
+        {["accepted", "cooking"].includes(o.status) && <Text testID="text-preparing-message" style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>Your order is getting prepared.</Text>}
         {!stopped ? (
           <View style={st.track}>
             {STATUS_FLOW.map((s, i) => (
