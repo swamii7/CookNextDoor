@@ -19,10 +19,8 @@ export function invalidPriceRange(f: DiscoveryFilters) {
 export const prepOf = (d: Dish) => (d.preparationMinutes != null && d.preparationMinutes > 0 ? d.preparationMinutes : null);
 export const ratingOf = (d: Dish) => (d.ratingCount > 0 ? d.rating : null);
 export function dishPasses(d: Dish, f: DiscoveryFilters) {
-  const q = f.chef.trim().toLowerCase();
   const prep = prepOf(d), rating = ratingOf(d);
-  return (!q || `${d.chefName} ${d.chefKitchenName ?? ''}`.toLowerCase().includes(q)) &&
-    (!f.maxPrep || (prep !== null && prep <= Number(f.maxPrep))) &&
+  return (!f.maxPrep || (prep !== null && prep <= Number(f.maxPrep))) &&
     (!f.minRating || (rating !== null && rating >= Number(f.minRating))) &&
     (f.minPrice === '' || d.price >= Number(f.minPrice)) &&
     (f.maxPrice === '' || d.price <= Number(f.maxPrice)) &&
@@ -31,7 +29,7 @@ export function dishPasses(d: Dish, f: DiscoveryFilters) {
 export const nullableCompare = (a: number | null, b: number | null, desc = false) =>
   a === null ? (b === null ? 0 : 1) : b === null ? -1 : desc ? b - a : a - b;
 export function activeFilterCount(f: DiscoveryFilters) {
-  return [f.chef, f.maxPrep, f.minRating, f.minPrice, f.maxPrice].filter(Boolean).length + (f.fssaiOnly ? 1 : 0);
+  return [f.maxPrep, f.minRating, f.minPrice, f.maxPrice].filter(Boolean).length + (f.fssaiOnly ? 1 : 0);
 }
 
 /* ---------- Notification links: website paths -> native routes ---------- */

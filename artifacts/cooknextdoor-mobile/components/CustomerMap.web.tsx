@@ -11,7 +11,7 @@ export default function CustomerMap({ markers, userLocation }: CustomerMapProps)
       ...markers.map(({ lat, lng }) => ({ lat, lng })),
       ...(userLocation ? [userLocation] : []),
     ];
-    const fallback = { lat: 44.9778, lng: -93.265 };
+    const fallback = { lat: 19.076, lng: 72.8777 };
     if (points.length === 0) {
       points.push(fallback);
     }

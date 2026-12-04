@@ -70,7 +70,7 @@ function LocationPicker({ onDone, canCancel }: { onDone: () => void; canCancel: 
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
-      <H size={30}>Where are you eating today?</H>
+      <H size={30}>What's cooking in your neighbourhood?</H>
       <View style={{ height: 8 }} />
       <P muted>We show home kitchens within {RADIUS_KM} km for pickup. Choose a place first; nothing is shown until you do.</P>
       <View style={{ height: 20 }} />
@@ -151,7 +151,7 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
     };
     return near.sort(by[f.sort]);
   }, [dishes.data, diet, cat, search, here, f, badPrice]);
-  const count = activeFilterCount(f) + (diet !== 'All' ? 1 : 0) + (cat ? 1 : 0);
+  const count = activeFilterCount(f) + (f.sort !== DEFAULT_FILTERS.sort ? 1 : 0) + (diet !== 'All' ? 1 : 0) + (cat ? 1 : 0);
   const reset = () => { setF(DEFAULT_FILTERS); setDiet('All'); setCat(null); setSearch(''); };
 
   return (
@@ -182,14 +182,14 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
               <Btn label={count ? `Filters (${count})` : 'Filters'} icon="sliders" variant={open ? 'olive' : 'outline'} onPress={() => setOpen(!open)} testID="button-toggle-filters" style={{ flex: 1 }} />
               {count ? <Btn label="Reset" variant="ghost" onPress={reset} testID="button-reset-filters" /> : null}
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => <Chip key={k} label={SORT_LABELS[k]} active={f.sort === k} onPress={() => setF({ ...f, sort: k })} testID={`sort-${k}`} />)}
-            </ScrollView>
             {open ? (
               <View style={[st.panel, { borderColor: c.border, backgroundColor: c.card }]}>
+                <P bold size={13}>Sort by</P>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 6 }}>
+                  {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => <Chip key={k} label={SORT_LABELS[k]} active={f.sort === k} onPress={() => setF({ ...f, sort: k })} testID={`sort-${k}`} />)}
+                </View>
                 <Chip label={f.fssaiOnly ? 'FSSAI-licensed kitchens only' : 'Any kitchen (tap for FSSAI-licensed only)'} active={f.fssaiOnly} onPress={() => setF({ ...f, fssaiOnly: !f.fssaiOnly })} testID="filter-fssai" />
                 <View style={{ height: 8 }} />
-                <Field label="Chef or kitchen name" value={f.chef} onChangeText={(v) => setF({ ...f, chef: v })} testID="filter-chef" />
                 <P bold size={13}>Max preparation</P>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 6 }}>
                   {['', '20', '30', '45', '60'].map((m) => <Chip key={m || 'any'} label={m ? `${m} min` : 'Any'} active={f.maxPrep === m} onPress={() => setF({ ...f, maxPrep: m })} />)}

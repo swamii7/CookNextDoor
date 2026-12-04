@@ -103,7 +103,7 @@ export default function CommunityTab() {
           <Text style={[styles.headerTitle, { color: colors.heading }]}>Community Shelf</Text>
         </View>
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>
-          Free food shared by neighbors — extra portions, leftovers, garden surplus. No charge, ever.
+          Free food shared by neighbors — extra portions and garden surplus. No charge, ever.
         </Text>
       </View>
 
