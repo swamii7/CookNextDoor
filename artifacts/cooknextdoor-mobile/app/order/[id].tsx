@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/lib/auth';
+import { useConsumerOrderEvents } from '@/lib/order-events';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetTestAnalyticsQueryKey, getGetTestOrderQueryKey, getListKitchenSlotsQueryKey, getListMarketReviewsQueryKey, getListTestOrdersQueryKey,
@@ -16,6 +17,7 @@ import { Btn, Card, Empty, ErrorBox, Field, H, P, Skeleton, StatusPill, TestBann
 import { errorText, inr, istDateTime, STATUS_FLOW, STATUS_LABEL } from '@/lib/market';
 
 export default function TestOrderDetail() {
+  useConsumerOrderEvents();
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();

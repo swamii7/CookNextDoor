@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth';
+import { useConsumerOrderEvents } from '@/lib/order-events';
 import { getListTestOrdersQueryKey, useListTestOrders } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { Btn, Chip, Empty, ErrorBox, H, Skeleton, StatusPill } from '@/components/kit';
@@ -12,10 +13,11 @@ import { errorText, inr, isOpenOrder, istDateTime } from '@/lib/market';
 export default function OrdersTab() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, userId } = useAuth();
+  useConsumerOrderEvents();
   const [tab, setTab] = useState<'open' | 'past'>('open');
   const params = { role: 'customer', limit: 50 };
-  const q = useListTestOrders(params, { query: { queryKey: getListTestOrdersQueryKey(params), enabled: !!isSignedIn, refetchInterval: 20_000 } });
+  const q = useListTestOrders(params, { query: { queryKey: [...getListTestOrdersQueryKey(params), userId], enabled: !!isSignedIn, refetchInterval: 20_000 } });
   const top = Platform.OS === 'web' ? 67 : insets.top + 12;
 
   const header = (

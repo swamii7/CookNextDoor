@@ -19,6 +19,16 @@ tags:
   - name: notifications
     description: In-app notifications for chefs and customers
 paths:
+  /market/chef/connection:
+    $ref: './chef-connection.yaml#/paths/~1market~1chef~1connection'
+  /market/chef/orders:
+    $ref: './chef-connection.yaml#/paths/~1market~1chef~1orders'
+  /market/test-orders/{id}/accept:
+    $ref: './chef-connection.yaml#/paths/~1market~1test-orders~1{id}~1accept'
+  /market/chef/delivery:
+    $ref: './chef-connection.yaml#/paths/~1market~1chef~1delivery'
+  /market/order-events:
+    $ref: './chef-connection.yaml#/paths/~1market~1order-events'
   /auth/test/session:
     get:
       operationId: getTestAuthSession

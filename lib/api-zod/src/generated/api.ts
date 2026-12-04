@@ -8,6 +8,135 @@
 import * as zod from 'zod';
 
 
+export const GetConnectedChefResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "kitchenName": zod.string(),
+  "protocol": zod.literal(1),
+  "isTest": zod.literal(true)
+})
+
+
+
+export const listConnectedOrdersQueryLimitMax = 50;
+
+
+
+export const ListConnectedOrdersQueryParams = zod.object({
+  "cursor": zod.coerce.number().int().min(1).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listConnectedOrdersQueryLimitMax).optional(),
+  "status": zod.enum(['active', 'past']).optional()
+})
+
+export const ListConnectedOrdersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "chefId": zod.int(),
+  "status": zod.enum(['new', 'accepted', 'cooking', 'ready', 'completed', 'cancelled', 'declined']),
+  "customerName": zod.string(),
+  "scheduledAt": zod.string(),
+  "instructions": zod.string().optional(),
+  "total": zod.number(),
+  "isTest": zod.boolean(),
+  "items": zod.array(zod.object({
+  "dishId": zod.int(),
+  "name": zod.string(),
+  "quantity": zod.int(),
+  "unitPrice": zod.number()
+}))
+})),
+  "nextCursor": zod.int().nullable()
+})
+
+
+
+
+
+export const AcceptConnectedOrderParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const AcceptConnectedOrderResponse = zod.object({
+  "id": zod.int(),
+  "chefId": zod.int(),
+  "status": zod.enum(['new', 'accepted', 'cooking', 'ready', 'completed', 'cancelled', 'declined']),
+  "customerName": zod.string(),
+  "scheduledAt": zod.string(),
+  "instructions": zod.string().optional(),
+  "total": zod.number(),
+  "isTest": zod.boolean(),
+  "items": zod.array(zod.object({
+  "dishId": zod.int(),
+  "name": zod.string(),
+  "quantity": zod.int(),
+  "unitPrice": zod.number()
+}))
+})
+
+
+export const getChefDeliveryResponseRevisionMin = 0;
+
+
+
+export const GetChefDeliveryResponse = zod.object({
+  "types": zod.array(zod.enum(['handout', 'partner_pickup'])),
+  "revision": zod.int().min(getChefDeliveryResponseRevisionMin)
+})
+
+
+export const saveChefDeliveryBodyTypesMax = 2;
+
+export const saveChefDeliveryBodyExpectedRevisionMin = 0;
+
+
+
+export const SaveChefDeliveryBody = zod.object({
+  "types": zod.array(zod.enum(['handout', 'partner_pickup'])).min(1).max(saveChefDeliveryBodyTypesMax),
+  "expectedRevision": zod.int().min(saveChefDeliveryBodyExpectedRevisionMin)
+})
+
+export const saveChefDeliveryResponseRevisionMin = 0;
+
+
+
+export const SaveChefDeliveryResponse = zod.object({
+  "types": zod.array(zod.enum(['handout', 'partner_pickup'])),
+  "revision": zod.int().min(saveChefDeliveryResponseRevisionMin)
+})
+
+
+/**
+ * Authenticated long poll; no cursor requests an initial snapshot reset. Cursor sequences are private to the server-derived recipient.
+ */
+export const waitOrderEventsQueryCursorMin = 0;
+
+export const waitOrderEventsQueryWaitMsMin = 0;
+export const waitOrderEventsQueryWaitMsMax = 25000;
+
+
+
+export const WaitOrderEventsQueryParams = zod.object({
+  "role": zod.enum(['chef', 'customer']),
+  "cursor": zod.coerce.number().int().min(waitOrderEventsQueryCursorMin).optional(),
+  "waitMs": zod.coerce.number().int().min(waitOrderEventsQueryWaitMsMin).max(waitOrderEventsQueryWaitMsMax).optional()
+})
+
+export const waitOrderEventsResponseCursorMin = 0;
+
+
+
+export const WaitOrderEventsResponse = zod.object({
+  "cursor": zod.int().min(waitOrderEventsResponseCursorMin),
+  "reset": zod.boolean(),
+  "hasMore": zod.boolean(),
+  "events": zod.array(zod.object({
+  "seq": zod.int(),
+  "kind": zod.enum(['order.changed', 'delivery.changed']),
+  "orderId": zod.int().nullable()
+}))
+})
+
+
 export const GetTestAuthSessionResponse = zod.object({
   "enabled": zod.boolean(),
   "user": zod.union([zod.object({

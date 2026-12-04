@@ -1,0 +1,139 @@
+openapi: 3.1.0
+info: {title: Api, version: 1.0.0}
+paths:
+  /market/chef/connection:
+    get:
+      operationId: getConnectedChef
+      responses:
+        '200':
+          description: Authenticated approved kitchen
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectedChef'}
+  /market/chef/orders:
+    get:
+      operationId: listConnectedOrders
+      parameters:
+        - {name: cursor, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50}}
+        - {name: status, in: query, schema: {type: string, enum: [active, past]}}
+      responses:
+        '200':
+          description: Kitchen-owned test orders, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/ConnectedOrder'}}
+                  nextCursor: {type: [integer, 'null']}
+  /market/test-orders/{id}/accept:
+    post:
+      operationId: acceptConnectedOrder
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Authoritative order after idempotent acceptance
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConnectedOrder'}
+  /market/chef/delivery:
+    get:
+      operationId: getChefDelivery
+      responses:
+        '200':
+          description: Saved shared delivery preferences
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChefDelivery'}
+    put:
+      operationId: saveChefDelivery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChefDeliveryInput'}
+      responses:
+        '200':
+          description: Saved without changing kitchen hours
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChefDelivery'}
+  /market/order-events:
+    get:
+      operationId: waitOrderEvents
+      description: Authenticated long poll; no cursor requests an initial snapshot reset. Cursor sequences are private to the server-derived recipient.
+      parameters:
+        - {name: role, in: query, required: true, schema: {type: string, enum: [chef, customer]}}
+        - {name: cursor, in: query, schema: {type: integer, minimum: 0}}
+        - {name: waitMs, in: query, schema: {type: integer, minimum: 0, maximum: 25000}}
+      responses:
+        '200':
+          description: Committed events or heartbeat
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderEventBatch'}
+components:
+  schemas:
+    ConnectedChef:
+      type: object
+      required: [id, name, kitchenName, protocol, isTest]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        kitchenName: {type: string}
+        protocol: {type: integer, enum: [1]}
+        isTest: {type: boolean, enum: [true]}
+    ConnectedOrder:
+      type: object
+      required: [id, chefId, status, customerName, scheduledAt, items, total, isTest]
+      properties:
+        id: {type: integer}
+        chefId: {type: integer}
+        status: {type: string, enum: [new, accepted, cooking, ready, completed, cancelled, declined]}
+        customerName: {type: string}
+        scheduledAt: {type: string}
+        instructions: {type: string}
+        total: {type: number}
+        isTest: {type: boolean}
+        items:
+          type: array
+          items:
+            type: object
+            required: [dishId, name, quantity, unitPrice]
+            properties:
+              dishId: {type: integer}
+              name: {type: string}
+              quantity: {type: integer}
+              unitPrice: {type: number}
+    ChefDeliveryInput:
+      type: object
+      additionalProperties: false
+      required: [types, expectedRevision]
+      properties:
+        types: {type: array, minItems: 1, maxItems: 2, uniqueItems: true, items: {type: string, enum: [handout, partner_pickup]}}
+        expectedRevision: {type: integer, minimum: 0}
+    ChefDelivery:
+      type: object
+      required: [types, revision]
+      properties:
+        types: {type: array, items: {type: string, enum: [handout, partner_pickup]}}
+        revision: {type: integer, minimum: 0}
+    OrderEventBatch:
+      type: object
+      required: [cursor, reset, hasMore, events]
+      properties:
+        cursor: {type: integer, minimum: 0}
+        reset: {type: boolean}
+        hasMore: {type: boolean}
+        events:
+          type: array
+          items:
+            type: object
+            required: [seq, kind, orderId]
+            properties:
+              seq: {type: integer}
+              kind: {type: string, enum: [order.changed, delivery.changed]}
+              orderId: {type: [integer, 'null']}

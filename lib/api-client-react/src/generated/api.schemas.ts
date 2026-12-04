@@ -766,6 +766,108 @@ export interface ChefEarnings {
   recentPayouts: Payout[];
 }
 
+export type ConnectedChefProtocol = typeof ConnectedChefProtocol[keyof typeof ConnectedChefProtocol];
+
+
+export const ConnectedChefProtocol = {
+  NUMBER_1: 1,
+} as const;
+
+export interface ConnectedChef {
+  id: number;
+  name: string;
+  kitchenName: string;
+  protocol: ConnectedChefProtocol;
+  isTest: true;
+}
+
+export type ConnectedOrderStatus = typeof ConnectedOrderStatus[keyof typeof ConnectedOrderStatus];
+
+
+export const ConnectedOrderStatus = {
+  new: 'new',
+  accepted: 'accepted',
+  cooking: 'cooking',
+  ready: 'ready',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  declined: 'declined',
+} as const;
+
+export type ConnectedOrderItemsItem = {
+  dishId: number;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export interface ConnectedOrder {
+  id: number;
+  chefId: number;
+  status: ConnectedOrderStatus;
+  customerName: string;
+  scheduledAt: string;
+  instructions?: string;
+  total: number;
+  isTest: boolean;
+  items: ConnectedOrderItemsItem[];
+}
+
+export type ChefDeliveryInputTypesItem = typeof ChefDeliveryInputTypesItem[keyof typeof ChefDeliveryInputTypesItem];
+
+
+export const ChefDeliveryInputTypesItem = {
+  handout: 'handout',
+  partner_pickup: 'partner_pickup',
+} as const;
+
+export interface ChefDeliveryInput {
+  /**
+     * @minItems 1
+     * @maxItems 2
+     */
+  types: ChefDeliveryInputTypesItem[];
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export type ChefDeliveryTypesItem = typeof ChefDeliveryTypesItem[keyof typeof ChefDeliveryTypesItem];
+
+
+export const ChefDeliveryTypesItem = {
+  handout: 'handout',
+  partner_pickup: 'partner_pickup',
+} as const;
+
+export interface ChefDelivery {
+  types: ChefDeliveryTypesItem[];
+  /** @minimum 0 */
+  revision: number;
+}
+
+export type OrderEventBatchEventsItemKind = typeof OrderEventBatchEventsItemKind[keyof typeof OrderEventBatchEventsItemKind];
+
+
+export const OrderEventBatchEventsItemKind = {
+  orderchanged: 'order.changed',
+  deliverychanged: 'delivery.changed',
+} as const;
+
+export type OrderEventBatchEventsItem = {
+  seq: number;
+  kind: OrderEventBatchEventsItemKind;
+  /** @nullable */
+  orderId: number | null;
+};
+
+export interface OrderEventBatch {
+  /** @minimum 0 */
+  cursor: number;
+  reset: boolean;
+  hasMore: boolean;
+  events: OrderEventBatchEventsItem[];
+}
+
 export type TestOrderPaymentPreference = typeof TestOrderPaymentPreference[keyof typeof TestOrderPaymentPreference];
 
 
@@ -1220,6 +1322,54 @@ export interface TiffinCookDay {
   date: string;
   plans: TiffinCookDayPlansItem[];
 }
+
+export type ListConnectedOrdersParams = {
+/**
+ * @minimum 1
+ */
+cursor?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+status?: ListConnectedOrdersStatus;
+};
+
+export type ListConnectedOrdersStatus = typeof ListConnectedOrdersStatus[keyof typeof ListConnectedOrdersStatus];
+
+
+export const ListConnectedOrdersStatus = {
+  active: 'active',
+  past: 'past',
+} as const;
+
+export type ListConnectedOrders200 = {
+  items: ConnectedOrder[];
+  /** @nullable */
+  nextCursor: number | null;
+};
+
+export type WaitOrderEventsParams = {
+role: WaitOrderEventsRole;
+/**
+ * @minimum 0
+ */
+cursor?: number;
+/**
+ * @minimum 0
+ * @maximum 25000
+ */
+waitMs?: number;
+};
+
+export type WaitOrderEventsRole = typeof WaitOrderEventsRole[keyof typeof WaitOrderEventsRole];
+
+
+export const WaitOrderEventsRole = {
+  chef: 'chef',
+  customer: 'customer',
+} as const;
 
 export type BatchKitchenAvailabilityParams = {
 /**

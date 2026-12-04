@@ -8,6 +8,7 @@ import { db, chefsTable, dishesTable, kitchenSettings, testOrders, notifications
 import { PlaceTestOrderBody, ChangeTestOrderBody, GetTestOrderResponse } from "@workspace/api-zod";
 import { MarketError, slotTimes, indiaDay, withinServiceArea, counted, portions, roundMoney, canTransition } from "../lib/test-marketplace";
 import { normalizeIndiaPhone } from "../lib/indiaPhone";
+import { appendOrderEvent, orderRecipients } from "../lib/order-events";
 const router=Router();
 export function orderResponse(o: typeof testOrders.$inferSelect) {
   // Exact kitchen address is disclosed only after chef acceptance, never publicly.
@@ -15,7 +16,7 @@ export function orderResponse(o: typeof testOrders.$inferSelect) {
   return GetTestOrderResponse.parse({id:o.id,chefId:o.chefId,status:o.status,...o.data,
     ...(!accepted?{pickupAddress:"",pickupLat:null,pickupLng:null}:{})});
 }
-router.get("/test-orders",async(req,res)=>{
+router.get(["/test-orders", "/chef/orders"],async(req,res)=>{
   const user=getAuth(req).userId!;
   const {cursor,limit}=pagination(req);
   const status=String(req.query.status??"");
@@ -23,7 +24,7 @@ router.get("/test-orders",async(req,res)=>{
   const statuses=status==="active"?["new","accepted","cooking","ready"]:status==="past"?["completed","cancelled","declined"]:status==="cancelled"?["cancelled","declined"]:[status];
   const filter=and(lt(testOrders.id,cursor),status ? inArray(testOrders.status,statuses) : undefined);
   if(req.query.role && !["chef","customer"].includes(String(req.query.role))){res.status(400).json({error:"Invalid role."});return;}
-  if(req.query.role==="chef"){
+  if(req.path === "/chef/orders" || req.query.role==="chef"){
     const [chef]=await db.select().from(chefsTable).where(and(eq(chefsTable.clerkUserId,user),eq(chefsTable.status,"approved")));
     if(!chef){res.status(403).json({error:"Chef access required."});return;}
     res.json(page(await db.select().from(testOrders).where(and(eq(testOrders.chefId,chef.id),filter)).orderBy(desc(testOrders.id)).limit(limit+1),limit,orderResponse));
@@ -82,6 +83,7 @@ router.post("/test-orders",async(req,res)=>{
       {type:"test_order",title:"New test order",body:`Test #${created.id} — no real food or payment.`,recipientChefId:chef.id,link:"/chef-portal/orders"},
       {type:"test_order",title:"Test order received",body:`Test #${created.id} is waiting for the chef. No payment collected.`,recipientClerkUserId:user,link:`/test-orders/${created.id}`},
     ]);
+    await appendOrderEvent(tx, orderRecipients(chef.id, user), "order.changed", created.id);
     return created;
   });
   res.json(orderResponse(order));
@@ -117,6 +119,7 @@ router.patch("/test-orders/:id",async(req,res)=>{
       {type:"test_order",title:`Test order ${b.status}`,body:`Test #${id}: ${b.reason.trim()||b.status}. No real fulfilment or charges.`,recipientClerkUserId:o.userId,link:`/test-orders/${id}`},
       {type:"test_order",title:`Test order ${b.status}`,body:`Test #${id}: ${b.reason.trim()||b.status}.`,recipientChefId:o.chefId,link:"/chef-portal/orders"},
     ]);
+    await appendOrderEvent(tx, orderRecipients(o.chefId, o.userId), "order.changed", id);
     return saved;
   });
   res.json(orderResponse(updated));
