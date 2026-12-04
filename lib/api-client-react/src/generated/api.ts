@@ -31,6 +31,8 @@ import type {
   Chef,
   ChefApplicationInput,
   ChefApplicationResult,
+  ChefDelivery,
+  ChefDeliveryInput,
   ChefDetail,
   ChefEarnings,
   ChefProfile,
@@ -41,6 +43,8 @@ import type {
   CommunityPostInput,
   CommunityPostStatusUpdate,
   CompleteDishUpload200,
+  ConnectedChef,
+  ConnectedOrder,
   DeliveryQuote,
   DeliveryQuoteInput,
   Dish,
@@ -59,6 +63,8 @@ import type {
   KitchenSettings,
   ListAdminReviewsParams,
   ListAdminSupportParams,
+  ListConnectedOrders200,
+  ListConnectedOrdersParams,
   ListDishesParams,
   ListMarketFavoritesParams,
   ListMarketReviewsParams,
@@ -79,6 +85,7 @@ import type {
   NotificationsResponse,
   Order,
   OrderCreated,
+  OrderEventBatch,
   OrderInput,
   OrderPage,
   OrderStatusUpdate,
@@ -104,6 +111,7 @@ import type {
   TiffinPlanInput,
   TiffinSubscription,
   TiffinSubscriptionInput,
+  WaitOrderEventsParams,
   WaitlistInput,
   WaitlistResponse
 } from './api.schemas';
@@ -134,6 +142,553 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetConnectedChefUrl = () => {
+
+
+
+
+  return `/api/market/chef/connection`
+}
+
+export const getConnectedChef = async ( options?: Parameters<typeof customFetch>[1]): Promise<ConnectedChef> => {
+
+  return customFetch<ConnectedChef>(getGetConnectedChefUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetConnectedChefQueryKey = () => {
+    return [
+    `/api/market/chef/connection`
+    ] as const;
+    }
+
+
+export const getGetConnectedChefQueryOptions = <TData = Awaited<ReturnType<typeof getConnectedChef>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetConnectedChefQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getConnectedChef>>> = ({ signal }) => getConnectedChef({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetConnectedChefQueryResult = NonNullable<Awaited<ReturnType<typeof getConnectedChef>>>
+export type GetConnectedChefQueryError = ErrorType<unknown>
+
+
+export function useGetConnectedChef<TData = Awaited<ReturnType<typeof getConnectedChef>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getConnectedChef>>,
+          TError,
+          Awaited<ReturnType<typeof getConnectedChef>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetConnectedChef<TData = Awaited<ReturnType<typeof getConnectedChef>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getConnectedChef>>,
+          TError,
+          Awaited<ReturnType<typeof getConnectedChef>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetConnectedChef<TData = Awaited<ReturnType<typeof getConnectedChef>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetConnectedChef<TData = Awaited<ReturnType<typeof getConnectedChef>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConnectedChef>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetConnectedChefQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListConnectedOrdersUrl = (params?: ListConnectedOrdersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/market/chef/orders?${stringifiedParams}` : `/api/market/chef/orders`
+}
+
+export const listConnectedOrders = async (params?: ListConnectedOrdersParams, options?: Parameters<typeof customFetch>[1]): Promise<ListConnectedOrders200> => {
+
+  return customFetch<ListConnectedOrders200>(getListConnectedOrdersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListConnectedOrdersQueryKey = (params?: ListConnectedOrdersParams,) => {
+    return [
+    `/api/market/chef/orders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListConnectedOrdersQueryOptions = <TData = Awaited<ReturnType<typeof listConnectedOrders>>, TError = ErrorType<unknown>>(params?: ListConnectedOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListConnectedOrdersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listConnectedOrders>>> = ({ signal }) => listConnectedOrders(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListConnectedOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof listConnectedOrders>>>
+export type ListConnectedOrdersQueryError = ErrorType<unknown>
+
+
+export function useListConnectedOrders<TData = Awaited<ReturnType<typeof listConnectedOrders>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListConnectedOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listConnectedOrders>>,
+          TError,
+          Awaited<ReturnType<typeof listConnectedOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListConnectedOrders<TData = Awaited<ReturnType<typeof listConnectedOrders>>, TError = ErrorType<unknown>>(
+ params?: ListConnectedOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listConnectedOrders>>,
+          TError,
+          Awaited<ReturnType<typeof listConnectedOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListConnectedOrders<TData = Awaited<ReturnType<typeof listConnectedOrders>>, TError = ErrorType<unknown>>(
+ params?: ListConnectedOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListConnectedOrders<TData = Awaited<ReturnType<typeof listConnectedOrders>>, TError = ErrorType<unknown>>(
+ params?: ListConnectedOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listConnectedOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListConnectedOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAcceptConnectedOrderUrl = (id: number,) => {
+
+
+
+
+  return `/api/market/test-orders/${id}/accept`
+}
+
+export const acceptConnectedOrder = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<ConnectedOrder> => {
+
+  return customFetch<ConnectedOrder>(getAcceptConnectedOrderUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAcceptConnectedOrderMutationKey = () => ['acceptConnectedOrder'] as const;
+
+export const getAcceptConnectedOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptConnectedOrder>>, TError,AcceptConnectedOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptConnectedOrder>>, TError,AcceptConnectedOrderMutationVariables, TContext> => {
+
+const mutationKey = getAcceptConnectedOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptConnectedOrder>>, AcceptConnectedOrderMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  acceptConnectedOrder(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptConnectedOrderMutationResult = NonNullable<Awaited<ReturnType<typeof acceptConnectedOrder>>>
+
+    export type AcceptConnectedOrderMutationError = ErrorType<unknown>
+    export type AcceptConnectedOrderMutationVariables = {id: number}
+
+    export const useAcceptConnectedOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptConnectedOrder>>, TError,AcceptConnectedOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptConnectedOrder>>,
+        TError,
+        AcceptConnectedOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptConnectedOrderMutationOptions(options), queryClient);
+    }
+
+export const getGetChefDeliveryUrl = () => {
+
+
+
+
+  return `/api/market/chef/delivery`
+}
+
+export const getChefDelivery = async ( options?: Parameters<typeof customFetch>[1]): Promise<ChefDelivery> => {
+
+  return customFetch<ChefDelivery>(getGetChefDeliveryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetChefDeliveryQueryKey = () => {
+    return [
+    `/api/market/chef/delivery`
+    ] as const;
+    }
+
+
+export const getGetChefDeliveryQueryOptions = <TData = Awaited<ReturnType<typeof getChefDelivery>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChefDeliveryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChefDelivery>>> = ({ signal }) => getChefDelivery({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetChefDeliveryQueryResult = NonNullable<Awaited<ReturnType<typeof getChefDelivery>>>
+export type GetChefDeliveryQueryError = ErrorType<unknown>
+
+
+export function useGetChefDelivery<TData = Awaited<ReturnType<typeof getChefDelivery>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChefDelivery>>,
+          TError,
+          Awaited<ReturnType<typeof getChefDelivery>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetChefDelivery<TData = Awaited<ReturnType<typeof getChefDelivery>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChefDelivery>>,
+          TError,
+          Awaited<ReturnType<typeof getChefDelivery>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetChefDelivery<TData = Awaited<ReturnType<typeof getChefDelivery>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetChefDelivery<TData = Awaited<ReturnType<typeof getChefDelivery>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChefDelivery>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetChefDeliveryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveChefDeliveryUrl = () => {
+
+
+
+
+  return `/api/market/chef/delivery`
+}
+
+export const saveChefDelivery = async (chefDeliveryInput: ChefDeliveryInput, options?: Parameters<typeof customFetch>[1]): Promise<ChefDelivery> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChefDelivery>(getSaveChefDeliveryUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chefDeliveryInput)
+  }
+);}
+
+
+
+
+
+export const getSaveChefDeliveryMutationKey = () => ['saveChefDelivery'] as const;
+
+export const getSaveChefDeliveryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveChefDelivery>>, TError,SaveChefDeliveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveChefDelivery>>, TError,SaveChefDeliveryMutationVariables, TContext> => {
+
+const mutationKey = getSaveChefDeliveryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveChefDelivery>>, SaveChefDeliveryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveChefDelivery(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveChefDeliveryMutationResult = NonNullable<Awaited<ReturnType<typeof saveChefDelivery>>>
+    export type SaveChefDeliveryMutationBody = BodyType<ChefDeliveryInput>
+    export type SaveChefDeliveryMutationError = ErrorType<unknown>
+    export type SaveChefDeliveryMutationVariables = {data: BodyType<ChefDeliveryInput>}
+
+    export const useSaveChefDelivery = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveChefDelivery>>, TError,SaveChefDeliveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveChefDelivery>>,
+        TError,
+        SaveChefDeliveryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveChefDeliveryMutationOptions(options), queryClient);
+    }
+
+export const getWaitOrderEventsUrl = (params: WaitOrderEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/market/order-events?${stringifiedParams}` : `/api/market/order-events`
+}
+
+/**
+ * Authenticated long poll; no cursor requests an initial snapshot reset. Cursor sequences are private to the server-derived recipient.
+ */
+export const waitOrderEvents = async (params: WaitOrderEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<OrderEventBatch> => {
+
+  return customFetch<OrderEventBatch>(getWaitOrderEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getWaitOrderEventsQueryKey = (params?: WaitOrderEventsParams,) => {
+    return [
+    `/api/market/order-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWaitOrderEventsQueryOptions = <TData = Awaited<ReturnType<typeof waitOrderEvents>>, TError = ErrorType<unknown>>(params: WaitOrderEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWaitOrderEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof waitOrderEvents>>> = ({ signal }) => waitOrderEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WaitOrderEventsQueryResult = NonNullable<Awaited<ReturnType<typeof waitOrderEvents>>>
+export type WaitOrderEventsQueryError = ErrorType<unknown>
+
+
+export function useWaitOrderEvents<TData = Awaited<ReturnType<typeof waitOrderEvents>>, TError = ErrorType<unknown>>(
+ params: WaitOrderEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitOrderEvents>>,
+          TError,
+          Awaited<ReturnType<typeof waitOrderEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWaitOrderEvents<TData = Awaited<ReturnType<typeof waitOrderEvents>>, TError = ErrorType<unknown>>(
+ params: WaitOrderEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitOrderEvents>>,
+          TError,
+          Awaited<ReturnType<typeof waitOrderEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWaitOrderEvents<TData = Awaited<ReturnType<typeof waitOrderEvents>>, TError = ErrorType<unknown>>(
+ params: WaitOrderEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useWaitOrderEvents<TData = Awaited<ReturnType<typeof waitOrderEvents>>, TError = ErrorType<unknown>>(
+ params: WaitOrderEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof waitOrderEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWaitOrderEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetTestAuthSessionUrl = () => {
 

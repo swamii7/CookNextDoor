@@ -1,3 +1,4 @@
+export * from "./order-events";
 export * from "./chefs";
 export * from "./test-auth";
 export * from "./marketplace";

@@ -64,7 +64,14 @@ app.use(
   }),
 );
 
-app.use(cors({ credentials: true, origin: allowedTestOrigins() }));
+// Native bearer requests have no browser Origin. Browser clients must be
+// explicitly allowlisted; never reflect arbitrary credentialed origins.
+const clientOrigins = (process.env.MARKETPLACE_CLIENT_ORIGINS ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+for (const value of clientOrigins) {
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.origin !== value) throw new Error("MARKETPLACE_CLIENT_ORIGINS must contain exact HTTPS origins.");
+}
+app.use(cors({ credentials: true, origin: [...allowedTestOrigins(), ...clientOrigins] }));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
