@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -8,16 +8,19 @@ import { DishCategory, getSearchLocationsQueryKey, useListDishes, useSearchLocat
 import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
 import { resolveAssetUrl } from '@/lib/assetUrl';
-import { distanceKm, foodType, RADIUS_KM } from '@/lib/market';
+import { distanceKm, foodType, inr, RADIUS_KM } from '@/lib/market';
+import { useCart } from '@/context/CartContext';
+import * as Haptics from 'expo-haptics';
 import { Btn, Chip, Empty, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
 import { NearbyAlert } from '@/components/NearbyAlert';
+import { ChefStrip, PromoCarousel } from '@/components/HomePromos';
 import { activeFilterCount, DEFAULT_FILTERS, dishPasses, invalidPriceRange, nullableCompare, ratingOf, SORT_LABELS, type DiscoveryFilters, type SortKey } from '@/lib/parity';
 
 const MAX_KITCHENS = 5;
 const DIET = ['All', 'Veg', 'Non-veg'] as const;
 type Diet = (typeof DIET)[number];
 
-type Kitchen = { chefId: number; name: string; area: string; image: string; dishCount: number; prep: string; km: number; names: string[]; fssai: boolean; minPrep: number | null; best: number | null; lo: number; hi: number };
+type Kitchen = { chefId: number; name: string; area: string; image: string; dishCount: number; prep: string; km: number; names: string[]; dishes: Dish[]; fssai: boolean; minPrep: number | null; best: number | null; lo: number; hi: number };
 
 export default function Discover() {
   const c = useColors();
@@ -135,7 +138,7 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
       const sig = [...list].sort((a, b) => b.ratingCount - a.ratingCount || b.quantityAvailable - a.quantityAvailable)[0];
       const preps = list.map((d) => d.preparationMinutes).filter((m): m is number => typeof m === 'number' && m > 0);
       const prep = preps.length ? `About ${Math.round(preps.reduce((a, b) => a + b, 0) / preps.length)} min prep` : sig.readyTime ? `Ready ${sig.readyTime}` : 'Prep time set per dish';
-      out.push({ chefId, name: f.chefKitchenName || f.chefName, area: f.chefPickupArea, image: sig.image, dishCount: list.length, prep, km, names: list.slice(0, 3).map((d) => d.name), fssai: list.some((d) => d.chefFssaiLicensed === true),
+      out.push({ chefId, name: f.chefKitchenName || f.chefName, area: f.chefPickupArea, image: sig.image, dishCount: list.length, prep, km, names: list.slice(0, 3).map((d) => d.name), dishes: list.slice(0, 3), fssai: list.some((d) => d.chefFssaiLicensed === true),
         minPrep: preps.length ? Math.min(...preps) : null, best: list.map(ratingOf).reduce<number | null>((a, r) => (r !== null && (a === null || r > a) ? r : a), null),
         lo: Math.min(...list.map((d) => d.price)), hi: Math.max(...list.map((d) => d.price)) });
     });
@@ -164,6 +167,8 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
       ListHeaderComponent={
         <View>
           {header}
+          {dishes.data?.length ? <PromoCarousel dishes={dishes.data} here={here} /> : null}
+          {dishes.data?.length ? <ChefStrip dishes={dishes.data} here={here} /> : null}
           <View style={{ paddingHorizontal: 16 }}>
             <H size={26}>Kitchens near you</H>
             <P muted size={13}>Up to {MAX_KITCHENS} nearest home kitchens within {RADIUS_KM} km, pickup only.</P>
@@ -233,9 +238,12 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
               <Text style={{ color: c.mutedForeground }}>·</Text>
               <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_400Regular', fontSize: 13 }} numberOfLines={1}>{k.area}</Text>
             </View>
-            <Text style={{ color: c.foreground, fontFamily: 'Inter_400Regular', fontSize: 13 }} numberOfLines={1}>
-              {k.names.join(' · ')}{k.dishCount > 3 ? ` +${k.dishCount - 3} more` : ''}
-            </Text>
+            <View style={{ marginTop: 6, gap: 8 }}>
+              {k.dishes.map((d) => <DishAddRow key={d.id} dish={d} />)}
+            </View>
+            {k.dishCount > 3 ? (
+              <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginTop: 4 }}>See all {k.dishCount} dishes</Text>
+            ) : null}
           </View>
         </Pressable>
       )}
@@ -243,7 +251,44 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
   );
 }
 
+function DishAddRow({ dish }: { dish: Dish }) {
+  const c = useColors();
+  const { addItem, chefId: cartChefId, items } = useCart();
+  const inCart = items.find((i) => i.dishId === dish.id)?.quantity ?? 0;
+  const soldOut = dish.quantityAvailable <= 0;
+  const atLimit = !soldOut && inCart >= dish.quantityAvailable;
+  const add = () => {
+    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    addItem(dish.chefId, { dishId: dish.id, name: dish.name, image: dish.image, price: dish.price, chefName: dish.chefName, kitchenName: dish.chefKitchenName, currency: dish.currency ?? 'INR' }, 1);
+  };
+  const onPress = () => {
+    if (soldOut || atLimit) return;
+    if (items.length > 0 && cartChefId !== null && cartChefId !== dish.chefId) {
+      Alert.alert('Start a new cart?', `Your cart has dishes from ${items[0].kitchenName || items[0].chefName}. Orders are from one kitchen at a time.`,
+        [{ text: 'Keep cart', style: 'cancel' }, { text: 'Replace', style: 'destructive', onPress: add }]);
+      return;
+    }
+    add();
+  };
+  const label = soldOut ? 'Sold out' : atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add more (${inCart})` : 'Add to cart';
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable onPress={() => router.push(`/dish/${dish.id}`)} style={{ flex: 1 }} testID={`home-dish-${dish.id}`}>
+        <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 14 }} numberOfLines={1}>{dish.name}</Text>
+        <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{inr(dish.price)}</Text>
+      </Pressable>
+      <Pressable onPress={onPress} disabled={soldOut || atLimit} testID={`home-add-${dish.id}`}
+        accessibilityRole="button" accessibilityLabel={`${label}: ${dish.name}`}
+        style={({ pressed }) => [st.addBtn, { backgroundColor: soldOut || atLimit ? c.muted : c.primary, opacity: pressed ? 0.85 : 1 }]}>
+        {!soldOut && !atLimit ? <Feather name="plus" size={14} color={c.primaryForeground} /> : null}
+        <Text style={{ color: soldOut || atLimit ? c.mutedForeground : c.primaryForeground, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{label}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, minHeight: 36 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
   mark: { width: 40, height: 36 },
   brand: { fontFamily: 'Inter_700Bold', fontSize: 17, letterSpacing: -0.3 },

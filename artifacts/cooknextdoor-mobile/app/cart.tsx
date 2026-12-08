@@ -47,7 +47,7 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
               <Image source={{ uri: resolveAssetUrl(i.image) }} style={st.img} contentFit="cover" />
               <View style={{ flex: 1 }}>
                 <P bold>{i.name}</P>
-                <P muted size={13}>{inr(i.price)} each</P>
+                <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: c.mutedForeground }} testID={`line-total-${i.dishId}`}>{inr(i.price)} × {i.quantity} = <Text style={{ fontFamily: 'Inter_700Bold', color: c.primary }}>{inr(i.price * i.quantity)}</Text></Text>
                 {gone ? <Text style={[st.warn, { color: c.destructive }]}>No longer on the menu</Text>
                   : low ? <Text style={[st.warn, { color: c.destructive }]}>Only {Math.max(0, d.quantityAvailable)} portions left today</Text>
                   : priceChanged ? <Text style={[st.warn, { color: c.primary }]}>Price now {inr(d.price)}. Review at checkout.</Text> : null}

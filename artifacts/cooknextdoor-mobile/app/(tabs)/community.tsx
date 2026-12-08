@@ -290,7 +290,7 @@ function PostCard({ post, colors, location, onMarkGone, isMarkingGone, now }: an
       </View>
       <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 8, marginBottom: 8 }} testID="post-allergens">
         <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 11, color: colors.destructive, textTransform: 'uppercase', marginBottom: 4 }}>Allergen information</Text>
-        <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: colors.foreground }}>{post.allergens?.length ? `Contains (reported by sharer): ${post.allergens.join(', ')}` : 'Allergen information not provided.'}</Text>
+        <Text style={{ fontFamily: post.allergens?.length ? 'Inter_600SemiBold' : 'Inter_400Regular', fontSize: 12, color: post.allergens?.length ? colors.destructive : colors.foreground }}>{post.allergens?.length ? `Contains (reported by sharer): ${post.allergens.join(', ')}` : 'Allergen information not provided.'}</Text>
         <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: colors.mutedForeground, marginTop: 2 }}>Other allergens may be present through cross-contact. Confirm ingredients and preparation with the sharer before collecting.</Text>
       </View>
       <View style={styles.postMeta}>

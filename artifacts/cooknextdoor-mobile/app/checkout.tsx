@@ -96,7 +96,8 @@ export default function CheckoutScreen() {
     : kitchen.data.settings.paused ? (kitchen.data.reason || 'This kitchen has paused ordering.')
     : slots.isLoading ? 'Loading pickup windows...'
     : slots.isError ? "We couldn't load pickup windows. Retry."
-    : !anyOpen ? 'No pickup window can take this cart in the next 7 days.'
+    : slotList.length === 0 ? (kitchen.data.reason || 'This kitchen has no pickup windows in the next 7 days.')
+    : !anyOpen ? `No pickup window can take this cart in the next 7 days. ${checkSlot(slotList[slotList.length - 1], lines, now).reason ?? ''}`.trim()
     : changed.length ? 'Prices changed. Accept the new prices first.'
     : unavailable.length ? 'Some portions are unavailable. Update your cart.'
     : null;
@@ -217,7 +218,7 @@ export default function CheckoutScreen() {
             {([['cash', 'Cash at pickup'], ['upi', 'UPI']] as const).map(([v, l]) => (
               <Pressable key={v} onPress={() => setPref(v)} testID={`pref-${v}`} style={[st.pref, { borderColor: pref === v ? c.primary : c.border, backgroundColor: pref === v ? c.muted : c.card }]}>
                 <View style={[st.radio, { borderColor: c.primary }]}>{pref === v ? <View style={[st.dot, { backgroundColor: c.primary }]} /> : null}</View>
-                <Text style={{ fontFamily: 'Inter_600SemiBold', color: c.foreground }}>{l}</Text>
+                <Text style={{ fontFamily: 'Inter_600SemiBold', color: c.foreground, flexShrink: 1, fontSize: 14 }} numberOfLines={2}>{l}</Text>
               </Pressable>
             ))}
           </View>
@@ -278,8 +279,8 @@ const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: { width: '31%', paddingVertical: 10, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
   note: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 12, padding: 12, marginTop: 10 },
-  pref: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, padding: 14, marginBottom: 8 },
-  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  pref: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 12, marginBottom: 8 },
+  radio: { width: 18, height: 18, flexShrink: 0, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   num: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

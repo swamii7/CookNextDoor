@@ -178,8 +178,10 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   };
 
   if (!env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-    exitWithError(
-      'CLERK_PUBLISHABLE_KEY is required to build the mobile customer app',
+    // Same behaviour as the website: without a key the app still builds,
+    // browsing works, and sign-in shows as unavailable.
+    console.warn(
+      'WARNING: CLERK_PUBLISHABLE_KEY is not set; building with sign-in unavailable.',
     );
   }
 

@@ -177,10 +177,10 @@ export default function DishScreen() {
                   key={a}
                   style={[
                     styles.tag,
-                    { backgroundColor: colors.muted, borderWidth: 0 },
+                    { backgroundColor: `${colors.destructive}14`, borderWidth: 1, borderColor: colors.destructive },
                   ]}
                 >
-                  <Text style={[styles.tagText, { color: colors.mutedForeground }]}>
+                  <Text style={[styles.tagText, { color: colors.destructive, fontFamily: 'Inter_600SemiBold' }]}>
                     Contains {a}
                   </Text>
                 </View>
