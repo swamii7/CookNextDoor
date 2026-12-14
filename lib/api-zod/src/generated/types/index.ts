@@ -85,6 +85,7 @@ export * from './orderPage';
 export * from './orderStatusUpdate';
 export * from './payout';
 export * from './requestDishUploadUrl200';
+export * from './reverseGeocodeParams';
 export * from './reviewModeration';
 export * from './reviewPage';
 export * from './reviewReply';

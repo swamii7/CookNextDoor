@@ -14,3 +14,4 @@ The user subsequently requested test ID/password logins without Clerk while cred
 **Why:** They need customer and chef testing without waiting for Clerk or SMS setup.
 
 **How to apply:** Keep these local test identities distinct from real Clerk accounts, explicitly development-only, and authenticated with server-verified passwords and revocable sessions. This temporary testing exception does not authorize production password login, account impersonation, or real paid ordering.
+- Phone app publish build no longer requires CLERK_PUBLISHABLE_KEY (no Clerk keys are set as of 2026-12-05); without it sign-in is unavailable, matching the website.

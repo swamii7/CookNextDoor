@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cook Next Door",
     "slug": "cooknextdoor",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cooknextdoor-mobile",
@@ -22,7 +22,7 @@
         "backgroundColor": "#FAF6EC"
       },
       "package": "com.cooknextdoor.app",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/images/icon.png"

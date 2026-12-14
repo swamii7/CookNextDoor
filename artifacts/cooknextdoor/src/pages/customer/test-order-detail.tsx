@@ -5,7 +5,7 @@ import { useChangeTestOrder, useAddTestReview, getGetTestAnalyticsQueryKey, getL
 import { CustomerLayout, TopBar } from "@/components/layout";
 import { TestBadge, TestModeBanner } from "@/components/market/test-mode";
 import { StatusPill, StatusTimeline, customerStatusLabel } from "@/components/market/status-timeline";
-import { KitchenMap } from "@/chef/components/mini-map";
+import { KitchenMap } from "@/components/mini-map";
 import { Textarea } from "@/components/ui/textarea";
 import { useTestOrder, useMyReviews } from "@/hooks/use-test-orders";
 import { useCart } from "@/hooks/use-cart";

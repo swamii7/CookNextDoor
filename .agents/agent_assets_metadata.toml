@@ -434,3 +434,157 @@ mtime_ms = 1795704111528
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/916ce12f-1195-445f-809e-96535f96a0f1/74038281-c975-4903-8211-620fcf8f00e2"
 storage_version_token = "1795704118367697"
 content_type = "image/png"
+
+[[outputs]]
+id = "Yjf_NvuP7BzokefMBObBm"
+uri = "file://generated-artifacts/cooknextdoor-chef-export.json"
+type = "unspecified"
+title = "Cook Next Door – chef data export"
+description = "One-time copy of 23 chefs, 21 dishes, kitchen hours and tiffin plans from the development database, for importing into Cook Next Door Business."
+logical_id = "0878a0a7-54d3-459d-bfc4-ccebdf74c71d"
+content_hash = "sha256:420bb7ff4152dea007af7b25ed340e1a3e03a9b970cbe00ae8d8621914a0931a"
+size = 54946
+mtime_ms = 1796029431271
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/0878a0a7-54d3-459d-bfc4-ccebdf74c71d/a787f21c-5e1f-4d1b-8128-01e840326e85"
+storage_version_token = "1796029437500115"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ydzRkTGxePZGnEgcxEp5o"
+uri = "file://generated-artifacts/cooknextdoor-business-handoff.md"
+type = "text"
+title = "Design & API guide (updated)"
+description = "Corrected chef order, analytics and schedule endpoints."
+logical_id = "46a65e61-3fde-488d-86ce-add6d46f09a0"
+content_hash = "sha256:b9f0c8df328fc6aed455d58d17ae1c6541dc708d4272d1575fe83360008c2a2c"
+size = 9081
+mtime_ms = 1796032173700
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/46a65e61-3fde-488d-86ce-add6d46f09a0/7e059a1e-00fa-4cc3-b50b-a0f8529651dc"
+storage_version_token = "1796032176302991"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "9gWKkWrWlx4eFaUPFYh_k"
+uri = "file://generated-artifacts/cooknextdoor-openapi.yaml"
+type = "unspecified"
+title = "Cook Next Door API description (openapi.yaml)"
+description = "Full request/response details of the shared API, for generating API hooks in the new project."
+logical_id = "96973456-04d9-479d-a918-d272390015a3"
+content_hash = "sha256:5d9715d387ad3517c47e690403f9edb74252b37b4cf692fe004dfbce7baac689"
+size = 52394
+mtime_ms = 1796029949431
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/96973456-04d9-479d-a918-d272390015a3/f9268136-2c63-4109-9a46-1b8081963e67"
+storage_version_token = "1796029950676399"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "lNWtMrSQsW6SduL3k0mjU"
+uri = "file://generated-artifacts/marketplace.json"
+type = "unspecified"
+title = "marketplace.json"
+description = "API description for all /market endpoints (kitchens, tiffin, reviews, support). Keep it in the same folder as openapi.yaml."
+logical_id = "8a40d680-6d67-4251-a428-873490b60681"
+content_hash = "sha256:b77409d179ccace94dd2adbb3d132052b1eb2d5b9dddecdcea82d39516a8829a"
+size = 55568
+mtime_ms = 1796030146006
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/8a40d680-6d67-4251-a428-873490b60681/f4b13b65-8336-4317-8ce6-8f6db5f87d7b"
+storage_version_token = "1796030150175429"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2p4a_d5AHNvP6dsJdLI_X"
+uri = "file://generated-artifacts/cooknextdoor-authentication.md"
+type = "text"
+title = "Authentication guide"
+description = "How chefs sign in with Clerk and call the shared API, the chef access flow and error codes."
+logical_id = "d167162f-5a81-48de-84fd-a1256802acb3"
+content_hash = "sha256:b34f9d55f47b3be50b7bd755420e91e1ef7206ab0f352b7228d5560ba4a7e00d"
+size = 4991
+mtime_ms = 1796030116447
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/d167162f-5a81-48de-84fd-a1256802acb3/89543db2-fcd7-4a3d-a1c1-8346ae01fbbf"
+storage_version_token = "1796030150726370"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "je6zkrCZVgWIPZCyZIpbw"
+uri = "file://generated-artifacts/cooknextdoor-style-guide.md"
+type = "text"
+title = "Brand & style guide"
+description = "Colour palette, fonts, spacing, components, icons, copy tone and design tokens."
+logical_id = "d0738e51-d9fc-4663-8d71-7f1c18f36894"
+content_hash = "sha256:7d70f97ed531499f397f32a91fd69f562e25d5dd128a6416a02ea7ea28f2357b"
+size = 5598
+mtime_ms = 1796030145974
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/d0738e51-d9fc-4663-8d71-7f1c18f36894/17bbbd5a-a993-43c2-b004-6e7d0145c61b"
+storage_version_token = "1796030151238388"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "ndmkvO_N4msXgcwy7SNYY"
+uri = "file://generated-artifacts/cooknextdoor-chef-portal-features.md"
+type = "text"
+title = "Chef Portal feature list"
+description = "Checklist of every chef portal feature, with the API each one uses, for building Cook Next Door Business."
+logical_id = "85a3930f-1a48-4c1d-8091-61c8b4f98897"
+content_hash = "sha256:289dca7028f80ca508315a1d5debb58f966b83ad61494f8dd7e6aef130ad85a4"
+size = 6157
+mtime_ms = 1796032167425
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/85a3930f-1a48-4c1d-8091-61c8b4f98897/a935cb08-afa7-4fce-b4a0-1544cdaa5b2c"
+storage_version_token = "1796032175754677"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "2oyPg2HD3u22cvsZrc3gY"
+uri = "file://attached_assets/testing_screenshot/c5g3o0.jpg"
+type = "image"
+title = "Desktop: counts and sort"
+description = "Website Discover at Dadar West"
+logical_id = "185d8f9a-e7b3-4be7-a282-4b6d0b6065cb"
+content_hash = "sha256:1bc2345fc13714d7b593a8d7f04c72f117c3c26712e91755d4f1062e9e160624"
+size = 95917
+mtime_ms = 1797234509663
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/185d8f9a-e7b3-4be7-a282-4b6d0b6065cb/74d10805-ca87-4d42-a235-a1307380286f"
+storage_version_token = "1797234515772822"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Mm_y4UAndg77-wVCcScZD"
+uri = "file://attached_assets/testing_screenshot/wqq4f4.jpg"
+type = "image"
+title = "Desktop: chef 23 card and not-taking-orders list"
+description = "Website Discover at Dadar West"
+logical_id = "1a04a943-a8fb-45e5-a227-429cca624a8a"
+content_hash = "sha256:6295593f686f84c21c940db19a34b36fc36cc8de10bc566f9a33fc324f147e99"
+size = 65216
+mtime_ms = 1797234509663
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/1a04a943-a8fb-45e5-a227-429cca624a8a/d605684b-5895-42ff-866d-740fd8b4bef3"
+storage_version_token = "1797234516285183"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "4uznuU6Yzv48C_OkTeT8t"
+uri = "file://attached_assets/testing_screenshot/3gi4op.jpg"
+type = "image"
+title = "402×874: counts and sort"
+description = "Website Discover at Dadar West"
+logical_id = "a0ffd900-6dd9-4dd1-8ccc-7aa6e6618bd1"
+content_hash = "sha256:3161c7abcc59e9168f8404e2b8343b3301b95a2d7a99097ba51e6a872146909e"
+size = 56040
+mtime_ms = 1797234509663
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/a0ffd900-6dd9-4dd1-8ccc-7aa6e6618bd1/9ef06be2-b5e3-4bd0-8de7-d0452fda8639"
+storage_version_token = "1797234516824181"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Xnq5qPDVZjpv7GGYg6QQB"
+uri = "file://attached_assets/testing_screenshot/y1et4u.jpg"
+type = "image"
+title = "402×874: chef 23 card and not-taking-orders list"
+description = "Website Discover at Dadar West"
+logical_id = "2fa84aa5-9851-43db-b837-10d54cecbfd7"
+content_hash = "sha256:94fa520692f38a94eaee983caae5abf78f36f45cd708f7bb21e90344728bf8ba"
+size = 48335
+mtime_ms = 1797234509663
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/2fa84aa5-9851-43db-b837-10d54cecbfd7/cb8866fb-9e9e-4d31-9054-63c1aac73987"
+storage_version_token = "1797234517304561"
+content_type = "image/jpeg"

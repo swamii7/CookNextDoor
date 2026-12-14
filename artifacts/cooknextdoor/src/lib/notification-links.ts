@@ -1,17 +1,14 @@
-// Notification links stored by the API may use legacy chef routes from before
-// the Chef Portal moved into this app. Resolve every link to an absolute path
-// inside this single app (base-relative, as wouter expects).
+// Notification links stored by the API may point at chef routes from when the
+// Chef Portal lived in this app. Chef tools now live in the separate
+// Cook Next Door Business app, so those links fall back to the home page.
 const LEGACY: Record<string, string> = {
-  "/kitchen": "/chef-portal",
-  "/kitchen/orders": "/chef-portal/orders",
-  "/kitchen/menu": "/chef-portal/menu",
-  "/kitchen/earnings": "/chef-portal/earnings",
-  "/kitchen/location": "/chef-portal/map",
-  "/kitchen/admin": "/chef-portal/admin",
-  "/chef/orders": "/chef-portal/orders",
+  "/kitchen/admin": "/admin",
+  "/chef-portal/admin": "/admin",
 };
 
 export function resolveNotificationLink(link: string): string {
   const clean = link.replace(/\/+$/, "") || "/";
-  return LEGACY[clean] ?? clean;
+  if (LEGACY[clean]) return LEGACY[clean];
+  if (clean === "/chef/orders" || /^\/(kitchen|chef-portal)(\/|$)/.test(clean)) return "/";
+  return clean;
 }

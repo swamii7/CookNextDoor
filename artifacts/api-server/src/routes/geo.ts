@@ -3,10 +3,12 @@ import { db, areaWaitlistTable } from "@workspace/db";
 import {
   SearchLocationsQueryParams,
   SearchLocationsResponse,
+  ReverseGeocodeQueryParams,
+  ReverseGeocodeResponse,
   JoinWaitlistBody,
   JoinWaitlistResponse,
 } from "@workspace/api-zod";
-import { geocodeSearch } from "../lib/geocode";
+import { geocodeReverse, geocodeSearch } from "../lib/geocode";
 import { normalizeWaitlistContact } from "../lib/waitlist-contact";
 import { and, eq } from "drizzle-orm";
 
@@ -26,6 +28,21 @@ router.get("/geo/search", async (req, res): Promise<void> => {
     res
       .status(502)
       .json({ error: "Location lookup is temporarily unavailable" });
+  }
+});
+
+router.get("/geo/reverse", async (req, res): Promise<void> => {
+  const parsed = ReverseGeocodeQueryParams.safeParse(req.query);
+  if (!parsed.success || Math.abs(parsed.data.lat) > 90 || Math.abs(parsed.data.lng) > 180) {
+    res.status(400).json({ error: "Valid lat and lng are required" });
+    return;
+  }
+  try {
+    const result = await geocodeReverse(parsed.data.lat, parsed.data.lng);
+    if (!result) { res.status(404).json({ error: "No named area found here" }); return; }
+    res.json(ReverseGeocodeResponse.parse(result));
+  } catch {
+    res.status(502).json({ error: "Location lookup is temporarily unavailable" });
   }
 });
 

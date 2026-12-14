@@ -2,14 +2,14 @@ import type { Dish } from "@workspace/api-client-react";
 import { useNearbyChefs } from "@/hooks/use-nearby-chefs";
 import { NEARBY_RADIUS_KM } from "@/lib/location";
 
-export function NearbySummary({ dishes }: { dishes: Dish[] | undefined }) {
+export function NearbySummary({ dishes, kitchenCount }: { dishes: Dish[] | undefined; kitchenCount: number | null }) {
   const c = useNearbyChefs();
   const outOfRange = c.isSuccess && c.nearby.length === 0;
   const inStock = (dishes ?? []).filter(d => d.quantityAvailable > 0);
   const stats = [
-    { label: "Nearby Kitchens", value: null },
-    { label: "Matching Kitchens", value: null },
-    { label: "Matching dishes in stock", value: dishes ? inStock.length : "–" },
+    { label: "Nearby kitchens", value: c.isSuccess ? c.nearby.length : "–" },
+    { label: "Matching kitchens taking orders", value: kitchenCount ?? "–" },
+    { label: "Matching dishes you can order", value: dishes && kitchenCount !== null ? inStock.length : "–" },
   ];
   return (
     <section aria-label="Nearby kitchens summary" className="rounded-2xl bg-card border border-border p-4 md:p-5 mb-5">

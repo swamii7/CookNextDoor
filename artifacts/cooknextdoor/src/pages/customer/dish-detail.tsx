@@ -1,3 +1,4 @@
+import { useKitchenOrdering } from "@/components/market/kitchen-availability";
 import { FavoriteButton } from "@/components/market/favorite-button";
 import { KitchenAvailability } from "@/components/market/kitchen-availability";
 import { ChefAvatar } from "@/components/ui-kit";
@@ -10,7 +11,7 @@ import { StarRating, VerifiedBadge, PrimaryButton, GhostButton } from "@/compone
 import { useCart } from "@/hooks/use-cart";
 import { useParams, Link } from "wouter";
 import { useState } from "react";
-import { Minus, Plus, Leaf, Info, Clock, Scale, AlertTriangle } from "lucide-react";
+import { Minus, Plus, Leaf, Info, Clock, Scale, AlertTriangle, Truck } from "lucide-react";
 
 export default function DishDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +21,7 @@ export default function DishDetailPage() {
   const { addItem, updateQuantity, items, removeItem } = useCart();
   const cartItem = items.find(i => i.dishId === dishId);
   const [quantity, setQuantity] = useState(cartItem ? cartItem.quantity : 1);
+  const ordering = useKitchenOrdering(dish?.chefId ?? 0);
 
   if (isLoading) {
     return <CustomerLayout active="home"><div className="p-5">Loading...</div></CustomerLayout>;
@@ -27,6 +29,7 @@ export default function DishDetailPage() {
   if (!dish) return <CustomerLayout active="home"><div className="p-5">Dish not found</div></CustomerLayout>;
 
   const handleAddToCart = () => {
+    if (ordering.blocked || ordering.checking) return;
     const added = addItem({
       dishId: dish.id,
       name: dish.name,
@@ -64,7 +67,7 @@ export default function DishDetailPage() {
             <div className="flex items-center gap-3"><div className="font-serif font-bold text-xl md:text-3xl text-primary">{priceOf(dish, dish.price)}</div><FavoriteButton dishId={dish.id} /></div>
           </div>
           
-          <div className="mb-3"><StarRating value={dish.rating} count={dish.ratingCount} /></div>
+          <div className="mb-3"><StarRating value={dish.rating} count={dish.ratingCount} subject="dish" /></div>
           <div className="flex gap-2 mb-4">
             <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider">{dish.cuisine}</span>
             {dish.isVegan && <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider flex items-center gap-1"><Leaf className="w-3 h-3"/> Vegan</span>}
@@ -108,6 +111,14 @@ export default function DishDetailPage() {
             </div>
 
             <div className="flex items-start gap-3">
+              <Truck className="w-5 h-5 text-muted-foreground mt-0.5" />
+              <div>
+                <div className="font-semibold text-sm">Pickup / delivery</div>
+                <div className="text-sm text-muted-foreground" data-testid="text-collection-options">Pickup: available · Delivery: not available</div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
               <Scale className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div className="min-w-0">
                 <div className="font-semibold text-sm">Portion size</div>
@@ -118,8 +129,8 @@ export default function DishDetailPage() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div>
-                <div className="font-semibold text-sm">Allergens</div>
-                <div className="text-sm text-muted-foreground" data-testid="text-allergens">
+                <div className="font-semibold text-sm text-red-700">Allergens</div>
+                <div className={`text-sm ${dish.allergens && dish.allergens.length > 0 ? "font-semibold text-red-700" : "text-muted-foreground"}`} data-testid="text-allergens">
                   {dish.allergens && dish.allergens.length > 0 ? `Contains: ${dish.allergens.join(", ")}` : "Not provided by the chef"}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">Prepared in a home kitchen; cross-contact is possible. Confirm ingredients and allergy requirements with the chef before ordering.</div>
@@ -148,10 +159,11 @@ export default function DishDetailPage() {
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          <PrimaryButton onClick={handleAddToCart} className="flex-1 py-4 text-base">
-            Add to Order • {priceOf(dish, dish.price * quantity)}
+          <PrimaryButton onClick={handleAddToCart} disabled={ordering.blocked || ordering.checking} className="flex-1 py-4 text-base" data-testid="button-add-to-cart">
+            {ordering.blocked ? "Kitchen not taking orders" : `Add ${quantity} to Cart · ${priceOf(dish, dish.price * quantity)}`}
           </PrimaryButton>
         </div>
+        {ordering.reason && <p className="text-xs text-destructive mt-2" data-testid="text-ordering-blocked">{ordering.reason}</p>}
       </div>
     </CustomerLayout>
   );

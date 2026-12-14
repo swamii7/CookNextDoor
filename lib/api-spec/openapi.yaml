@@ -658,6 +658,36 @@ paths:
                 items:
                   $ref: "#/components/schemas/GeoResult"
 
+  /geo/reverse:
+    get:
+      operationId: reverseGeocode
+      tags: [geo]
+      summary: Name the area at a coordinate (reverse geocoding)
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Short area name for the coordinate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeoResult"
+        "404":
+          description: No named area found at this coordinate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /waitlist:
     post:
       operationId: joinWaitlist

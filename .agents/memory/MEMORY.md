@@ -26,3 +26,7 @@
 - [Marketplace traffic constraints](market-traffic-constraints.md) — shared quotas distinguish attempts from successful writes; synthetic history checks are not production-capacity evidence.
 - [Notification browser testing](notification-browser-testing.md) — automated tabs may remain visible; distinguish visibility simulation from native background-tab verification.
 - [Tiffin plans](tiffin-plans.md) — test-only recurring meal subscriptions; prices/dates frozen at subscribe; website UI not built yet.
+- [Android .aab builds](android-aab-builds.md) — Expo cloud build from GitHub via connector; slug, Java image and META-INF fixes already solved.
+- [Chef portal project](chef-portal-separate-project.md) — chef UI removed here; lives in Cook Next Door Business; keep chef API routes working.
+- [Kitchen pickup hours](kitchen-pickup-hours.md) — kitchens without a saved schedule show hours-not-set; never show default hours as real.
+- [Location-driven headings](location-heading.md) — headings follow detected/chosen area; no fixed city, no guessed area when naming fails.

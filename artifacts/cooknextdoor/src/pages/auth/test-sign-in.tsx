@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { FlaskConical, KeyRound, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { useAuth, useLocalTestLogin } from "@/lib/auth";
-import { FssaiRegisterNotice } from "@/components/fssai-register-notice";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -57,7 +56,7 @@ export function TestSignInPage() {
       const res = await ctl.login(loginId, password);
       if (!res.user) { setError("That login ID and password didn't match a test account."); return; }
       setPassword("");
-      setLocation(res.user.role === "chef" ? "/chef-portal" : "/");
+      setLocation("/");
     } catch (err) {
       const st = (err as { status?: number })?.status;
       setError(
@@ -138,7 +137,6 @@ export function TestSignInPage() {
       <p className="mt-5 text-center text-[13px] text-muted-foreground">
         <Link href="/" className="font-semibold text-primary" data-testid="link-browse">Keep browsing without signing in</Link>
       </p>
-      <FssaiRegisterNotice className="mt-5" />
     </Shell>
   );
 }

@@ -15,7 +15,8 @@ import { resolveAssetUrl } from '@/lib/assetUrl';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useGetChef } from '@workspace/api-client-react';
+import { getGetKitchenAvailabilityQueryKey, useGetChef, useGetKitchenAvailability } from '@workspace/api-client-react';
+import { acceptsOrders } from '@/hooks/useKitchenOrdering';
 import { TiffinPlansSection } from '@/components/Tiffin';
 
 export default function ChefScreen() {
@@ -75,7 +76,7 @@ export default function ChefScreen() {
                 {chef.ratingCount > 0 ? chef.rating.toFixed(1) : 'New'}
               </Text>
               <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
-                {chef.ratingCount > 0 ? `${chef.ratingCount} ratings` : 'No ratings yet'}
+                {chef.ratingCount > 0 ? `${chef.ratingCount} ratings` : 'Be the first to rate this kitchen'}
               </Text>
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
@@ -107,6 +108,8 @@ export default function ChefScreen() {
             <Text style={[styles.bio, { color: colors.foreground }]}>{chef.bio}</Text>
           ) : null}
         </View>
+
+        <KitchenHours chefId={chefId} />
 
         <TiffinPlansSection chefId={chefId} />
 
@@ -164,7 +167,34 @@ export default function ChefScreen() {
   );
 }
 
+/** Ordering status from the kitchen's saved schedule. Hours are shown only when the cook saved them. */
+function KitchenHours({ chefId }: { chefId: number }) {
+  const colors = useColors();
+  const q = useGetKitchenAvailability(chefId, { query: { queryKey: getGetKitchenAvailabilityQueryKey(chefId), enabled: chefId > 0, staleTime: 60_000 } });
+  if (!q.data) return null;
+  const k = q.data;
+  const open = acceptsOrders(k);
+  const hoursSet = k.settings.openDays.length > 0;
+  const title = !open ? 'Not taking orders' : k.available ? 'Taking pickups now' : 'Order ahead';
+  const detail = !hoursSet
+    ? "This cook hasn't set pickup hours yet."
+    : !open
+      ? (k.reason || "This kitchen isn't taking orders right now.")
+      : `Pickups ${k.settings.opensAt}–${k.settings.closesAt}${k.available ? '' : ` · ${k.reason || 'closed right now'}`}`;
+  const tone = open ? colors.heading : colors.destructive;
+  return (
+    <View style={[styles.hoursBox, { borderColor: tone, backgroundColor: colors.card }]} testID="kitchen-hours">
+      <Feather name={open ? 'check-circle' : 'pause-circle'} size={16} color={tone} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 14, color: tone }}>{title}</Text>
+        <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.foreground, marginTop: 2 }} testID="kitchen-hours-detail">{detail}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  hoursBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginHorizontal: 20, marginTop: 16, padding: 12, borderRadius: 14, borderWidth: 1 },
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   cover: { width: '100%', height: 180 },

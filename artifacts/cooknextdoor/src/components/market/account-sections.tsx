@@ -8,8 +8,8 @@ import {
 } from "@workspace/api-client-react";
 import { Briefcase, Home, Loader2, MapPin, Pencil, Plus, Trash2, Navigation, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { AddressSearch } from "@/chef/components/address-search";
-import { KitchenMap } from "@/chef/components/mini-map";
+import { AddressSearch } from "@/components/address-search";
+import { KitchenMap } from "@/components/mini-map";
 import { AUTH, errorText, scopedKey, useMarketUser } from "@/lib/market";
 import { setCustomerLocation, useCustomerLocation } from "@/lib/location";
 import { useToast } from "@/hooks/use-toast";

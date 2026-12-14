@@ -105,7 +105,7 @@ export function CheckoutRecommendations({ dishes, loading, failed, onRefresh }: 
                 </div>
               </Link>
               <div className="p-3 pt-0 flex flex-col flex-1">
-              <p className="text-xs text-muted-foreground my-2 break-words"><span className="text-red-700 font-bold">Allergens: </span>{dish.allergens?.length ? dish.allergens.join(", ") : "Not provided — check with the chef"}</p>
+              <p className="text-xs text-muted-foreground my-2 break-words"><span className="text-red-700 font-bold">Allergens: </span>{dish.allergens?.length ? <span className="text-red-700 font-semibold">{dish.allergens.join(", ")}</span> : "Not provided — check with the chef"}</p>
               <button disabled={loading || pendingId !== null} onClick={() => void addRecommendation(dish)}
                 aria-label={`Add one ${dish.name} to cart`}
                 className="mt-auto min-h-11 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-bold disabled:opacity-50">

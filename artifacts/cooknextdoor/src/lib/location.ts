@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { reverseGeocode } from "@workspace/api-client-react";
 
 export interface CustomerLocation {
   lat: number;
@@ -87,4 +88,51 @@ export const MUMBAI_CENTER = { lat: 19.0178, lng: 72.8478 };
 
 export function directionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+export const CURRENT_LOCATION_LABEL = "Current location";
+
+/** Area name for headings: the first part of the chosen place ("Dadar West, G/N Ward" -> "Dadar West").
+ * Null when the place has no real name yet (e.g. an un-named device position). */
+export function headingArea(loc: CustomerLocation | null, max = 28): string | null {
+  if (!loc) return null;
+  const first = loc.label.split(",")[0]?.trim() ?? "";
+  if (!first || first === CURRENT_LOCATION_LABEL) return null;
+  return first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
+}
+
+/** Reads the device position and saves it, named by reverse geocoding. If naming fails the position is
+ * still used, labelled "Current location" rather than a guessed area. */
+export function detectCustomerLocation(): Promise<CustomerLocation> {
+  return new Promise((resolve, reject) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      reject(new Error("Location access isn't supported on this device."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        let label = CURRENT_LOCATION_LABEL;
+        try { label = (await reverseGeocode({ lat, lng })).label; } catch { /* keep the neutral label */ }
+        const loc = { lat, lng, label };
+        setCustomerLocation(loc);
+        resolve(loc);
+      },
+      () => reject(new Error("Couldn't get your location. You can type your address instead.")),
+      { timeout: 10000 },
+    );
+  });
+}
+
+const AUTO_DETECT_KEY = "cnd_location_auto_detect_tried";
+
+/** Tries device detection once per browser session when no location is saved yet. */
+export function autoDetectCustomerLocationOnce(): void {
+  try {
+    if (getSnapshot() || sessionStorage.getItem(AUTO_DETECT_KEY)) return;
+    sessionStorage.setItem(AUTO_DETECT_KEY, "1");
+  } catch {
+    return;
+  }
+  detectCustomerLocation().catch(() => { /* customer can still pick a place manually */ });
 }

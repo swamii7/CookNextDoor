@@ -60,7 +60,7 @@ export default function CartPage() {
                     <CartItemSource item={item} />
                     <CartStockStatus status={stock.statusFor(item)} />
                     <div className="flex justify-between items-end">
-                      <div className="font-bold text-primary text-sm">{priceOf(item, item.unitPrice)}</div>
+                      <div className="text-sm" data-testid={`text-line-total-${item.dishId}`}><span className="text-muted-foreground">{priceOf(item, item.unitPrice)} × {item.quantity} = </span><span className="font-bold text-primary">{priceOf(item, item.unitPrice * item.quantity)}</span></div>
                       <div className="flex items-center bg-muted rounded-full p-0.5">
                         <button onClick={() => updateQuantity(item.dishId, item.quantity - 1)} className="w-7 h-7 rounded-full bg-card flex items-center justify-center shadow-sm">
                           <Minus className="w-3 h-3" />

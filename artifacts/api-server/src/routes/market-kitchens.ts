@@ -5,6 +5,13 @@ import { SaveKitchenSettingsBody } from "@workspace/api-zod";
 import { requireChefAuth } from "../middleware/chef-auth";
 import { DEFAULT_KITCHEN, validSettings, kitchenOpen, slotTimes, counted, portions, indiaDay } from "../lib/test-marketplace";
 export const kitchenRouter = Router();
+// A cook who never saved a schedule has no pickup windows (see /slots and order placement),
+// so never present the default hours as if they were real.
+const NOT_CONFIGURED_REASON="This cook hasn't set pickup hours yet.";
+const kitchenStatus=(chefId:number,saved:typeof DEFAULT_KITCHEN|null|undefined)=>{
+  if(!saved)return {chefId,settings:{...DEFAULT_KITCHEN,openDays:[]},available:false,reason:NOT_CONFIGURED_REASON};
+  const reason=kitchenOpen(saved);return {chefId,settings:saved,available:!reason,reason};
+};
 kitchenRouter.get("/",async(req,res)=>{
   const raw=String(req.query.ids??"").split(",");
   const ids=[...new Set(raw.map(Number))];
@@ -14,7 +21,7 @@ kitchenRouter.get("/",async(req,res)=>{
   const rows=await db.select({id:chefsTable.id,settings:kitchenSettings.data}).from(chefsTable)
     .leftJoin(kitchenSettings,eq(kitchenSettings.chefId,chefsTable.id))
     .where(and(inArray(chefsTable.id,ids),eq(chefsTable.status,"approved")));
-  res.json(rows.map(r=>{const settings=r.settings??DEFAULT_KITCHEN,reason=kitchenOpen(settings);return {chefId:r.id,settings,available:!reason,reason};}));
+  res.json(rows.map(r=>kitchenStatus(r.id,r.settings)));
 });
 kitchenRouter.get("/:id", async (req,res) => {
   const id=Number(req.params.id);
@@ -22,8 +29,7 @@ kitchenRouter.get("/:id", async (req,res) => {
   const [chef]=await db.select().from(chefsTable).where(and(eq(chefsTable.id,id),eq(chefsTable.status,"approved")));
   if(!chef){res.status(404).json({error:"Kitchen not found."});return;}
   const [row]=await db.select().from(kitchenSettings).where(eq(kitchenSettings.chefId,id));
-  const settings=row?.data ?? DEFAULT_KITCHEN, reason=kitchenOpen(settings);
-  res.json({chefId:id,settings,available:!reason,reason});
+  res.json(kitchenStatus(id,row?.data));
 });
 kitchenRouter.put("/:id", requireChefAuth, async (req,res) => {
   const id=Number(req.params.id), p=SaveKitchenSettingsBody.safeParse(req.body);

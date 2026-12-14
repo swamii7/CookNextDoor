@@ -27,9 +27,9 @@ export function VerifiedBadge({ label = "Verified" }: { label?: string }) {
   );
 }
 
-export function StarRating({ value, count, size = 14 }: { value: number; count?: number; size?: number }) {
+export function StarRating({ value, count, size = 14, subject = "kitchen" }: { value: number; count?: number; size?: number; subject?: "kitchen" | "dish" }) {
   if (count != null ? count <= 0 : value <= 0) {
-    return <span className="text-muted-foreground" style={{ fontSize: size }}>No reviews yet</span>;
+    return <span className="text-muted-foreground" style={{ fontSize: size }}>Be the first to rate this {subject}</span>;
   }
   return (
     <span className="inline-flex items-center gap-1">

@@ -1340,6 +1340,11 @@ export type SearchLocationsParams = {
 q: string;
 };
 
+export type ReverseGeocodeParams = {
+lat: number;
+lng: number;
+};
+
 export type MarkNotificationsRead200 = {
   ok: boolean;
 };

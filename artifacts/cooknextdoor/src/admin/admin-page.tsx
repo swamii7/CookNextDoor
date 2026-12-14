@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { PortalLayout, PageHeader } from "@/chef/components/layout";
-import { API_BASE } from "@/chef/lib/api";
+import { AdminLayout, PageHeader } from "@/admin/layout";
 import { Input } from "@/components/ui/input";
-import { FssaiAdmin } from "@/chef/components/fssai-admin";
-import { AdminMarket } from "@/chef/components/admin-market";
+import { FssaiAdmin } from "@/admin/fssai-admin";
+import { AdminMarket } from "@/admin/admin-market";
 import { ShieldCheck, Loader2, Check, X, FileText, LogOut } from "lucide-react";
 
 
@@ -18,11 +17,12 @@ interface Application {
   foodHandlerCertified: boolean | null;
 }
 
+// The API is mounted at /api on the domain root, not under this app's base path.
+const API_ROOT = "/api/";
+
 function Screen({ children }: { children: React.ReactNode }) {
   return (
-    <PortalLayout active="" showNav={false}>
-      <div className="max-w-3xl mx-auto">{children}</div>
-    </PortalLayout>
+    <AdminLayout>{children}</AdminLayout>
   );
 }
 
@@ -40,7 +40,7 @@ export default function KitchenAdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/chef-applications`, {
+      const res = await fetch(`${API_ROOT}admin/chef-applications`, {
         credentials: "include",
       });
       if (res.status === 401) {
@@ -64,7 +64,7 @@ export default function KitchenAdminPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/admin/session`, {
+        const res = await fetch(`${API_ROOT}admin/session`, {
           credentials: "include",
         });
         const body = await res.json();
@@ -87,7 +87,7 @@ export default function KitchenAdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/admin/login`, {
+      const res = await fetch(`${API_ROOT}admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -110,7 +110,7 @@ export default function KitchenAdminPage() {
 
   const logout = async () => {
     try {
-      await fetch(`${API_BASE}/api/admin/logout`, {
+      await fetch(`${API_ROOT}admin/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -126,7 +126,7 @@ export default function KitchenAdminPage() {
     setError(null);
     try {
       const res = await fetch(
-        `${API_BASE}/api/admin/chef-applications/${chefId}/decision`,
+        `${API_ROOT}admin/chef-applications/${chefId}/decision`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

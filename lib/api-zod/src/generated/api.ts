@@ -1941,6 +1941,21 @@ export const SearchLocationsResponse = zod.array(SearchLocationsResponseItem)
 
 
 /**
+ * @summary Name the area at a coordinate (reverse geocoding)
+ */
+export const ReverseGeocodeQueryParams = zod.object({
+  "lat": zod.coerce.number(),
+  "lng": zod.coerce.number()
+})
+
+export const ReverseGeocodeResponse = zod.object({
+  "label": zod.string(),
+  "lat": zod.number(),
+  "lng": zod.number()
+})
+
+
+/**
  * @summary Join the waitlist for an area with no chefs yet
  */
 export const joinWaitlistBodyContactMin = 3;

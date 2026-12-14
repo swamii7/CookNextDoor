@@ -13,7 +13,6 @@ import {
 } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp, useClerk, useAuth } from "@clerk/react";
 import { AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade, useAuth as useFacadeAuth } from "@/lib/auth";
-import { FssaiRegisterNotice } from "@/components/fssai-register-notice";
 import { TestSignInPage, TestSignUpPage, AuthUnavailablePage } from "@/pages/auth/test-sign-in";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { shadcn } from "@clerk/themes";
@@ -38,20 +37,9 @@ import SupportPage from "@/pages/customer/support";
 import DeleteAccountPage from "@/pages/customer/delete-account";
 import TestOrderDetailPage from "@/pages/customer/test-order-detail";
 
-// Chef Portal (nested under /chef-portal; links inside are portal-relative)
-import { ErrorBoundary } from "@/chef/components/error-boundary";
-// Keep chef-only dependencies out of the initial customer download.
-const ChefDashboardPage = lazy(() => import("@/chef/pages/dashboard"));
-const ChefOrdersPage = lazy(() => import("@/chef/pages/orders"));
-const ChefMenuPage = lazy(() => import("@/chef/pages/menu"));
-const ChefEarningsPage = lazy(() => import("@/chef/pages/earnings"));
-const ChefCashoutPage = lazy(() => import("@/chef/pages/cashout"));
-const ChefMapPage = lazy(() => import("@/chef/pages/map"));
-const ChefSettingsPage = lazy(() => import("@/chef/pages/settings"));
-const ChefApplyPage = lazy(() => import("@/chef/pages/apply"));
-const ChefAdminPage = lazy(() => import("@/chef/pages/admin"));
-const ChefFeedbackPage = lazy(() => import("@/chef/pages/feedback"));
-const ChefNotFoundPage = lazy(() => import("@/chef/pages/not-found"));
+// Operator-only admin page (separate admin sign-in). Chef tools live in the
+// separate Cook Next Door Business app.
+const AdminPage = lazy(() => import("@/admin/admin-page"));
 
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -157,7 +145,6 @@ function SignInPage() {
           path={`${basePath}/sign-in`}
           signUpUrl={`${basePath}/sign-up`}
         />
-        <FssaiRegisterNotice className="w-full" />
       </div>
     </div>
   );
@@ -199,59 +186,12 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
-function ChefPortalLoadError() {
+function AdminRoute() {
   return (
-    <div role="alert" className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background p-6 text-center">
-      <h1 className="text-xl font-semibold">Unable to load the chef portal</h1>
-      <p>Please check your connection and try again.</p>
-      {/* React.lazy caches rejected imports; reload retries with the current build. */}
-      <button type="button" onClick={() => window.location.reload()} className="rounded-md bg-primary px-4 py-2 text-primary-foreground">
-        Reload page
-      </button>
-      <a href={`${basePath}/`} className="underline">Back to discovery</a>
-    </div>
+    <Suspense fallback={<div role="status" aria-live="polite" className="flex min-h-[100dvh] items-center justify-center bg-background text-muted-foreground">Loading…</div>}>
+      <AdminPage />
+    </Suspense>
   );
-}
-
-function ChefPortalRoutes() {
-  const [location] = useLocation();
-  return (
-    <ErrorBoundary resetKey={location} FallbackComponent={ChefPortalLoadError}>
-      <Suspense fallback={
-        <div role="status" aria-live="polite" className="flex min-h-[100dvh] items-center justify-center bg-background text-muted-foreground">
-          Loading chef portal…
-        </div>
-      }>
-        <Switch>
-        <Route path="/" component={ChefDashboardPage} />
-        <Route path="/orders" component={ChefOrdersPage} />
-        <Route path="/menu" component={ChefMenuPage} />
-        <Route path="/earnings" component={ChefEarningsPage} />
-        <Route path="/cashout" component={ChefCashoutPage} />
-        <Route path="/map" component={ChefMapPage} />
-        <Route path="/settings" component={ChefSettingsPage} />
-        <Route path="/apply" component={ChefApplyPage} />
-        <Route path="/admin" component={ChefAdminPage} />
-        <Route path="/feedback" component={ChefFeedbackPage} />
-        <Route component={ChefNotFoundPage} />
-        </Switch>
-      </Suspense>
-    </ErrorBoundary>
-  );
-}
-
-const LEGACY_KITCHEN: Record<string, string> = {
-  "": "/chef-portal",
-  orders: "/chef-portal/orders",
-  menu: "/chef-portal/menu",
-  earnings: "/chef-portal/earnings",
-  location: "/chef-portal/map",
-  admin: "/chef-portal/admin",
-};
-
-function LegacyKitchenRedirect({ params }: { params: { rest?: string } }) {
-  const key = (params.rest ?? "").replace(/\/+$/, "");
-  return <Redirect to={LEGACY_KITCHEN[key] ?? "/chef-portal"} replace />;
 }
 
 function Router() {
@@ -260,7 +200,7 @@ function Router() {
       {/* Customer Routes */}
       <Route path="/" component={DiscoverPage} />
       <Route path="/dish/:id" component={DishDetailPage} />
-      <Route path="/chef/orders"><Redirect to="/chef-portal/orders" replace /></Route>
+      <Route path="/chef/orders"><Redirect to="/" replace /></Route>
       <Route path="/chef/:id" component={ChefProfilePage} />
       <Route path="/cart" component={CartPage} />
       <Route path="/checkout" component={CheckoutPage} />
@@ -273,12 +213,13 @@ function Router() {
       <Route path="/delete-account" component={DeleteAccountPage} />
       <Route path="/test-orders/:id" component={TestOrderDetailPage} />
 
-      {/* Chef Portal — same app, same tab; shares Clerk + QueryClient */}
-      <Route path="/chef-portal" nest>
-        <ChefPortalRoutes />
-      </Route>
-      <Route path="/kitchen"><Redirect to="/chef-portal" replace /></Route>
-      <Route path="/kitchen/:rest*" component={LegacyKitchenRedirect} />
+      {/* Admin (operator-only). Chef tools moved to Cook Next Door Business;
+          old chef links fall back to the customer home page. */}
+      <Route path="/admin" component={AdminRoute} />
+      <Route path="/chef-portal/admin"><Redirect to="/admin" replace /></Route>
+      <Route path="/kitchen/admin"><Redirect to="/admin" replace /></Route>
+      <Route path="/chef-portal/*?"><Redirect to="/" replace /></Route>
+      <Route path="/kitchen/*?"><Redirect to="/" replace /></Route>
 
       {/* Auth Routes — the /*? optional wildcard is required for Clerk's
           OAuth sub-paths (/sign-in/sso-callback, /sign-in/factor-one) */}

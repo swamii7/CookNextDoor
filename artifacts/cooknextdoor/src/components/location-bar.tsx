@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import {
   useCustomerLocation,
   setCustomerLocation,
+  detectCustomerLocation,
   type CustomerLocation,
 } from "@/lib/location";
 
@@ -88,29 +89,12 @@ export function LocationDialog({
   };
 
   const useMyLocation = () => {
-    if (!navigator.geolocation) {
-      setError("Location access isn't supported on this device.");
-      return;
-    }
     setLocating(true);
     setError("");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        pick({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          label: "Current location",
-        });
-      },
-      () => {
-        setLocating(false);
-        setError(
-          "Couldn't get your location. You can type your address instead.",
-        );
-      },
-      { timeout: 10000 },
-    );
+    detectCustomerLocation()
+      .then(() => { setResults([]); setQuery(""); onOpenChange(false); })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLocating(false));
   };
 
   return (

@@ -20,6 +20,7 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useGetDish } from '@workspace/api-client-react';
+import { useKitchenOrdering } from '@/hooks/useKitchenOrdering';
 
 export default function DishScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,6 +31,7 @@ export default function DishScreen() {
   const [quantity, setQuantity] = useState(1);
 
   const { data: dish, isLoading } = useGetDish(dishId);
+  const ordering = useKitchenOrdering(dish?.chefId ?? 0);
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
@@ -43,10 +45,11 @@ export default function DishScreen() {
   }
 
   const soldOut = dish.quantityAvailable <= 0;
+  const cannotOrder = soldOut || ordering.blocked || ordering.checking;
   const maxQty = Math.max(dish.quantityAvailable, 0);
 
   const handleAdd = () => {
-    if (soldOut) return;
+    if (cannotOrder) return;
     if (cartItems.length > 0 && cartChefId !== null && cartChefId !== dish.chefId) {
       Alert.alert(
         'Start a new cart?',
@@ -106,7 +109,7 @@ export default function DishScreen() {
           <View style={styles.metaRow}>
             <Feather name="star" size={14} color={colors.accent} />
             <Text style={[styles.metaText, { color: colors.foreground }]}>
-              {dish.ratingCount > 0 ? `${dish.rating.toFixed(1)} (${dish.ratingCount})` : 'New, no ratings yet'}
+              {dish.ratingCount > 0 ? `${dish.rating.toFixed(1)} (${dish.ratingCount})` : 'Be the first to rate this dish'}
             </Text>
             <Text style={[styles.metaDot, { color: colors.mutedForeground }]}>·</Text>
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
@@ -157,6 +160,7 @@ export default function DishScreen() {
             <View style={{ marginBottom: 12, gap: 4 }}>
               {dish.portionSize ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Portion: {dish.portionSize}</Text> : null}
               {dish.preparationMinutes ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Preparation: about {dish.preparationMinutes} min</Text> : null}
+              <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Pickup: available · Delivery: not available</Text>
               {dish.ingredients ? <Text style={{ color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }}>Ingredients: {dish.ingredients}</Text> : null}
             </View>
           ) : null}
@@ -180,7 +184,7 @@ export default function DishScreen() {
                     { backgroundColor: `${colors.destructive}14`, borderWidth: 1, borderColor: colors.destructive },
                   ]}
                 >
-                  <Text style={[styles.tagText, { color: colors.destructive, fontFamily: 'Inter_600SemiBold' }]}>
+                  <Text style={[styles.tagText, { color: colors.destructive, fontFamily: 'Inter_700Bold' }]}>
                     Contains {a}
                   </Text>
                 </View>
@@ -235,12 +239,12 @@ export default function DishScreen() {
         </View>
         <Pressable
           onPress={handleAdd}
-          disabled={soldOut}
+          disabled={cannotOrder}
           testID="add-to-cart"
           style={({ pressed }) => [
             styles.addButton,
             {
-              backgroundColor: soldOut ? colors.muted : colors.primary,
+              backgroundColor: cannotOrder ? colors.muted : colors.primary,
               opacity: pressed ? 0.85 : 1,
             },
           ]}
@@ -248,12 +252,14 @@ export default function DishScreen() {
           <Text
             style={[
               styles.addText,
-              { color: soldOut ? colors.mutedForeground : '#fff' },
+              { color: cannotOrder ? colors.mutedForeground : '#fff' },
             ]}
           >
-            {soldOut
+            {ordering.blocked
+              ? 'Kitchen not taking orders'
+              : soldOut
               ? 'Sold out'
-              : `Add to cart · ${inr(dish.price * quantity)}`}
+              : `Add ${quantity} to Cart · ${inr(dish.price * quantity)}`}
           </Text>
         </Pressable>
       </View>

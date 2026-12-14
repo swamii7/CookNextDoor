@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, CalendarClock, Gift, User, UtensilsCrossed, ChefHat, ShoppingBag } from "lucide-react";
+import { Home, CalendarClock, Gift, User, UtensilsCrossed, ShoppingBag } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { NotificationBell } from "@/components/notification-bell";
 
@@ -31,32 +31,6 @@ function Brand({ href, sub }: { href: string; sub?: string }) {
 }
 
 type NavItem = { key: string; label: string; icon: typeof Home; path: string; badge?: number };
-
-/**
- * Customer-site tabs, rendered inside the Chef Portal so chefs can return to
- * customer screens. Links use "~" to escape the nested /chef-portal route.
- */
-export function CustomerTabsStrip() {
-  const tabs = [
-    { key: "home", label: "Discover", path: "~/" },
-    { key: "community", label: "Community", path: "~/community" },
-    { key: "orders", label: "Orders", path: "~/orders" },
-    { key: "cart", label: "Cart", path: "~/cart" },
-    { key: "account", label: "Account", path: "~/account" },
-  ];
-  return (
-    <nav aria-label="Customer site" className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1">
-      {tabs.map((t) => (
-        <Link key={t.key} href={t.path} data-testid={`link-portal-customer-${t.key}`} className="min-w-0 text-center px-2 sm:px-3 py-2 rounded-full text-[13px] font-semibold text-cnd-ink-soft hover:text-cnd-ink hover:bg-cnd-pistachio/50">
-          {t.label}
-        </Link>
-      ))}
-      <span aria-current="page" data-testid="link-portal-customer-chef-portal" className="min-w-0 text-center px-2 sm:px-3 py-2 rounded-full text-[13px] font-semibold bg-cnd-pistachio text-cnd-olive">
-        Chef Portal
-      </span>
-    </nav>
-  );
-}
 
 function Shell({
   children,
@@ -154,7 +128,6 @@ export function CustomerLayout({ children, active, width = "wide" }: { children:
     { key: "orders", label: "Orders", icon: CalendarClock, path: "/orders" },
     { key: "cart", label: "Cart", icon: UtensilsCrossed, path: "/cart", badge: totalItems },
     { key: "account", label: "Account", icon: User, path: "/account" },
-    { key: "chef-portal", label: "Chef Portal", icon: ChefHat, path: "/chef-portal" },
   ];
 
   const right = (
@@ -174,7 +147,7 @@ export function CustomerLayout({ children, active, width = "wide" }: { children:
   return (
     <Shell
       brandHref="/"
-      desktopNav={items.filter((i) => ["home", "community", "orders", "chef-portal"].includes(i.key))}
+      desktopNav={items.filter((i) => ["home", "community", "orders"].includes(i.key))}
       desktopRight={right}
       mobileNav={items}
       active={act}

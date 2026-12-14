@@ -4,12 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { DishCategory, getSearchLocationsQueryKey, useListDishes, useSearchLocations, type Dish } from '@workspace/api-client-react';
+import { useQueries } from '@tanstack/react-query';
+import { DishCategory, getGetKitchenAvailabilityQueryKey, getKitchenAvailability, getSearchLocationsQueryKey, useGetKitchenAvailability, useListDishes, useSearchLocations, type Dish } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
 import { resolveAssetUrl } from '@/lib/assetUrl';
 import { distanceKm, foodType, inr, RADIUS_KM } from '@/lib/market';
 import { useCart } from '@/context/CartContext';
+import { acceptsOrders, useKitchenOrdering } from '@/hooks/useKitchenOrdering';
 import * as Haptics from 'expo-haptics';
 import { Btn, Chip, Empty, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
 import { NearbyAlert } from '@/components/NearbyAlert';
@@ -20,7 +22,7 @@ const MAX_KITCHENS = 5;
 const DIET = ['All', 'Veg', 'Non-veg'] as const;
 type Diet = (typeof DIET)[number];
 
-type Kitchen = { chefId: number; name: string; area: string; image: string; dishCount: number; prep: string; km: number; names: string[]; dishes: Dish[]; fssai: boolean; minPrep: number | null; best: number | null; lo: number; hi: number };
+type Kitchen = { chefId: number; name: string; chefName: string; verified: boolean; area: string; image: string; dishCount: number; inStock: number; prep: string; km: number; names: string[]; dishes: Dish[]; fssai: boolean; minPrep: number | null; best: number | null; lo: number; hi: number };
 
 export default function Discover() {
   const c = useColors();
@@ -116,7 +118,7 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
   const [open, setOpen] = useState(false);
   const badPrice = invalidPriceRange(f);
 
-  const kitchens = useMemo<Kitchen[]>(() => {
+  const nearKitchens = useMemo<Kitchen[]>(() => {
     const qq = search.trim().toLowerCase();
     const byChef = new Map<number, Dish[]>();
     for (const d of dishes.data ?? []) {
@@ -137,13 +139,29 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
       if (km > RADIUS_KM) return;
       const sig = [...list].sort((a, b) => b.ratingCount - a.ratingCount || b.quantityAvailable - a.quantityAvailable)[0];
       const preps = list.map((d) => d.preparationMinutes).filter((m): m is number => typeof m === 'number' && m > 0);
-      const prep = preps.length ? `About ${Math.round(preps.reduce((a, b) => a + b, 0) / preps.length)} min prep` : sig.readyTime ? `Ready ${sig.readyTime}` : 'Prep time set per dish';
-      out.push({ chefId, name: f.chefKitchenName || f.chefName, area: f.chefPickupArea, image: sig.image, dishCount: list.length, prep, km, names: list.slice(0, 3).map((d) => d.name), dishes: list.slice(0, 3), fssai: list.some((d) => d.chefFssaiLicensed === true),
+      const prep = preps.length ? `About ${Math.round(preps.reduce((a, b) => a + b, 0) / preps.length)} min` : sig.readyTime ? `Ready ${sig.readyTime}` : 'Not specified';
+      const shown = [...list].sort((a, b) => Number(b.quantityAvailable > 0) - Number(a.quantityAvailable > 0));
+      out.push({ chefId, name: f.chefKitchenName || f.chefName, chefName: f.chefName, verified: list.some((d) => d.chefVerified === true), area: f.chefPickupArea, image: sig.image, dishCount: list.length, inStock: list.filter((d) => d.quantityAvailable > 0).length, prep, km, names: shown.slice(0, 3).map((d) => d.name), dishes: shown.slice(0, 3), fssai: list.some((d) => d.chefFssaiLicensed === true),
         minPrep: preps.length ? Math.min(...preps) : null, best: list.map(ratingOf).reduce<number | null>((a, r) => (r !== null && (a === null || r > a) ? r : a), null),
         lo: Math.min(...list.map((d) => d.price)), hi: Math.max(...list.map((d) => d.price)) });
     });
     if (badPrice) return [];
-    const near = out.sort((a, b) => a.km - b.km).slice(0, MAX_KITCHENS);
+    return out.sort((a, b) => a.km - b.km);
+  }, [dishes.data, diet, cat, search, here, f, badPrice]);
+  // Only kitchens that accept orders are listed as matches, so the list never contradicts the
+  // kitchen's own "not taking orders" status. Closed kitchens are named separately below.
+  const statusQueries = useQueries({
+    queries: nearKitchens.map((k) => ({ queryKey: getGetKitchenAvailabilityQueryKey(k.chefId), queryFn: () => getKitchenAvailability(k.chefId), staleTime: 60_000, retry: 1 })),
+  });
+  const statusesLoading = statusQueries.some((q) => q.isLoading);
+  const closedIds = nearKitchens.filter((k, i) => { const d = statusQueries[i]?.data; return d ? !acceptsOrders(d) : false; }).map((k) => k.chefId);
+  const closedKey = closedIds.join(',');
+  const closedKitchens = useMemo(() => nearKitchens.filter((k) => closedIds.includes(k.chefId)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nearKitchens, closedKey]);
+  const kitchens = useMemo<Kitchen[]>(() => {
+    if (statusesLoading) return [];
+    const near = nearKitchens.filter((k) => !closedIds.includes(k.chefId)).slice(0, MAX_KITCHENS);
     const by: Record<SortKey, (a: Kitchen, b: Kitchen) => number> = {
       nearest: (a, b) => a.km - b.km,
       fastest: (a, b) => nullableCompare(a.minPrep, b.minPrep),
@@ -153,7 +171,8 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
       chef: (a, b) => a.name.localeCompare(b.name, 'en-IN'),
     };
     return near.sort(by[f.sort]);
-  }, [dishes.data, diet, cat, search, here, f, badPrice]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearKitchens, closedKey, statusesLoading, f.sort]);
   const count = activeFilterCount(f) + (f.sort !== DEFAULT_FILTERS.sort ? 1 : 0) + (diet !== 'All' ? 1 : 0) + (cat ? 1 : 0);
   const reset = () => { setF(DEFAULT_FILTERS); setDiet('All'); setCat(null); setSearch(''); };
 
@@ -176,17 +195,24 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
               <Feather name="search" size={16} color={c.mutedForeground} />
               <TextInput value={search} onChangeText={setSearch} placeholder="Search dishes or kitchens" placeholderTextColor={c.mutedForeground} style={[st.searchInput, { color: c.foreground }]} testID="input-search" />
             </View>
-            <View style={{ flexDirection: 'row', marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginTop: 12 }}>
               {DIET.map((d) => <Chip key={d} label={d} active={diet === d} onPress={() => setDiet(d)} testID={`diet-${d}`} />)}
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginBottom: 14 }}>
+            {/* Wrap rather than scroll so every category stays visible on narrow screens. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginTop: 10, marginBottom: 14 }} testID="category-chips">
               <Chip label="All categories" active={cat === null} onPress={() => setCat(null)} />
               {Object.values(DishCategory).map((x) => <Chip key={x} label={x} active={cat === x} onPress={() => setCat(cat === x ? null : x)} testID={`cat-${x}`} />)}
-            </ScrollView>
+            </View>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               <Btn label={count ? `Filters (${count})` : 'Filters'} icon="sliders" variant={open ? 'olive' : 'outline'} onPress={() => setOpen(!open)} testID="button-toggle-filters" style={{ flex: 1 }} />
               {count ? <Btn label="Reset" variant="ghost" onPress={reset} testID="button-reset-filters" /> : null}
             </View>
+            {dishes.data ? (() => {
+              const dishTotal = kitchens.reduce((n, k) => n + k.inStock, 0);
+              return <View style={{ marginBottom: 10 }} testID="text-available-counts"><P muted bold size={12}>
+                {kitchens.length} {kitchens.length === 1 ? 'kitchen' : 'kitchens'} available · {dishTotal} {dishTotal === 1 ? 'dish' : 'dishes'} available
+              </P></View>;
+            })() : null}
             {open ? (
               <View style={[st.panel, { borderColor: c.border, backgroundColor: c.card }]}>
                 <P bold size={13}>Sort by</P>
@@ -215,13 +241,22 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
         </View>
       }
       ListEmptyComponent={
-        dishes.isLoading ? <View style={{ paddingHorizontal: 16 }}><Skeleton h={220} /><Skeleton h={220} /></View>
+        dishes.isLoading || statusesLoading ? <View style={{ paddingHorizontal: 16 }}><Skeleton h={220} /><Skeleton h={220} /></View>
           : dishes.isError ? <View style={{ paddingHorizontal: 16 }}><ErrorBox message="Couldn't load kitchens." onRetry={() => void dishes.refetch()} /></View>
           : <View style={{ paddingHorizontal: 16 }}>
-              <Empty icon="map" title="No kitchens match here" body={`Nothing within ${RADIUS_KM} km of ${here.label || 'this place'} for these filters. Try another category or place.`} action={count ? <Btn label="Reset filters" variant="outline" onPress={reset} /> : undefined} />
+              <Empty icon="map" title="No kitchens match here" body={closedKitchens.length ? "Nearby kitchens with these dishes aren't taking orders right now. They're listed below." : `Nothing within ${RADIUS_KM} km of ${here.label || 'this place'} for these filters. Try another category or place.`} action={count ? <Btn label="Reset filters" variant="outline" onPress={reset} /> : undefined} />
               <NearbyAlert here={here} />
             </View>
       }
+      ListFooterComponent={!dishes.isLoading && !statusesLoading && closedKitchens.length ? (
+        <View style={[st.panel, { borderColor: c.border, backgroundColor: c.card, marginHorizontal: 16, marginTop: 8 }]} testID="kitchens-not-taking-orders">
+          <P bold size={13}>Nearby kitchens not taking orders right now</P>
+          <P muted size={12}>These cooks haven't set pickup hours or have paused ordering, so their dishes can't be ordered yet.</P>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
+            {closedKitchens.map((k) => <Chip key={k.chefId} label={k.name} active={false} onPress={() => router.push(`/chef/${k.chefId}`)} testID={`closed-kitchen-${k.chefId}`} />)}
+          </View>
+        </View>
+      ) : null}
       renderItem={({ item: k }) => (
         <Pressable onPress={() => router.push(`/chef/${k.chefId}`)} testID={`kitchen-card-${k.chefId}`}
           style={({ pressed }) => [st.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.92 : 1 }]}>
@@ -232,11 +267,29 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
               {k.fssai ? <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 10, color: c.heading, borderWidth: 1, borderColor: c.heading, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 }}>FSSAI</Text> : null}
               <Text style={{ fontFamily: 'Inter_600SemiBold', color: c.primary, fontSize: 13 }}>{k.km.toFixed(1)} km</Text>
             </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} testID={`kitchen-chef-${k.chefId}`}>
+              <Feather name="user" size={12} color={c.mutedForeground} />
+              <Text style={{ color: c.foreground, fontFamily: 'Inter_400Regular', fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
+                <Text style={{ color: c.mutedForeground }}>Chef </Text><Text style={{ fontFamily: 'Inter_600SemiBold' }}>{k.chefName}</Text>{k.verified ? ' · Verified' : ''}
+              </Text>
+            </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Feather name="clock" size={12} color={c.mutedForeground} />
-              <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{k.prep}</Text>
+              <Feather name="tag" size={12} color={c.mutedForeground} />
+              <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 13 }} testID={`kitchen-price-${k.chefId}`}>{k.lo === k.hi ? inr(k.lo) : `${inr(k.lo)} – ${inr(k.hi)}`}</Text>
               <Text style={{ color: c.mutedForeground }}>·</Text>
-              <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_400Regular', fontSize: 13 }} numberOfLines={1}>{k.area}</Text>
+              <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_400Regular', fontSize: 13, flexShrink: 1 }} numberOfLines={1}>{k.area}</Text>
+            </View>
+            <KitchenStatus chefId={k.chefId} />
+            {/* Preparation is cooking time only; show collection options next to it so it isn't read as delivery time. */}
+            <View style={{ gap: 2 }} testID={`service-info-${k.chefId}`}>
+              {([['clock', 'Preparation', k.prep], ['shopping-bag', 'Pickup', 'Available'], ['truck', 'Delivery', 'Not available']] as const).map(([icon, label, value]) => (
+                <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Feather name={icon} size={12} color={c.mutedForeground} />
+                  <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
+                    <Text style={{ fontFamily: 'Inter_600SemiBold' }}>{label}: </Text>{value}
+                  </Text>
+                </View>
+              ))}
             </View>
             <View style={{ marginTop: 6, gap: 8 }}>
               {k.dishes.map((d) => <DishAddRow key={d.id} dish={d} />)}
@@ -251,18 +304,51 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
   );
 }
 
+/** Whether the kitchen is taking pickups right now, so customers don't need to open the kitchen page. */
+function KitchenStatus({ chefId }: { chefId: number }) {
+  const c = useColors();
+  const q = useGetKitchenAvailability(chefId, { query: { queryKey: getGetKitchenAvailabilityQueryKey(chefId), staleTime: 60_000 } });
+  if (q.isLoading) return null;
+  const open = q.data ? acceptsOrders(q.data) : false;
+  const text = !q.data ? 'Kitchen hours unavailable right now'
+    : q.data.available ? 'Taking pickups now'
+    : open ? `Order ahead · pickups ${q.data.settings.opensAt}–${q.data.settings.closesAt}`
+    : (q.data.reason || 'Not taking orders right now');
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} testID={`kitchen-status-${chefId}`}>
+      <Feather name={open ? 'check-circle' : 'pause-circle'} size={12} color={open ? c.heading : c.destructive} />
+      <Text style={{ color: open ? c.heading : c.destructive, fontFamily: 'Inter_600SemiBold', fontSize: 13, flexShrink: 1 }} numberOfLines={2}>{text}</Text>
+    </View>
+  );
+}
+
+/** Veg / Non-Veg tag, shown only when the chef declared it. */
+function FoodTypeTag({ dish }: { dish: Dish }) {
+  const type = foodType(dish);
+  if (type === 'unspecified') return null;
+  const veg = type === 'veg';
+  const fg = veg ? '#166534' : '#991B1B';
+  return (
+    <Text testID={`food-type-${dish.id}`} style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: fg, backgroundColor: veg ? '#F0FDF4' : '#FEF2F2', borderWidth: 1, borderColor: veg ? '#BBF7D0' : '#FECACA', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>
+      {veg ? 'Veg' : 'Non-Veg'}
+    </Text>
+  );
+}
+
 function DishAddRow({ dish }: { dish: Dish }) {
   const c = useColors();
   const { addItem, chefId: cartChefId, items } = useCart();
   const inCart = items.find((i) => i.dishId === dish.id)?.quantity ?? 0;
   const soldOut = dish.quantityAvailable <= 0;
   const atLimit = !soldOut && inCart >= dish.quantityAvailable;
+  const ordering = useKitchenOrdering(dish.chefId);
+  const cannotOrder = soldOut || atLimit || ordering.blocked || ordering.checking;
   const add = () => {
     if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     addItem(dish.chefId, { dishId: dish.id, name: dish.name, image: dish.image, price: dish.price, chefName: dish.chefName, kitchenName: dish.chefKitchenName, currency: dish.currency ?? 'INR' }, 1);
   };
   const onPress = () => {
-    if (soldOut || atLimit) return;
+    if (cannotOrder) return;
     if (items.length > 0 && cartChefId !== null && cartChefId !== dish.chefId) {
       Alert.alert('Start a new cart?', `Your cart has dishes from ${items[0].kitchenName || items[0].chefName}. Orders are from one kitchen at a time.`,
         [{ text: 'Keep cart', style: 'cancel' }, { text: 'Replace', style: 'destructive', onPress: add }]);
@@ -270,18 +356,24 @@ function DishAddRow({ dish }: { dish: Dish }) {
     }
     add();
   };
-  const label = soldOut ? 'Sold out' : atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add more (${inCart})` : 'Add to cart';
+  const label = ordering.blocked ? 'Not taking orders' : soldOut ? 'Sold out' : atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add more (${inCart})` : 'Add to cart';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <Pressable onPress={() => router.push(`/dish/${dish.id}`)} style={{ flex: 1 }} testID={`home-dish-${dish.id}`}>
-        <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 14 }} numberOfLines={1}>{dish.name}</Text>
-        <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{inr(dish.price)}</Text>
+    <View style={{ gap: 6 }}>
+      <Pressable onPress={() => router.push(`/dish/${dish.id}`)} testID={`home-dish-${dish.id}`}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 14, flexShrink: 1 }} numberOfLines={1}>{dish.name}</Text>
+          <FoodTypeTag dish={dish} />
+        </View>
+        <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_500Medium', fontSize: 13 }}>
+          <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold' }}>{inr(dish.price)}</Text>
+          {soldOut ? '' : ` · ${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? 'portion' : 'portions'} left`}
+        </Text>
       </Pressable>
-      <Pressable onPress={onPress} disabled={soldOut || atLimit} testID={`home-add-${dish.id}`}
+      <Pressable onPress={onPress} disabled={cannotOrder} testID={`home-add-${dish.id}`}
         accessibilityRole="button" accessibilityLabel={`${label}: ${dish.name}`}
-        style={({ pressed }) => [st.addBtn, { backgroundColor: soldOut || atLimit ? c.muted : c.primary, opacity: pressed ? 0.85 : 1 }]}>
-        {!soldOut && !atLimit ? <Feather name="plus" size={14} color={c.primaryForeground} /> : null}
-        <Text style={{ color: soldOut || atLimit ? c.mutedForeground : c.primaryForeground, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{label}</Text>
+        style={({ pressed }) => [st.addBtn, { alignSelf: 'flex-start', backgroundColor: cannotOrder ? c.muted : c.primary, opacity: pressed ? 0.85 : 1 }]}>
+        {!cannotOrder ? <Feather name="plus" size={14} color={c.primaryForeground} /> : null}
+        <Text style={{ color: cannotOrder ? c.mutedForeground : c.primaryForeground, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{label}</Text>
       </Pressable>
     </View>
   );

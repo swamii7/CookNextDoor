@@ -10,9 +10,11 @@ export function CartItemSource({ item }: { item: CartItem }) {
   });
   const chefName = chef?.name || item.chefName;
   const kitchenName = chef ? chef.kitchenName : item.chefKitchenName;
-  const kitchenLabel = kitchenName?.trim() || (chef || kitchenName === ""
-    ? "Kitchen name not provided"
-    : isPending ? "Loading…" : "Name unavailable");
+  // No registered kitchen name: fall back to "<first name>'s Home Kitchen", or "Home kitchen".
+  const firstName = chefName?.trim().split(/\s+/)[0];
+  const kitchenLabel = kitchenName?.trim() || (chef || kitchenName === "" || !isPending
+    ? (firstName ? `${firstName}'s Home Kitchen` : "Home kitchen")
+    : "Loading…");
   return (
     <div className="text-xs leading-relaxed my-1 break-words" data-testid={`cart-item-source-${item.dishId}`}>
       <p><span className="text-muted-foreground">Chef: </span>

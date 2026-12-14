@@ -1,0 +1,15 @@
+---
+name: Chef portal as a separate project
+description: User's decision on where the chef portal app lives and how it connects to this project.
+---
+
+**Rule:** The chef portal lives only in the separate Replit project "Cook Next Door Business" (decided 2026-11-30). On 2026-11-30 the user said "keep only customer portal": chef screens were removed from both the website and the phone app here. This project still owns the API server and database, including all chef API routes.
+
+**Why:** The user said a separate project is easier for them as a developer. They also asked for a one-time chef data export file rather than a live sync.
+
+**How to apply:**
+- Do not re-add chef UI here.
+- Keep chef API routes working and backward-compatible, because the Business project depends on them.
+- The operator admin page stays on the website at /admin.
+- Old chef notification links fall back to home (website) or the notifications list (app).
+- Giving the Business project a website on its own address requires adding that address to CORS here.

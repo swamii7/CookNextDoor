@@ -106,7 +106,8 @@ export default function CheckoutPage() {
     : kitchen.data.settings.paused ? (kitchen.data.reason || "This kitchen has paused ordering.")
     : slots.isLoading ? "Loading pickup windows…"
     : slots.isError ? "We couldn't load pickup windows. Retry before placing a test order."
-    : !anyOpen ? "No pickup window can take this cart in the next 7 days."
+    : slotList.length === 0 ? (kitchen.data.reason || "This kitchen has no pickup windows in the next 7 days.")
+    : !anyOpen ? `No pickup window can take this cart in the next 7 days. ${checkSlot(slotList[slotList.length - 1], lines, now).reason ?? ""}`.trim()
     : changed.length ? "Prices changed. Review and accept the new prices first."
     : !stock.allAvailable ? (stock.checking ? "Checking current availability…" : "Some portions are unavailable. Update your cart.")
     : null;

@@ -120,12 +120,13 @@ export function ChefStrip({ dishes, here }: { dishes: Dish[]; here: Here }) {
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 22, color: c.secondaryForeground }}>{ch.name.trim().charAt(0).toUpperCase()}</Text>
               </View>
             )}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 8 }}>
-              <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: c.foreground, flexShrink: 1 }} numberOfLines={1}>{ch.name}</Text>
+            {/* Fixed-width rows so long names truncate inside the card instead of spilling into the next one. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, marginTop: 8, width: '100%' }}>
+              <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: c.foreground, flexShrink: 1, textAlign: 'center' }} numberOfLines={2}>{ch.name}</Text>
               {ch.verified ? <Feather name="check-circle" size={12} color={c.success} /> : null}
             </View>
-            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: c.mutedForeground }} numberOfLines={1}>{ch.kitchen}</Text>
-            <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: c.mutedForeground, marginTop: 2 }} numberOfLines={1}>
+            {ch.kitchen !== ch.name ? <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: c.mutedForeground, width: '100%', textAlign: 'center' }} numberOfLines={1}>{ch.kitchen}</Text> : null}
+            <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: c.mutedForeground, marginTop: 2, width: '100%', textAlign: 'center' }} numberOfLines={1}>
               {ch.rating !== null ? `★ ${ch.rating.toFixed(1)} · ` : ''}{ch.km.toFixed(1)} km
             </Text>
           </Pressable>
@@ -144,6 +145,6 @@ const st = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: 8 },
   dot: { height: 6, borderRadius: 3 },
   section: { fontFamily: 'Inter_700Bold', fontSize: 20, letterSpacing: -0.3, paddingHorizontal: 16, marginBottom: 10 },
-  chef: { width: 118, borderWidth: 1, borderRadius: 16, padding: 10, alignItems: 'center' },
+  chef: { width: 118, borderWidth: 1, borderRadius: 16, padding: 10, alignItems: 'center', overflow: 'hidden' },
   avatar: { width: 64, height: 64, borderRadius: 32 },
 });
