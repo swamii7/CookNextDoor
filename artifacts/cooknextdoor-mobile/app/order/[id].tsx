@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Reorder } from '@/components/Reorder';
 import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { OrderHelp, OrderTracker } from '@/components/OrderTracker';
+import { OrderDetailSkeleton } from '@/components/Skeletons';
+import { buildTracker, trackerLabel } from '@/lib/order-tracker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -12,15 +15,18 @@ import {
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { Btn, Card, Empty, ErrorBox, Field, H, P, Skeleton, StatusPill, TestBanner } from '@/components/kit';
-import { errorText, inr, istDateTime, STATUS_FLOW, STATUS_LABEL } from '@/lib/market';
+import { Btn, Card, Empty, ErrorBox, Field, H, P, StatusPill, TestBanner } from '@/components/kit';
+import { errorText, inr, istDateTime } from '@/lib/market';
 
 export default function TestOrderDetail() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { isSignedIn, isLoaded, userId } = useAuth();
-  const id = Number(useLocalSearchParams<{ id: string }>().id) || 0;
+  const params = useLocalSearchParams<{ id: string; action?: string }>();
+  const id = Number(params.id) || 0;
+  // From the orders list: "Rate order" / "Reorder" bring that section to the top of the page.
+  const action = params.action === 'review' || params.action === 'reorder' ? params.action : null;
   const orderKey = [...getGetTestOrderQueryKey(id), userId];
   const order = useGetTestOrder(id, { query: { queryKey: orderKey, enabled: !!isSignedIn && id > 0, refetchInterval: 15_000 } });
   const rp = { role: 'customer', orderId: id };
@@ -34,14 +40,22 @@ export default function TestOrderDetail() {
   const [msg, setMsg] = useState('');
 
   if (isLoaded && !isSignedIn) return <Empty icon="lock" title="Sign in to view this order" action={<Btn label="Sign in" onPress={() => router.push('/sign-in' as never)} />} />;
-  if (order.isLoading || !isLoaded) return <View style={{ padding: 16, backgroundColor: c.background, flex: 1 }}><Skeleton h={100} /><Skeleton h={240} /></View>;
+  if (order.isLoading || !isLoaded) return <OrderDetailSkeleton />;
   if (order.isError || !order.data) return <View style={{ padding: 16, backgroundColor: c.background, flex: 1 }}><ErrorBox message={errorText(order.error, "We couldn't load this test order. It may belong to another account.")} onRetry={() => void order.refetch()} /></View>;
 
   const o = order.data;
   const canCancel = o.status === 'new' || o.status === 'accepted';
   const review = (reviews.data?.items ?? []).find((r) => r.orderId === o.id);
-  const step = STATUS_FLOW.indexOf(o.status as (typeof STATUS_FLOW)[number]);
-  const stopped = o.status === 'cancelled' || o.status === 'declined';
+  const tracker = buildTracker({ status: o.status, events: o.events, placedAt: o.placedAt });
+  const windowText = `Pickup window ${istDateTime(o.scheduledAt)}`;
+  const where = o.pickupAddress || o.pickupArea;
+  const kitchen = o.kitchenName || o.chefName;
+  const currentInfo =
+    o.status === 'new' ? `Waiting for ${kitchen} to accept. ${windowText}.${o.pickupArea ? ` Pickup area: ${o.pickupArea}.` : ''}`
+    : o.status === 'accepted' ? `${kitchen} accepted your order. ${windowText}.${where ? ` Pickup at ${where}.` : ''}`
+    : o.status === 'cooking' ? `Cook's prep estimate: ${o.prepMinutes} min. ${windowText}.`
+    : o.status === 'ready' ? `${where ? `Collect from ${where}. ` : ''}${windowText}.`
+    : null;
 
   const doCancel = () => {
     if (reason.trim().length < 3) return setMsg('Add a short reason (at least 3 characters).');
@@ -73,6 +87,30 @@ export default function TestOrderDetail() {
     });
   };
 
+  const reviewSection = o.status === 'completed' ? (
+        review ? (
+          <Card tone="shelf">
+            <H size={16}>Your rating: {review.rating} of 5</H>
+            {review.comment ? <P>{review.comment}</P> : null}
+            {review.response ? <P muted size={13}>Cook replied: {review.response}</P> : null}
+          </Card>
+        ) : (
+          <Card>
+            <H size={16}>Rate this kitchen</H>
+            <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Pressable key={n} onPress={() => setRating(n)} testID={`star-${n}`} hitSlop={6}>
+                  <Feather name="star" size={30} color={n <= rating ? c.accent : c.border} />
+                </Pressable>
+              ))}
+            </View>
+            <Field label="Comment (optional)" value={comment} onChangeText={setComment} maxLength={1000} multiline />
+            <Btn label="Submit rating" onPress={submitReview} loading={addReview.isPending} testID="button-submit-review" />
+          </Card>
+        )
+      ) : null;
+  const reorderSection = <Reorder key={`${userId}:${o.id}`} order={o} autoStart={action === 'reorder'} />;
+
   const openMap = () => {
     if (o.pickupLat == null || o.pickupLng == null) return;
     const q = `${o.pickupLat},${o.pickupLng}`;
@@ -83,23 +121,16 @@ export default function TestOrderDetail() {
   return (
     <KeyboardAwareScrollViewCompat style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
       <TestBanner title={`Test order #${o.id}`} body="Nothing is charged, delivered or paid to the cook." />
+      {action === 'review' ? reviewSection : action === 'reorder' ? reorderSection : null}
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <H size={20}>{o.kitchenName || o.chefName}</H>
-          <StatusPill status={o.status} />
+          <StatusPill status={o.status} label={trackerLabel(o.status)} />
         </View>
         <P muted size={13}>Pickup {istDateTime(o.scheduledAt)}</P>
         <P muted size={13}>Payment preference: {o.paymentPreference === 'upi' ? 'UPI' : 'Cash at pickup'} (not collected)</P>
-        {!stopped ? (
-          <View style={st.track}>
-            {STATUS_FLOW.map((s, i) => (
-              <View key={s} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                <View style={[st.bar, { backgroundColor: i <= step ? c.primary : c.border }]} />
-                <Text style={{ fontSize: 10, fontFamily: 'Inter_500Medium', color: i <= step ? c.foreground : c.mutedForeground, textAlign: 'center' }}>{STATUS_LABEL[s]}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        <OrderTracker steps={tracker.steps} terminal={tracker.terminal} currentInfo={currentInfo} />
+        <P muted size={12}>Steps change when the cook updates the order; times are when that happened. Pickup only, no live tracking.</P>
       </Card>
 
       <Card>
@@ -121,20 +152,8 @@ export default function TestOrderDetail() {
         {o.instructions ? <P muted size={13}>Instructions: {o.instructions}</P> : null}
       </Card>
 
-      {o.events.length ? (
-        <Card>
-          <H size={16}>Timeline</H>
-          {o.events.map((e, i) => (
-            <View key={i} style={{ marginTop: 8 }}>
-              <P bold size={13}>{STATUS_LABEL[e.status] ?? e.status} · {istDateTime(e.at)}</P>
-              {e.note ? <P muted size={13}>{e.note}</P> : null}
-            </View>
-          ))}
-        </Card>
-      ) : null}
-
-      <Reorder key={`${userId}:${o.id}`} order={o} />
-      <Btn label="Get help with this test order" variant="outline" onPress={() => router.push({ pathname: '/support', params: { orderId: String(o.id) } } as never)} />
+      {action !== 'reorder' ? reorderSection : null}
+      <OrderHelp orderId={o.id} />
       {msg ? <Card tone="shelf"><P>{msg}</P></Card> : null}
 
       {canCancel ? (
@@ -150,34 +169,11 @@ export default function TestOrderDetail() {
         ) : <Btn label="Cancel test order" variant="outline" icon="x-circle" onPress={() => setCancelOpen(true)} testID="button-cancel-order" />
       ) : null}
 
-      {o.status === 'completed' ? (
-        review ? (
-          <Card tone="shelf">
-            <H size={16}>Your rating: {review.rating} of 5</H>
-            {review.comment ? <P>{review.comment}</P> : null}
-            {review.response ? <P muted size={13}>Cook replied: {review.response}</P> : null}
-          </Card>
-        ) : (
-          <Card>
-            <H size={16}>Rate this kitchen</H>
-            <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable key={n} onPress={() => setRating(n)} testID={`star-${n}`} hitSlop={6}>
-                  <Feather name="star" size={30} color={n <= rating ? c.accent : c.border} />
-                </Pressable>
-              ))}
-            </View>
-            <Field label="Comment (optional)" value={comment} onChangeText={setComment} maxLength={1000} multiline />
-            <Btn label="Submit rating" onPress={submitReview} loading={addReview.isPending} testID="button-submit-review" />
-          </Card>
-        )
-      ) : null}
+      {action !== 'review' ? reviewSection : null}
     </KeyboardAwareScrollViewCompat>
   );
 }
 
 const st = StyleSheet.create({
-  track: { flexDirection: 'row', gap: 4, marginTop: 14 },
-  bar: { height: 4, borderRadius: 2, alignSelf: 'stretch' },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
 });

@@ -6,7 +6,10 @@ import { useMarketUser } from "@/lib/market";
 
 export default function SupportPage() {
   const search = useSearch();
-  const preset = Number(new URLSearchParams(search).get("order")) || null;
+  const qs = new URLSearchParams(search);
+  const preset = Number(qs.get("order")) || null;
+  const topic = qs.get("topic")?.trim().slice(0, 80) || "";
+  const presetSubject = preset ? `Order #${preset}${topic ? ` - ${topic}` : ""}` : "";
   const { isLoaded, ready } = useMarketUser();
   const orders = useMyTestOrders("customer", 0);
   return (
@@ -15,7 +18,7 @@ export default function SupportPage() {
       <div className="p-5 pb-24">
         {isLoaded && !ready
           ? <p className="text-center py-16"><Link href="/sign-in" className="text-primary font-bold underline">Sign in</Link> to open or follow a support case.</p>
-          : <SupportPanel orders={orders.data ?? []} presetOrderId={preset} />}
+          : <SupportPanel key={`${preset ?? ""}|${topic}`} orders={orders.data ?? []} presetOrderId={preset} presetSubject={presetSubject} />}
       </div>
     </CustomerLayout>
   );

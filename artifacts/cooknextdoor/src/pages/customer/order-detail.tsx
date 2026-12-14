@@ -10,9 +10,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CustomerLayout, TopBar } from "@/components/layout";
 import { getImageUrl } from "@/lib/image-helper";
 import { useParams, Link } from "wouter";
-import { CheckCircle2, Clock, ChefHat, MapPin, Navigation } from "lucide-react";
+import { Clock, MapPin, Navigation } from "lucide-react";
 import { getOrderToken } from "@/lib/order-store";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
+import { OrderStepTracker } from "@/components/market/order-step-tracker";
+import { OrderHelp } from "@/components/market/order-help";
+import { OrderDetailSkeleton } from "@/components/skeletons";
+import { buildTracker, trackerLabel } from "@/lib/order-tracker";
 import { MiniMap } from "@/components/discover-map";
 import { directionsUrl } from "@/lib/location";
 
@@ -72,12 +75,17 @@ export default function OrderDetailPage() {
     );
   }
 
-  if (isLoading) return <CustomerLayout active="orders" width="medium"><div className="p-5">Loading...</div></CustomerLayout>;
+  if (isLoading) return <CustomerLayout active="orders" width="medium"><TopBar title="Order" backTo="/orders" /><div className="p-5"><OrderDetailSkeleton /></div></CustomerLayout>;
   if (!order) return <CustomerLayout active="orders" width="medium"><div className="p-5">Order not found</div></CustomerLayout>;
 
-  const steps = ["new", "cooking", "ready", "completed"];
-  const currentStepIdx = steps.indexOf(order.status);
   const isDeclined = order.status === "declined";
+  // Historical orders only record when they were placed, so later steps show no time.
+  const tracker = buildTracker({ status: order.status, placedAt: order.placedAt, fulfillment: order.fulfillment });
+  const place = order.fulfillment === "pickup" ? (order.pickupAddress || order.pickupArea) : order.deliveryAddress;
+  const currentInfo = <>
+    {order.fulfillment === "pickup" ? "Pickup" : "Delivery"}{order.scheduledTime ? `: ${order.scheduledTime}` : ""}.
+    {place ? <> {order.fulfillment === "pickup" ? "Pickup at" : "Delivering to"} {place}.</> : null}
+  </>;
 
   return (
     <CustomerLayout active="orders" width="medium">
@@ -93,53 +101,14 @@ export default function OrderDetailPage() {
           </div>
         )}
 
-        {isDeclined ? (
-          <div className="bg-destructive/10 text-destructive p-5 rounded-2xl mb-8 border border-destructive/20 text-center">
-            <h2 className="font-bold text-lg mb-1">Order Declined</h2>
-            <p className="text-sm">We're sorry, the chef was unable to accept your order at this time. You have not been charged.</p>
+        <section className="bg-card p-5 rounded-2xl border border-border shadow-sm mb-6" aria-labelledby="order-status-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+            <h2 id="order-status-title" className="font-serif text-xl font-bold">{trackerLabel(order.status, order.fulfillment)}</h2>
+            <span className="text-xs text-muted-foreground">{order.fulfillment === "pickup" ? `Pickup${order.pickupArea ? ` in ${order.pickupArea}` : ""}` : "Delivery"}</span>
           </div>
-        ) : (
-          <div className="bg-card p-6 rounded-2xl border border-border shadow-sm mb-8 text-center">
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
-              {order.status === "completed" ? <CheckCircle2 className="w-8 h-8" /> : 
-               order.status === "ready" ? <MapPin className="w-8 h-8" /> :
-               order.status === "cooking" ? <ChefHat className="w-8 h-8" /> :
-               <Clock className="w-8 h-8" />}
-            </div>
-            <h2 className="font-serif text-2xl font-bold mb-1">
-              {order.status === "completed" ? "Order Complete" : 
-               order.status === "ready" ? (order.fulfillment === "delivery" ? "On Its Way!" : "Ready for Pickup!") :
-               order.status === "cooking" ? "Chef is cooking" :
-               "Order Confirmed"}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              {order.fulfillment === "pickup" ? `Pickup at ${order.pickupArea}` : "Delivery"} • {order.scheduledTime}
-            </p>
-
-            <div className="mt-8 flex justify-between items-center relative px-2">
-              <div className="absolute top-1/2 left-4 right-4 h-1 bg-muted -translate-y-1/2 z-0">
-                <div 
-                  className="h-full bg-primary transition-all duration-500" 
-                  style={{ width: `${(Math.max(0, currentStepIdx) / 3) * 100}%` }}
-                />
-              </div>
-              {steps.map((step, idx) => {
-                const active = idx <= currentStepIdx;
-                return (
-                  <div key={step} className="relative z-10 flex flex-col items-center gap-2 bg-card">
-                    <div className={`w-4 h-4 rounded-full border-2 ${active ? "bg-primary border-primary" : "bg-card border-muted-foreground"}`} />
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex justify-between text-[10px] uppercase font-bold tracking-wider text-muted-foreground mt-2 px-1">
-              <span>Confirmed</span>
-              <span>Cooking</span>
-              <span>Ready</span>
-              <span>Complete</span>
-            </div>
-          </div>
-        )}
+          {isDeclined && <p className="mb-4 rounded-xl bg-destructive/5 p-3 text-sm text-destructive">The chef was unable to accept this order.</p>}
+          <OrderStepTracker steps={tracker.steps} terminal={tracker.terminal} currentInfo={currentInfo} />
+        </section>
 
         {!isDeclined && order.fulfillment === "delivery" && order.deliveryAddress && (
           <div className="bg-card rounded-2xl border border-border p-5 mb-6">
@@ -252,16 +221,7 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          Questions about this order? Contact customer care at{" "}
-          <a
-            href={`${SUPPORT_MAILTO}?subject=${encodeURIComponent(`Order #${order.id} - Cook Next Door`)}`}
-            className="text-primary font-semibold"
-            data-testid="link-customer-care-order"
-          >
-            {SUPPORT_EMAIL}
-          </a>
-        </p>
+        <OrderHelp orderId={order.id} useCases={false} />
       </div>
     </CustomerLayout>
   );

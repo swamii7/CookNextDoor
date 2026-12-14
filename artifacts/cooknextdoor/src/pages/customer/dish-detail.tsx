@@ -1,3 +1,4 @@
+import { DishSkeleton } from "@/components/skeletons";
 import { useKitchenOrdering } from "@/components/market/kitchen-availability";
 import { FavoriteButton } from "@/components/market/favorite-button";
 import { KitchenAvailability } from "@/components/market/kitchen-availability";
@@ -8,9 +9,12 @@ import { useGetDish, getGetDishQueryKey } from "@workspace/api-client-react";
 import { CustomerLayout, TopBar } from "@/components/layout";
 import { getImageUrl } from "@/lib/image-helper";
 import { StarRating, VerifiedBadge, PrimaryButton, GhostButton } from "@/components/ui-kit";
+import { ReviewsSection } from "@/components/market/reviews-section";
 import { useCart } from "@/hooks/use-cart";
 import { useParams, Link } from "wouter";
 import { useState } from "react";
+import { DishStepper } from "@/components/market/dish-stepper";
+import { CartSummaryBar } from "@/components/discovery/quick-access";
 import { Minus, Plus, Leaf, Info, Clock, Scale, AlertTriangle, Truck } from "lucide-react";
 
 export default function DishDetailPage() {
@@ -18,18 +22,20 @@ export default function DishDetailPage() {
   const dishId = parseInt(id || "0", 10);
   const { data: dish, isLoading } = useGetDish(dishId, { query: { enabled: !!dishId, queryKey: getGetDishQueryKey(dishId) } });
   
-  const { addItem, updateQuantity, items, removeItem } = useCart();
+  const { addItem, items } = useCart();
   const cartItem = items.find(i => i.dishId === dishId);
-  const [quantity, setQuantity] = useState(cartItem ? cartItem.quantity : 1);
+  const [quantity, setQuantity] = useState(1);
   const ordering = useKitchenOrdering(dish?.chefId ?? 0);
 
   if (isLoading) {
-    return <CustomerLayout active="home"><div className="p-5">Loading...</div></CustomerLayout>;
+    return <CustomerLayout active="home" width="wide"><DishSkeleton /></CustomerLayout>;
   }
   if (!dish) return <CustomerLayout active="home"><div className="p-5">Dish not found</div></CustomerLayout>;
 
+  const soldOut = dish.quantityAvailable <= 0;
+  const cannotAdd = ordering.blocked || ordering.checking || soldOut;
   const handleAddToCart = () => {
-    if (ordering.blocked || ordering.checking) return;
+    if (cannotAdd) return;
     const added = addItem({
       dishId: dish.id,
       name: dish.name,
@@ -137,32 +143,49 @@ export default function DishDetailPage() {
               </div>
             </div>
           </div>
+
+          <ReviewsSection subject="dish" id={dish.id} rating={dish.rating} ratingCount={dish.ratingCount} />
         </div>
       </div>
       
       <div className="sticky bottom-[76px] md:bottom-6 z-20 mx-3 md:mx-5 mb-4 bg-card border border-border rounded-2xl p-4 md:p-5 shadow-[0_10px_40px_rgba(43,33,28,0.12)]">
+        {items.length > 0 && <div className="mb-3"><CartSummaryBar variant="inline" /></div>}
+        {cartItem ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-bold">In your cart</div>
+                <div className="text-xs text-muted-foreground">{dish.quantityAvailable} {dish.quantityAvailable === 1 ? "portion" : "portions"} available</div>
+              </div>
+              <DishStepper dish={dish} />
+            </div>
+          </div>
+        ) : (
         <div className="flex items-center gap-4">
           <div className="flex items-center bg-muted rounded-full p-1">
             <button 
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="w-10 h-10 rounded-full bg-card flex items-center justify-center shadow-sm"
-              disabled={quantity <= 1}
+              className="w-10 h-10 rounded-full bg-card flex items-center justify-center shadow-sm disabled:opacity-40"
+              disabled={quantity <= 1 || cannotAdd}
+              aria-label="One less"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="w-8 text-center font-bold">{quantity}</span>
+            <span className="w-8 text-center font-bold" data-testid="text-dish-quantity">{quantity}</span>
             <button 
               onClick={() => setQuantity(Math.min(dish.quantityAvailable, quantity + 1))}
-              className="w-10 h-10 rounded-full bg-card flex items-center justify-center shadow-sm"
-              disabled={quantity >= dish.quantityAvailable}
+              className="w-10 h-10 rounded-full bg-card flex items-center justify-center shadow-sm disabled:opacity-40"
+              disabled={quantity >= dish.quantityAvailable || cannotAdd}
+              aria-label="One more"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          <PrimaryButton onClick={handleAddToCart} disabled={ordering.blocked || ordering.checking} className="flex-1 py-4 text-base" data-testid="button-add-to-cart">
-            {ordering.blocked ? "Kitchen not taking orders" : `Add ${quantity} to Cart · ${priceOf(dish, dish.price * quantity)}`}
+          <PrimaryButton onClick={handleAddToCart} disabled={cannotAdd} className="flex-1 py-4 text-base" data-testid="button-add-to-cart">
+            {ordering.blocked ? "Kitchen not taking orders" : soldOut ? "Sold out" : ordering.checking ? "Checking kitchen…" : `Add ${quantity} to Cart · ${priceOf(dish, dish.price * quantity)}`}
           </PrimaryButton>
         </div>
+        )}
         {ordering.reason && <p className="text-xs text-destructive mt-2" data-testid="text-ordering-blocked">{ordering.reason}</p>}
       </div>
     </CustomerLayout>

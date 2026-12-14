@@ -1,15 +1,18 @@
-import { useState } from "react";
-import { Link, useLocation, useParams, useSearch } from "wouter";
+import { useEffect, useState } from "react";
+import { Link, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useChangeTestOrder, useAddTestReview, getGetTestAnalyticsQueryKey, getListKitchenSlotsQueryKey, getListTestOrdersQueryKey } from "@workspace/api-client-react";
 import { CustomerLayout, TopBar } from "@/components/layout";
 import { TestBadge, TestModeBanner } from "@/components/market/test-mode";
-import { StatusPill, StatusTimeline, customerStatusLabel } from "@/components/market/status-timeline";
+import { StatusPill } from "@/components/market/status-timeline";
+import { OrderStepTracker } from "@/components/market/order-step-tracker";
+import { OrderHelp } from "@/components/market/order-help";
+import { OrderDetailSkeleton } from "@/components/skeletons";
+import { buildTracker, trackerLabel } from "@/lib/order-tracker";
 import { KitchenMap } from "@/components/mini-map";
 import { Textarea } from "@/components/ui/textarea";
 import { useTestOrder, useMyReviews } from "@/hooks/use-test-orders";
-import { useCart } from "@/hooks/use-cart";
-import { rebuildCart } from "@/lib/reorder";
+import { useReorder } from "@/lib/reorder";
 import { AUTH, errorText, formatIST, inr, useMarketUser } from "@/lib/market";
 import { getImageUrl } from "@/lib/image-helper";
 import { useToast } from "@/hooks/use-toast";
@@ -23,19 +26,27 @@ export default function TestOrderDetailPage() {
   const reviews = useMyReviews("customer",id);
   const change = useChangeTestOrder({ request: AUTH });
   const qc = useQueryClient();
-  const { replaceCart, items: cartItems } = useCart();
-  const [, navigate] = useLocation();
+  const { reorder: runReorder, pendingId } = useReorder();
   const { toast } = useToast();
   const search = useSearch();
   const [cancelOpen, setCancelOpen] = useState(() => new URLSearchParams(search).get("action") === "cancel");
   const [reason, setReason] = useState("");
-  const [reordering, setReordering] = useState(false);
+  const wantsReview = new URLSearchParams(search).get("action") === "review";
+  const reviewReady = !!order.data && order.data.status === "completed" && !reviews.isLoading;
+  // "Rate order" from the orders list lands here: bring the existing review form (or your review) into view.
+  useEffect(() => {
+    if (!wantsReview || !reviewReady) return;
+    const el = document.querySelector<HTMLElement>('[data-testid="form-review"], [data-testid="card-my-review"]');
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.querySelector<HTMLElement>('[data-testid="button-rating-1"]')?.focus({ preventScroll: true });
+  }, [wantsReview, reviewReady]);
 
   const shell = (body: React.ReactNode) => (
     <CustomerLayout active="orders" width="medium"><TopBar title="Test order" backTo="/orders" /><div className="p-5 pb-24 space-y-5">{body}</div></CustomerLayout>
   );
   if (isLoaded && !ready) return shell(<p className="text-center py-16">Sign in to view this order. <Link href="/sign-in" className="text-primary font-bold underline">Sign in</Link></p>);
-  if (order.isLoading || !isLoaded) return shell(<><div className="h-24 rounded-2xl bg-muted animate-pulse" /><div className="h-64 rounded-2xl bg-muted animate-pulse" /></>);
+  if (order.isLoading || !isLoaded) return shell(<OrderDetailSkeleton />);
   if (order.isError || !order.data) return shell(
     <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center">
       <p className="font-semibold mb-2">We couldn't load this test order.</p>
@@ -45,8 +56,19 @@ export default function TestOrderDetailPage() {
   );
 
   const o = order.data;
+  const reordering = pendingId === o.id;
   const canCancel = o.status === "new" || o.status === "accepted";
   const review = (reviews.data ?? []).find((r) => r.orderId === o.id);
+  const tracker = buildTracker({ status: o.status, events: o.events, placedAt: o.placedAt });
+  const windowText = `Pickup window ${formatIST(o.scheduledAt)} IST`;
+  const where = o.pickupAddress || o.pickupArea;
+  const kitchen = o.kitchenName || o.chefName;
+  const currentInfo =
+    o.status === "new" ? <>Waiting for {kitchen} to accept. {windowText}.{o.pickupArea ? <> Pickup area: {o.pickupArea}.</> : null}</>
+    : o.status === "accepted" ? <>{kitchen} accepted your order. {windowText}.{where ? <> Pickup at {where}.</> : null}</>
+    : o.status === "cooking" ? <>Cook's prep estimate: {o.prepMinutes} min. {windowText}.</>
+    : o.status === "ready" ? <>{where ? <>Collect from {where}. </> : null}{windowText}.</>
+    : null;
 
   const cancel = () => {
     if (!canCancel || change.isPending) return;
@@ -66,19 +88,6 @@ export default function TestOrderDetailPage() {
     });
   };
 
-  const reorder = async () => {
-    setReordering(true);
-    const { next, notes } = await rebuildCart(o, qc);
-    setReordering(false);
-    if (!next.length) return void toast({ title: "Nothing to reorder", description: notes.join(" ") || "None of these dishes are available.", variant: "destructive" });
-    if (cartItems.length && !window.confirm("Your cart already has items. Replace them with this reorder?")) {
-      return void toast({ title: "Cart unchanged", description: "Your existing cart was kept." });
-    }
-    replaceCart(next);
-    toast({ title: "Fresh cart ready", description: notes.length ? notes.join(" ") : "All dishes available at current prices." });
-    navigate("/cart");
-  };
-
   return shell(
     <>
       <TestModeBanner />
@@ -89,15 +98,15 @@ export default function TestOrderDetailPage() {
             <h1 className="font-serif text-2xl font-bold text-cnd-olive" data-testid="text-kitchen-name">{o.kitchenName || o.chefName}</h1>
             <p className="text-sm text-muted-foreground">Pickup window {formatIST(o.scheduledAt)} IST · {o.prepMinutes} min prep</p>
           </div>
-          <StatusPill status={o.status} label={customerStatusLabel(o.status)} />
+          <StatusPill status={o.status} label={trackerLabel(o.status)} />
         </div>
         {o.paymentPreference && <p className="text-xs text-muted-foreground mt-3">Payment preference: {o.paymentPreference === "cash" ? "Cash at Pickup" : "UPI"} · Test only, nothing charged</p>}
         <div className="flex flex-wrap gap-2 mt-4">
-          <button onClick={() => void reorder()} disabled={reordering} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cnd-pistachio text-cnd-olive text-sm font-bold disabled:opacity-50" data-testid="button-reorder">
+          <button onClick={() => void runReorder(o)} disabled={reordering} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cnd-pistachio text-cnd-olive text-sm font-bold disabled:opacity-50" data-testid="button-reorder">
             {reordering ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />} Reorder
           </button>
           {canCancel && <button onClick={() => setCancelOpen((v) => !v)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-destructive/40 text-destructive text-sm font-bold" data-testid="button-cancel-order"><XCircle className="w-4 h-4" /> Cancel</button>}
-          <Link href={`/support?order=${o.id}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border text-sm font-bold" data-testid="link-order-support"><LifeBuoy className="w-4 h-4" /> Get help</Link>
+          <a href="#order-help" onClick={(e) => { e.preventDefault(); document.getElementById("order-help")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border text-sm font-bold" data-testid="link-order-support"><LifeBuoy className="w-4 h-4" /> Get help</a>
         </div>
         {cancelOpen && canCancel && (
           <div className="mt-4 rounded-xl bg-destructive/5 p-4 space-y-2">
@@ -116,7 +125,8 @@ export default function TestOrderDetailPage() {
       <div className="grid md:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <section className="min-w-0 bg-card border border-border rounded-2xl p-5">
           <h2 className="font-serif text-lg font-bold mb-4">Order status</h2>
-          <StatusTimeline order={o} simplified />
+          <OrderStepTracker steps={tracker.steps} terminal={tracker.terminal} currentInfo={currentInfo} />
+          <p className="mt-4 text-xs leading-5 text-muted-foreground">Steps change when the cook updates the order; times are when that happened. Pickup only: no courier or live location tracking.</p>
         </section>
         <aside className="space-y-5">
           <section className="bg-card border border-border rounded-2xl p-5">
@@ -154,6 +164,7 @@ export default function TestOrderDetailPage() {
           <p className="text-xs text-muted-foreground mt-2">Test reviews are kept separate from public ratings.</p>
         </section>
       ) : <ReviewForm orderId={o.id} onDone={() => void qc.invalidateQueries({ queryKey: reviews.key })} />)}
+      <OrderHelp orderId={o.id} useCases />
     </>,
   );
 }

@@ -1,12 +1,14 @@
-import { inr } from '@/lib/market';
-import React from 'react';
+import { KitchenSkeleton } from '@/components/Skeletons';
+import { foodType, inr } from '@/lib/market';
+import React, { useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,9 +17,22 @@ import { resolveAssetUrl } from '@/lib/assetUrl';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { getGetKitchenAvailabilityQueryKey, useGetChef, useGetKitchenAvailability } from '@workspace/api-client-react';
+import { DishCategory, getGetKitchenAvailabilityQueryKey, useGetChef, useGetKitchenAvailability, type Dish } from '@workspace/api-client-react';
 import { acceptsOrders } from '@/hooks/useKitchenOrdering';
 import { TiffinPlansSection } from '@/components/Tiffin';
+import { useCart } from '@/context/CartContext';
+import { DishStepper } from '@/components/DishStepper';
+import { CartBar, CART_BAR_SPACE } from '@/components/CartBar';
+import { FoodTypeTag, SpiceTag } from '@/components/FoodTypeTag';
+import { Chip } from '@/components/kit';
+import { ReviewsSection } from '@/components/ReviewsSection';
+
+const DIET = ['All', 'Veg', 'Non-veg'] as const;
+type Diet = (typeof DIET)[number];
+const CATEGORIES = Object.values(DishCategory) as string[];
+const MENU_GROUPS = [...CATEGORIES, 'Other'];
+type MenuGroup = string;
+const groupOf = (d: Dish): MenuGroup => (CATEGORIES.includes(d.category ?? '') ? (d.category as string) : 'Other');
 
 export default function ChefScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,23 +41,67 @@ export default function ChefScreen() {
   const insets = useSafeAreaInsets();
 
   const { data: chef, isLoading } = useGetChef(chefId);
+  const { itemCount } = useCart();
+  const [query, setQuery] = useState('');
+  const [diet, setDiet] = useState<Diet>('All');
+  const [active, setActive] = useState<MenuGroup | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const sectionY = useRef<Partial<Record<MenuGroup, number>>>({});
+  const tabsH = useRef(52);
+  const lockUntil = useRef(0);
+  const windowH = useWindowDimensions().height;
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  if (isLoading || !chef) {
+  if (isLoading) return <KitchenSkeleton />;
+  if (!chef) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={[styles.center, { backgroundColor: colors.background, gap: 12, padding: 24 }]}>
+        <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 18, color: colors.foreground }}>Kitchen not found</Text>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="button-not-found-back">
+          <Text style={{ fontFamily: 'Inter_700Bold', color: colors.primary }}>Go back</Text>
+        </Pressable>
       </View>
     );
   }
 
   const availableDishes = chef.dishes.filter((d) => d.published);
+  const q = query.trim().toLowerCase();
+  const visible = availableDishes.filter((d) =>
+    (diet === 'All' || (diet === 'Veg' ? foodType(d) === 'veg' : foodType(d) === 'non-veg')) &&
+    (!q || d.name.toLowerCase().includes(q) || (d.description ?? '').toLowerCase().includes(q)));
+  const groups = MENU_GROUPS.map((g) => ({ g, items: visible.filter((d) => groupOf(d) === g) })).filter((x) => x.items.length > 0);
+  const current = active && groups.some((x) => x.g === active) ? active : groups[0]?.g ?? null;
+
+  const onScroll = (y: number) => {
+    if (Date.now() < lockUntil.current) return;
+    let next: MenuGroup | null = groups[0]?.g ?? null;
+    for (const { g } of groups) {
+      const top = sectionY.current[g];
+      if (top != null && top - tabsH.current - windowH * 0.25 <= y) next = g; // switch once the section reaches the upper quarter
+    }
+    if (next !== active) setActive(next);
+  };
+  const jump = (g: MenuGroup) => {
+    const top = sectionY.current[g];
+    if (top == null) return;
+    lockUntil.current = Date.now() + 700; // keep the tapped tab selected while the scroll animates
+    scrollRef.current?.scrollTo({ y: Math.max(0, top - tabsH.current), animated: true });
+    setActive(g);
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: bottomInset + 30 }}>
+      <ScrollView
+        ref={scrollRef}
+        stickyHeaderIndices={[1]}
+        scrollEventThrottle={32}
+        onScroll={(e) => onScroll(e.nativeEvent.contentOffset.y)}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: bottomInset + 30 + (itemCount ? CART_BAR_SPACE : 0) }}
+      >
+        <View>
         <View>
           <Image source={{ uri: resolveAssetUrl(chef.coverImage) }} style={styles.cover} contentFit="cover" />
           <Pressable
@@ -113,57 +172,93 @@ export default function ChefScreen() {
 
         <TiffinPlansSection chefId={chefId} />
 
-        <Text style={[styles.sectionTitle, { color: colors.heading }]}>
-          Today's menu
-        </Text>
+        <ReviewsSection subject="kitchen" id={chef.id} rating={chef.rating} ratingCount={chef.ratingCount} />
+
+        <Text style={[styles.sectionTitle, { color: colors.heading }]}>Menu</Text>
+        {availableDishes.length > 0 ? (
+          <View style={{ paddingHorizontal: 20, gap: 10 }}>
+            <View style={[styles.search, { borderColor: colors.border, backgroundColor: colors.card }]}>
+              <Feather name="search" size={16} color={colors.mutedForeground} />
+              <TextInput value={query} onChangeText={setQuery} placeholder="Search this menu" placeholderTextColor={colors.mutedForeground}
+                style={[styles.searchInput, { color: colors.foreground }]} testID="input-menu-search" returnKeyType="search" />
+              {query ? <Pressable onPress={() => setQuery('')} accessibilityLabel="Clear menu search" hitSlop={8}><Feather name="x" size={16} color={colors.mutedForeground} /></Pressable> : null}
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
+              {DIET.map((d) => <Chip key={d} label={d} active={diet === d} onPress={() => setDiet(d)} testID={`menu-diet-${d}`} />)}
+            </View>
+          </View>
+        ) : null}
+        </View>
+
+        <View onLayout={(e) => { tabsH.current = e.nativeEvent.layout.height; }} style={{ backgroundColor: colors.background }}>
+          {groups.length > 0 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} testID="menu-category-tabs"
+              contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8, gap: 8 }}
+              style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              {groups.map(({ g, items }) => {
+                const on = current === g;
+                return (
+                  <Pressable key={g} onPress={() => jump(g)} testID={`menu-tab-${g}`} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                    style={[styles.tab, { backgroundColor: on ? colors.heading : colors.card, borderColor: on ? colors.heading : colors.border }]}>
+                    <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 13, color: on ? colors.primaryForeground : colors.foreground }}>{g} ({items.length})</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          ) : null}
+        </View>
+
+        {groups.map(({ g, items }, i) => (
+          // The last section is tall enough to scroll to the top, so its tab can always be selected.
+          <View key={g} onLayout={(e) => { sectionY.current[g] = e.nativeEvent.layout.y; }} testID={`menu-section-${g}`}
+            style={i === groups.length - 1 && groups.length > 1 ? { minHeight: windowH - tabsH.current } : undefined}>
+            <Text style={[styles.groupTitle, { color: colors.heading }]}>{g} <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>· {items.length}</Text></Text>
+            {items.map((dish) => <MenuDishRow key={dish.id} dish={dish} />)}
+          </View>
+        ))}
         {availableDishes.length === 0 ? (
           <View style={styles.emptyMenu}>
             <Feather name="coffee" size={24} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              Nothing on the menu right now
-            </Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Nothing on the menu right now</Text>
           </View>
-        ) : (
-          availableDishes.map((dish) => (
-            <Pressable
-              key={dish.id}
-              onPress={() => router.push(`/dish/${dish.id}`)}
-              testID={`menu-dish-${dish.id}`}
-              style={({ pressed }) => [
-                styles.dishRow,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.9 : 1,
-                },
-              ]}
-            >
-              <Image source={{ uri: resolveAssetUrl(dish.image) }} style={styles.dishImage} contentFit="cover" />
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={[styles.dishName, { color: colors.foreground }]}
-                  numberOfLines={1}
-                >
-                  {dish.name}
-                </Text>
-                <Text
-                  style={[styles.dishMeta, { color: colors.mutedForeground }]}
-                  numberOfLines={1}
-                >
-                  {dish.quantityAvailable > 0
-                    ? `${dish.quantityAvailable} left · ${dish.readyTime}`
-                    : 'Sold out'}
-                </Text>
-                <Text style={[styles.dishPrice, { color: colors.primary }]}>
-                  {inr(dish.price)}
-                </Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-            </Pressable>
-          ))
-        )}
+        ) : groups.length === 0 ? (
+          <Text style={[styles.emptyText, { color: colors.mutedForeground, paddingHorizontal: 20, paddingVertical: 20 }]}>
+            {q ? `No dishes match "${query.trim()}".` : 'No dishes match this preference. Unlabelled dishes appear only under All.'}
+          </Text>
+        ) : null}
       </ScrollView>
+      <CartBar />
     </View>
+  );
+}
+
+/** One menu line: tapping the row opens the dish page; the add control works in place. */
+function MenuDishRow({ dish }: { dish: Dish }) {
+  const colors = useColors();
+  const soldOut = dish.quantityAvailable <= 0;
+  return (
+    <Pressable onPress={() => router.push(`/dish/${dish.id}`)} testID={`menu-dish-${dish.id}`}
+      style={({ pressed }) => [styles.dishRow, { borderBottomColor: colors.border, opacity: pressed ? 0.9 : 1 }]}>
+      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <FoodTypeTag dish={dish} />
+          <SpiceTag level={dish.spiceLevel} />
+        </View>
+        <Text style={[styles.dishName, { color: colors.foreground }]} numberOfLines={2}>{dish.name}</Text>
+        <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.mutedForeground }}>
+          <Text style={[styles.dishPrice, { color: colors.foreground }]}>{inr(dish.price)}</Text>
+          <Text style={{ color: soldOut ? colors.destructive : colors.mutedForeground }}>{soldOut ? '  ·  Sold out' : `  ·  ${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? 'portion' : 'portions'} left`}</Text>
+        </Text>
+        {dish.description ? <Text style={[styles.dishMeta, { color: colors.mutedForeground }]} numberOfLines={2}>{dish.description}</Text> : null}
+        {dish.allergens.length > 0 ? (
+          <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.destructive }} testID={`menu-allergens-${dish.id}`}>Contains: {dish.allergens.join(', ')}</Text>
+        ) : null}
+      </View>
+      <View style={{ width: 108, alignItems: 'center' }}>
+        <Image source={{ uri: resolveAssetUrl(dish.image) }} style={styles.dishImage} contentFit="cover" />
+        <View style={{ marginTop: -16 }}><DishStepper dish={dish} size="sm" /></View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -264,15 +359,17 @@ const styles = StyleSheet.create({
   emptyText: { fontFamily: 'Inter_500Medium', fontSize: 14 },
   dishRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 10,
+    borderBottomWidth: 1,
+    paddingVertical: 14,
     marginHorizontal: 20,
-    marginBottom: 10,
   },
-  dishImage: { width: 64, height: 64, borderRadius: 12 },
+  dishImage: { width: 108, height: 92, borderRadius: 12 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12 },
+  searchInput: { flex: 1, paddingVertical: 10, fontFamily: 'Inter_400Regular', fontSize: 15 },
+  tab: { paddingHorizontal: 14, height: 34, borderRadius: 999, borderWidth: 1, justifyContent: 'center' },
+  groupTitle: { fontFamily: 'Inter_700Bold', fontSize: 17, paddingHorizontal: 20, marginTop: 18 },
   dishName: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
   dishMeta: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
   dishPrice: { fontFamily: 'Inter_700Bold', fontSize: 14, marginTop: 3 },

@@ -7,8 +7,7 @@ import { CustomerLayout } from "@/components/layout";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@/lib/market";
 import { Link, useSearch } from "wouter";
-import { Search, List, Map as MapIcon, MapPin, Info, SlidersHorizontal } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { List, Map as MapIcon, MapPin, Info, SlidersHorizontal } from "lucide-react";
 import { LocationBar } from "@/components/location-bar";
 import { NotificationBell } from "@/components/notification-bell";
 import { DiscoverMap } from "@/components/discover-map";
@@ -18,7 +17,9 @@ import { matchesFoodFilter, type FoodFilter } from "@/lib/food-preference";
 import { DiscoveryFiltersPanel } from "@/components/discovery-filters";
 import { DEFAULT_DISCOVERY_FILTERS, SORT_LABELS, filterAndSortDishes, type DiscoveryFilters } from "@/lib/discovery-filters";
 import { KitchenCard, pickKitchenRepresentatives } from "@/components/discovery/kitchen-cards";
-import { DiscoveryShortcuts } from "@/components/discovery/shortcuts";
+import { QuickFilterChips } from "@/components/discovery/quick-filter-chips";
+import { CategoryRow } from "@/components/discovery/category-row";
+import { SearchBox } from "@/components/discovery/search-box";
 import { ActiveFilters } from "@/components/discovery/active-filters";
 import { QuickAccess, CartSummaryBar } from "@/components/discovery/quick-access";
 import { NearbySummary } from "@/components/discovery/nearby-summary";
@@ -51,7 +52,14 @@ export default function DiscoverPage() {
 
   const { data: dishes, isLoading, isError: dishesError, refetch: refetchDishes } = useListDishes({ search, cuisine }, { query: { queryKey: getListDishesQueryKey({ search, cuisine }), enabled: !!location, refetchInterval: 30_000, refetchOnWindowFocus: true } });
 
-  const cuisines = ["", "Maharashtrian", "North Indian", "South Indian", "Gujarati", "Bengali", "Hyderabadi"];
+  // Unfiltered list (shares the cache with the main query when no search/cuisine is set): feeds search
+  // suggestions and the category row, which must reflect everything nearby, not the current filters.
+  const baseParams = { search: "", cuisine: "" };
+  const { data: allDishes } = useListDishes(baseParams, { query: { queryKey: getListDishesQueryKey(baseParams), enabled: !!location, refetchInterval: 30_000 } });
+
+  const BASE_CUISINES = ["Maharashtrian", "North Indian", "South Indian", "Gujarati", "Bengali", "Hyderabadi"];
+  // A cuisine picked from search suggestions stays visible (and selected) in the Filters panel.
+  const cuisines = ["", ...BASE_CUISINES, ...(cuisine && !BASE_CUISINES.some(c => c.toLowerCase() === cuisine.toLowerCase()) ? [cuisine] : [])];
 
   const sortedDishes = useMemo(() => {
     if (!dishes) return dishes;
@@ -71,6 +79,16 @@ export default function DiscoverPage() {
     });
   }, [dishes, location]);
 
+  const nearbyAll = useMemo(() => {
+    if (!allDishes || !location) return [];
+    return allDishes
+      .filter(d => d.chefApproxLat != null && d.chefApproxLng != null)
+      .map(d => ({ d, m: distanceMiles(location.lat, location.lng, d.chefApproxLat!, d.chefApproxLng!) }))
+      .filter(x => x.m <= NEARBY_RADIUS_MILES)
+      .sort((a, b) => a.m - b.m)
+      .map(x => x.d);
+  }, [allDishes, location]);
+
   const visibleDishes = useMemo(
     () => sortedDishes && filterAndSortDishes(sortedDishes.filter(d => (!category || dishCategoryOf(d) === category) && matchesFoodFilter(d, foodFilter)), filters),
     [sortedDishes, category, foodFilter, filters],
@@ -82,11 +100,16 @@ export default function DiscoverPage() {
     () => [...new Set((visibleDishes ?? []).filter(d => d.quantityAvailable > 0).map(d => d.chefId))],
     [visibleDishes],
   );
+  // Status for every nearby kitchen, so suggestions, chip counts and category tiles all agree with the list.
+  const statusChefIds = useMemo(
+    () => [...new Set([...candidateChefIds, ...nearbyAll.map(d => d.chefId)])],
+    [candidateChefIds, nearbyAll],
+  );
   const statusQueries = useQueries({
-    queries: candidateChefIds.map(id => ({ queryKey: getGetKitchenAvailabilityQueryKey(id), queryFn: () => fetchKitchenBatch(id), staleTime: 60_000, retry: 1 })),
+    queries: statusChefIds.map(id => ({ queryKey: getGetKitchenAvailabilityQueryKey(id), queryFn: () => fetchKitchenBatch(id), staleTime: 60_000, retry: 1 })),
   });
   const statusesLoading = statusQueries.some(q => q.isLoading);
-  const closedChefIds = new Set(candidateChefIds.filter((id, i) => { const d = statusQueries[i]?.data; return d ? !acceptsOrders(d) : false; }));
+  const closedChefIds = new Set(statusChefIds.filter((id, i) => { const d = statusQueries[i]?.data; return d ? !acceptsOrders(d) : false; }));
   const closedKey = [...closedChefIds].sort().join(",");
   const orderableDishes = useMemo(
     () => visibleDishes?.filter(d => !closedChefIds.has(d.chefId)),
@@ -104,6 +127,20 @@ export default function DiscoverPage() {
     const shown = new Set(kitchens.map(k => k.chefId));
     return (visibleDishes ?? []).filter(d => d.quantityAvailable > 0 && shown.has(d.chefId)).length;
   }, [kitchens, visibleDishes]);
+
+  const orderableNearby = useMemo(
+    () => nearbyAll.filter(d => d.quantityAvailable > 0 && !closedChefIds.has(d.chefId)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nearbyAll, closedKey],
+  );
+  /** Orderable nearby dishes with every current filter plus `patch` (used for the quick-chip counts). */
+  const countWith = (patch: Partial<DiscoveryFilters>, food: FoodFilter = foodFilter) => {
+    if (!sortedDishes) return null;
+    return filterAndSortDishes(
+      sortedDishes.filter(d => d.quantityAvailable > 0 && !closedChefIds.has(d.chefId) && (!category || dishCategoryOf(d) === category) && matchesFoodFilter(d, food)),
+      { ...filters, ...patch },
+    ).length;
+  };
 
   const resetAll = () => { setFilters(DEFAULT_DISCOVERY_FILTERS); setFoodFilter("all"); setCategory(""); setCuisine(""); setSearch(""); };
   const filterCount = [cuisine, category, filters.chef, filters.maxPrep, filters.minRating, filters.minPrice, filters.maxPrice].filter(Boolean).length + (filters.fssaiOnly ? 1 : 0) + (foodFilter !== "all" ? 1 : 0);
@@ -146,18 +183,8 @@ export default function DiscoverPage() {
         </div>
 
         {!showChefs && (
-        <div className="flex items-center gap-2 mb-4">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search meals..."
-            aria-label="Search dishes"
-            data-testid="input-search-dishes"
-            className="pl-9 bg-card border-border rounded-xl"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mb-4">
+        <SearchBox value={search} onSearch={setSearch} onCuisine={setCuisine} nearby={nearbyAll} closedChefIds={closedChefIds} location={location} />
         <button type="button" onClick={() => setFiltersOpen(!filtersOpen)}
           aria-expanded={filtersOpen} aria-controls="discovery-filter-panel"
           data-testid="button-toggle-filters"
@@ -174,6 +201,8 @@ export default function DiscoverPage() {
         </label>
         </div>
         )}
+        {!showChefs && <QuickFilterChips filters={filters} setFilters={setFilters} foodFilter={foodFilter} setFoodFilter={setFoodFilter} countWith={countWith} />}
+        {!showChefs && <CategoryRow orderable={orderableNearby} category={category} setCategory={setCategory} />}
 
         <nav aria-label="Browse meals or chefs" className="flex gap-2 mb-6 border-b border-border pb-3">
           {[
@@ -239,7 +268,6 @@ export default function DiscoverPage() {
         </div>
         {outOfRange && <WaitlistCard areaLabel={location.label} lat={location.lat} lng={location.lng} />}
         {showChefs ? <ChefDirectory /> : <>
-        {sortedDishes && sortedDishes.length > 0 && <DiscoveryShortcuts dishes={sortedDishes} filters={filters} setFilters={setFilters} foodFilter={foodFilter} setFoodFilter={setFoodFilter} />}
 
         <ActiveFilters search={search} cuisine={cuisine} category={category} foodFilter={foodFilter} filters={filters}
           onSearch={setSearch} onCuisine={setCuisine} onCategory={setCategory} onFood={setFoodFilter} onFilters={setFilters} onReset={resetAll} />

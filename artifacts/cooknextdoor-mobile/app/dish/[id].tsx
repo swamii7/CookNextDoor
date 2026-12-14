@@ -1,9 +1,8 @@
+import { DishSkeleton } from '@/components/Skeletons';
 import { inr } from '@/lib/market';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import React, { useState } from 'react';
 import {
-  Alert,
-  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -16,19 +15,23 @@ import { useColors } from '@/hooks/useColors';
 import { useCart } from '@/context/CartContext';
 import { resolveAssetUrl } from '@/lib/assetUrl';
 import { Feather } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useGetDish } from '@workspace/api-client-react';
 import { useKitchenOrdering } from '@/hooks/useKitchenOrdering';
+import { DishStepper, useAddDish } from '@/components/DishStepper';
+import { CartBar, CART_BAR_SPACE } from '@/components/CartBar';
+import { ReviewsSection } from '@/components/ReviewsSection';
 
 export default function DishScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const dishId = Number(id);
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { addItem, chefId: cartChefId, items: cartItems } = useCart();
+  const { items: cartItems } = useCart();
+  const addDish = useAddDish();
   const [quantity, setQuantity] = useState(1);
+  const [footerH, setFooterH] = useState(90);
 
   const { data: dish, isLoading } = useGetDish(dishId);
   const ordering = useKitchenOrdering(dish?.chefId ?? 0);
@@ -36,10 +39,14 @@ export default function DishScreen() {
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  if (isLoading || !dish) {
+  if (isLoading) return <DishSkeleton />;
+  if (!dish) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={[styles.center, { backgroundColor: colors.background, gap: 12, padding: 24 }]}>
+        <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 18, color: colors.foreground }}>Dish not found</Text>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="button-not-found-back">
+          <Text style={{ fontFamily: 'Inter_700Bold', color: colors.primary }}>Go back</Text>
+        </Pressable>
       </View>
     );
   }
@@ -48,44 +55,15 @@ export default function DishScreen() {
   const cannotOrder = soldOut || ordering.blocked || ordering.checking;
   const maxQty = Math.max(dish.quantityAvailable, 0);
 
+  const inCart = cartItems.find((i) => i.dishId === dish.id)?.quantity ?? 0;
   const handleAdd = () => {
     if (cannotOrder) return;
-    if (cartItems.length > 0 && cartChefId !== null && cartChefId !== dish.chefId) {
-      Alert.alert(
-        'Start a new cart?',
-        `Your cart has dishes from ${cartItems[0].kitchenName || cartItems[0].chefName}. Orders are from one kitchen at a time.`,
-        [
-          { text: 'Keep cart', style: 'cancel' },
-          { text: 'Replace', style: 'destructive', onPress: doAdd },
-        ],
-      );
-      return;
-    }
-    doAdd();
-  };
-  const doAdd = () => {
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-    addItem(
-      dish.chefId,
-      {
-        dishId: dish.id,
-        name: dish.name,
-        image: dish.image,
-        price: dish.price,
-        chefName: dish.chefName,
-        kitchenName: dish.chefKitchenName,
-        currency: dish.currency ?? 'INR',
-      },
-      quantity,
-    );
-    router.push('/cart');
+    addDish(dish, quantity, () => setQuantity(1));
   };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 140 + (cartItems.length ? CART_BAR_SPACE : 0) }}>
         <View>
           <Image source={{ uri: resolveAssetUrl(dish.image) }} style={styles.hero} contentFit="cover" />
           <Pressable
@@ -203,9 +181,12 @@ export default function DishScreen() {
               : `${dish.quantityAvailable} portions left · Ready ${dish.readyTime}`}
           </Text>
         </View>
+        <ReviewsSection subject="dish" id={dish.id} rating={dish.rating} ratingCount={dish.ratingCount} />
       </ScrollView>
 
+      <CartBar bottom={footerH + 8} />
       <View
+        onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
         style={[
           styles.footer,
           {
@@ -215,53 +196,71 @@ export default function DishScreen() {
           },
         ]}
       >
-        <View
-          style={[
-            styles.stepper,
-            { borderColor: colors.border, backgroundColor: colors.background },
-          ]}
-        >
-          <Pressable
-            onPress={() => setQuantity((q) => Math.max(1, q - 1))}
-            style={styles.stepBtn}
-            testID="qty-minus"
-          >
-            <Feather name="minus" size={18} color={colors.foreground} />
-          </Pressable>
-          <Text style={[styles.qty, { color: colors.foreground }]}>{quantity}</Text>
-          <Pressable
-            onPress={() => setQuantity((q) => Math.min(maxQty || 1, q + 1))}
-            style={styles.stepBtn}
-            testID="qty-plus"
-          >
-            <Feather name="plus" size={18} color={colors.foreground} />
-          </Pressable>
-        </View>
-        <Pressable
-          onPress={handleAdd}
-          disabled={cannotOrder}
-          testID="add-to-cart"
-          style={({ pressed }) => [
-            styles.addButton,
-            {
-              backgroundColor: cannotOrder ? colors.muted : colors.primary,
-              opacity: pressed ? 0.85 : 1,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              styles.addText,
-              { color: cannotOrder ? colors.mutedForeground : '#fff' },
-            ]}
-          >
-            {ordering.blocked
-              ? 'Kitchen not taking orders'
-              : soldOut
-              ? 'Sold out'
-              : `Add ${quantity} to Cart · ${inr(dish.price * quantity)}`}
-          </Text>
-        </Pressable>
+        {inCart > 0 ? (
+          <>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.addText, { color: colors.foreground }]}>In your cart</Text>
+              <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>
+                {maxQty} {maxQty === 1 ? 'portion' : 'portions'} available
+              </Text>
+            </View>
+            <DishStepper dish={dish} />
+          </>
+        ) : (
+          <>
+            <View
+              style={[
+                styles.stepper,
+                { borderColor: colors.border, backgroundColor: colors.background, opacity: cannotOrder ? 0.5 : 1 },
+              ]}
+            >
+              <Pressable
+                onPress={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={cannotOrder || quantity <= 1}
+                style={styles.stepBtn}
+                testID="qty-minus"
+              >
+                <Feather name="minus" size={18} color={colors.foreground} />
+              </Pressable>
+              <Text style={[styles.qty, { color: colors.foreground }]}>{quantity}</Text>
+              <Pressable
+                onPress={() => setQuantity((q) => Math.min(maxQty || 1, q + 1))}
+                disabled={cannotOrder || quantity >= maxQty}
+                style={[styles.stepBtn, { opacity: quantity >= maxQty ? 0.4 : 1 }]}
+                testID="qty-plus"
+              >
+                <Feather name="plus" size={18} color={colors.foreground} />
+              </Pressable>
+            </View>
+            <Pressable
+              onPress={handleAdd}
+              disabled={cannotOrder}
+              testID="add-to-cart"
+              style={({ pressed }) => [
+                styles.addButton,
+                {
+                  backgroundColor: cannotOrder ? colors.muted : colors.primary,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.addText,
+                  { color: cannotOrder ? colors.mutedForeground : '#fff' },
+                ]}
+              >
+                {ordering.blocked
+                  ? 'Kitchen not taking orders'
+                  : soldOut
+                  ? 'Sold out'
+                  : ordering.checking
+                  ? 'Checking kitchen…'
+                  : `Add ${quantity} to Cart · ${inr(dish.price * quantity)}`}
+              </Text>
+            </Pressable>
+          </>
+        )}
       </View>
     </View>
   );

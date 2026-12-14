@@ -17,7 +17,7 @@ const CASE_TONE: Record<string, string> = {
   resolved: "bg-cnd-pistachio text-cnd-olive",
 };
 
-export function SupportPanel({ orders = [], presetOrderId = null, intro }: { orders?: TestOrder[]; presetOrderId?: number | null; intro?: string }) {
+export function SupportPanel({ orders = [], presetOrderId = null, presetSubject = "", intro }: { orders?: TestOrder[]; presetOrderId?: number | null; presetSubject?: string; intro?: string }) {
   const { ready, userId } = useMarketUser();
   const paging=useCursorPage(String(userId));
   const params={cursor:paging.cursor};
@@ -26,7 +26,7 @@ export function SupportPanel({ orders = [], presetOrderId = null, intro }: { ord
   const create = useCreateSupportCase({ request: AUTH });
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(presetSubject.slice(0, 120));
   const [message, setMessage] = useState("");
   const [orderId, setOrderId] = useState<string>(presetOrderId ? String(presetOrderId) : "");
   const [err, setErr] = useState("");

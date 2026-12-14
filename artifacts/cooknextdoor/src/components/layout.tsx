@@ -90,7 +90,10 @@ function Shell({
       <footer className="hidden md:block border-t border-cnd-line bg-cnd-pistachio/40">
         <div className="mx-auto max-w-7xl px-8 py-8 flex items-center justify-between text-sm text-cnd-ink-soft">
           <Link href={brandHref} aria-label="Cook Next Door home"><BrandLogo full className="w-28 h-auto" /></Link>
-          <span>Home cooking from the kitchens on your street.</span>
+          <span className="flex items-center gap-4">
+            <span>Home cooking from the kitchens on your street.</span>
+            <Link href="/join-as-chef" className="font-semibold text-cnd-olive underline-offset-4 hover:underline" data-testid="link-join-as-chef">Are you a home cook? Pre-register</Link>
+          </span>
         </div>
       </footer>
 

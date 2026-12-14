@@ -1,3 +1,4 @@
+import { OrderListSkeleton } from "@/components/skeletons";
 import { ChefAvatar } from "@/components/ui-kit";
 import { priceOf } from "@/lib/money";
 import { useQueries } from "@tanstack/react-query";
@@ -33,9 +34,7 @@ export default function OrdersPage() {
         <h2 className="font-serif text-2xl font-bold text-cnd-olive mt-10 mb-1">Historical records</h2>
         <p className="text-sm text-muted-foreground mb-4">Orders from before test ordering, kept for your reference on this device. Amounts are shown as originally recorded.</p>
         {isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {[1, 2].map(i => <div key={i} className="h-32 bg-muted animate-pulse rounded-2xl"></div>)}
-          </div>
+          <OrderListSkeleton />
         ) : orders.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-muted-foreground">No historical records on this device.</p>

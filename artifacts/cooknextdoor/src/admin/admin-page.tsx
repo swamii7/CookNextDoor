@@ -3,6 +3,7 @@ import { AdminLayout, PageHeader } from "@/admin/layout";
 import { Input } from "@/components/ui/input";
 import { FssaiAdmin } from "@/admin/fssai-admin";
 import { AdminMarket } from "@/admin/admin-market";
+import { ChefPreregistrationsAdmin } from "@/admin/chef-preregistrations-admin";
 import { ShieldCheck, Loader2, Check, X, FileText, LogOut } from "lucide-react";
 
 
@@ -236,6 +237,7 @@ export default function KitchenAdminPage() {
             {error}
           </p>
         )}
+        <ChefPreregistrationsAdmin />
         <FssaiAdmin />
         <AdminMarket />
         {loading ? (

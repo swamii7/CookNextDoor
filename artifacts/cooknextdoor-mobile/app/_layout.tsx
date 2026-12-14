@@ -67,6 +67,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="dish/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="chef/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="search" options={{ headerShown: false, animation: "fade" }} />
       <Stack.Screen name="cart" options={{ title: 'Your Cart' }} />
       <Stack.Screen name="checkout" options={{ title: 'Test checkout' }} />
       <Stack.Screen

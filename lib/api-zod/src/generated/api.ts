@@ -847,6 +847,43 @@ export const AddTestReviewResponse = zod.object({
 })
 
 
+/**
+ * Unauthenticated. Pass exactly one of kitchenId or dishId. Only visible reviews from real (non-test) orders are returned; hidden, pending-report and test-order reviews never are. Reviewer is shown as first name + last initial only.
+ * @summary Public written reviews for one kitchen or one dish
+ */
+
+
+export const listPublicReviewsQueryCursorRegExp = new RegExp('^[1-9][0-9]*$');
+export const listPublicReviewsQueryLimitDefault = 25;
+export const listPublicReviewsQueryLimitMax = 50;
+
+
+
+export const ListPublicReviewsQueryParams = zod.object({
+  "kitchenId": zod.coerce.number().int().min(1).optional(),
+  "dishId": zod.coerce.number().int().min(1).optional(),
+  "cursor": zod.coerce.string().regex(listPublicReviewsQueryCursorRegExp).optional().describe('Exclusive descending review ID cursor from the previous page.'),
+  "limit": zod.coerce.number().int().min(1).max(listPublicReviewsQueryLimitMax).default(listPublicReviewsQueryLimitDefault)
+})
+
+export const listPublicReviewsResponseItemsItemRatingMax = 5;
+
+
+
+export const ListPublicReviewsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "rating": zod.int().min(1).max(listPublicReviewsResponseItemsItemRatingMax),
+  "comment": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewerName": zod.string().describe('First name and last-name initial only, e.g. "Priya S."'),
+  "dishNames": zod.array(zod.string()),
+  "reply": zod.string().nullable().describe('The cook\'s reply, if any')
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
 export const listMarketReviewsQueryCursorRegExp = new RegExp('^[1-9][0-9]*$');
 export const listMarketReviewsQueryLimitDefault = 25;
 export const listMarketReviewsQueryLimitMax = 50;
@@ -1134,6 +1171,99 @@ export const ModerateMarketReviewResponse = zod.object({
 })).optional(),
   "createdAt": zod.string()
 })
+
+
+/**
+ * Public pre-launch interest form for home chefs. No sign-in.
+ */
+export const createChefPreregistrationBodyFullNameMax = 120;
+
+export const createChefPreregistrationBodyMobileMax = 20;
+
+export const createChefPreregistrationBodyEmailMax = 254;
+
+export const createChefPreregistrationBodyLocalityMax = 120;
+
+export const createChefPreregistrationBodyPincodeMax = 10;
+
+export const createChefPreregistrationBodyCuisinesMax = 400;
+
+export const createChefPreregistrationBodyAgeMin = 18;
+export const createChefPreregistrationBodyAgeMax = 100;
+
+export const createChefPreregistrationBodyMenuItemsMax = 500;
+
+export const createChefPreregistrationBodyWorkingHoursMax = 4;
+
+export const createChefPreregistrationBodyFssaiNumberMax = 20;
+
+export const createChefPreregistrationBodyPreviousPlatformMax = 100;
+
+export const createChefPreregistrationBodyWebsiteMax = 500;
+
+
+
+export const CreateChefPreregistrationBody = zod.object({
+  "fullName": zod.string().max(createChefPreregistrationBodyFullNameMax),
+  "mobile": zod.string().max(createChefPreregistrationBodyMobileMax).describe('Indian mobile; +91/0 prefix and spaces accepted, stored as 10 digits'),
+  "email": zod.string().max(createChefPreregistrationBodyEmailMax).optional(),
+  "locality": zod.string().max(createChefPreregistrationBodyLocalityMax),
+  "pincode": zod.string().max(createChefPreregistrationBodyPincodeMax),
+  "city": zod.enum(['Mumbai', 'Navi Mumbai', 'Thane', 'Panvel', 'Other']),
+  "foodType": zod.enum(['veg', 'non_veg', 'both']),
+  "cuisines": zod.string().max(createChefPreregistrationBodyCuisinesMax),
+  "age": zod.int().min(createChefPreregistrationBodyAgeMin).max(createChefPreregistrationBodyAgeMax),
+  "sellsHomemadeFood": zod.boolean().describe('Currently prepares homemade food for selling'),
+  "menuItems": zod.string().max(createChefPreregistrationBodyMenuItemsMax),
+  "priceRange": zod.enum(['below_100', '100_150', '150_200', '200_300', 'above_300']),
+  "dailyOrders": zod.enum(['1_5', '6_10', '11_20', '20_plus']),
+  "workingHours": zod.array(zod.enum(['morning', 'afternoon', 'evening', 'night'])).min(1).max(createChefPreregistrationBodyWorkingHoursMax),
+  "fssaiStatus": zod.enum(['yes', 'no', 'applied']),
+  "fssaiNumber": zod.string().max(createChefPreregistrationBodyFssaiNumberMax).nullish().describe('Self-declared, unverified. Exactly 14 digits, required only when fssaiStatus is yes; must be empty otherwise.'),
+  "deliveryPreference": zod.enum(['pickup', 'self_delivery', 'both']),
+  "soldOnlineBefore": zod.boolean(),
+  "previousPlatform": zod.string().max(createChefPreregistrationBodyPreviousPlatformMax).nullish().describe('Required only when soldOnlineBefore is true; must be empty otherwise.'),
+  "interest": zod.enum(['yes', 'interested', 'maybe']),
+  "onboardingCall": zod.boolean(),
+  "consent": zod.boolean(),
+  "website": zod.string().max(createChefPreregistrationBodyWebsiteMax).optional().describe('Honeypot; must stay empty')
+})
+
+export const CreateChefPreregistrationResponse = zod.object({
+  "status": zod.enum(['registered', 'already_registered'])
+})
+
+
+export const ListChefPreregistrationsResponseItem = zod.object({
+  "id": zod.int(),
+  "fullName": zod.string(),
+  "mobile": zod.string(),
+  "email": zod.string().nullable(),
+  "locality": zod.string(),
+  "pincode": zod.string(),
+  "city": zod.string(),
+  "foodType": zod.string(),
+  "cuisines": zod.string(),
+  "age": zod.int(),
+  "sellsHomemadeFood": zod.boolean(),
+  "menuItems": zod.string(),
+  "priceRange": zod.enum(['below_100', '100_150', '150_200', '200_300', 'above_300']),
+  "dailyOrders": zod.enum(['1_5', '6_10', '11_20', '20_plus']),
+  "workingHours": zod.array(zod.enum(['morning', 'afternoon', 'evening', 'night'])),
+  "fssaiStatus": zod.enum(['yes', 'no', 'applied']),
+  "fssaiNumber": zod.string().nullable(),
+  "deliveryPreference": zod.enum(['pickup', 'self_delivery', 'both']),
+  "soldOnlineBefore": zod.boolean(),
+  "previousPlatform": zod.string().nullable(),
+  "interest": zod.enum(['yes', 'interested', 'maybe']),
+  "onboardingCall": zod.boolean(),
+  "sourceHost": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const ListChefPreregistrationsResponse = zod.array(ListChefPreregistrationsResponseItem)
+
+
+export const DownloadChefPreregistrationsCsvResponse = zod.unknown()
 
 
 export const ListFssaiLicensesResponseItem = zod.object({

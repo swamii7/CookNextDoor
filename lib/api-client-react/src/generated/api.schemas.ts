@@ -595,6 +595,251 @@ export interface WaitlistResponse {
   success: boolean;
 }
 
+export type ChefPreregistrationInputCity = typeof ChefPreregistrationInputCity[keyof typeof ChefPreregistrationInputCity];
+
+
+export const ChefPreregistrationInputCity = {
+  Mumbai: 'Mumbai',
+  Navi_Mumbai: 'Navi Mumbai',
+  Thane: 'Thane',
+  Panvel: 'Panvel',
+  Other: 'Other',
+} as const;
+
+export type ChefPreregistrationInputFoodType = typeof ChefPreregistrationInputFoodType[keyof typeof ChefPreregistrationInputFoodType];
+
+
+export const ChefPreregistrationInputFoodType = {
+  veg: 'veg',
+  non_veg: 'non_veg',
+  both: 'both',
+} as const;
+
+export type ChefPreregistrationInputPriceRange = typeof ChefPreregistrationInputPriceRange[keyof typeof ChefPreregistrationInputPriceRange];
+
+
+export const ChefPreregistrationInputPriceRange = {
+  below_100: 'below_100',
+  '100_150': '100_150',
+  '150_200': '150_200',
+  '200_300': '200_300',
+  above_300: 'above_300',
+} as const;
+
+export type ChefPreregistrationInputDailyOrders = typeof ChefPreregistrationInputDailyOrders[keyof typeof ChefPreregistrationInputDailyOrders];
+
+
+export const ChefPreregistrationInputDailyOrders = {
+  '1_5': '1_5',
+  '6_10': '6_10',
+  '11_20': '11_20',
+  '20_plus': '20_plus',
+} as const;
+
+export type ChefPreregistrationInputWorkingHoursItem = typeof ChefPreregistrationInputWorkingHoursItem[keyof typeof ChefPreregistrationInputWorkingHoursItem];
+
+
+export const ChefPreregistrationInputWorkingHoursItem = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  night: 'night',
+} as const;
+
+export type ChefPreregistrationInputFssaiStatus = typeof ChefPreregistrationInputFssaiStatus[keyof typeof ChefPreregistrationInputFssaiStatus];
+
+
+export const ChefPreregistrationInputFssaiStatus = {
+  yes: 'yes',
+  no: 'no',
+  applied: 'applied',
+} as const;
+
+export type ChefPreregistrationInputDeliveryPreference = typeof ChefPreregistrationInputDeliveryPreference[keyof typeof ChefPreregistrationInputDeliveryPreference];
+
+
+export const ChefPreregistrationInputDeliveryPreference = {
+  pickup: 'pickup',
+  self_delivery: 'self_delivery',
+  both: 'both',
+} as const;
+
+export type ChefPreregistrationInputInterest = typeof ChefPreregistrationInputInterest[keyof typeof ChefPreregistrationInputInterest];
+
+
+export const ChefPreregistrationInputInterest = {
+  yes: 'yes',
+  interested: 'interested',
+  maybe: 'maybe',
+} as const;
+
+export interface ChefPreregistrationInput {
+  /** @maxLength 120 */
+  fullName: string;
+  /**
+     * Indian mobile; +91/0 prefix and spaces accepted, stored as 10 digits
+     * @maxLength 20
+     */
+  mobile: string;
+  /** @maxLength 254 */
+  email?: string;
+  /** @maxLength 120 */
+  locality: string;
+  /** @maxLength 10 */
+  pincode: string;
+  city: ChefPreregistrationInputCity;
+  foodType: ChefPreregistrationInputFoodType;
+  /** @maxLength 400 */
+  cuisines: string;
+  /**
+     * @minimum 18
+     * @maximum 100
+     */
+  age: number;
+  /** Currently prepares homemade food for selling */
+  sellsHomemadeFood: boolean;
+  /** @maxLength 500 */
+  menuItems: string;
+  priceRange: ChefPreregistrationInputPriceRange;
+  dailyOrders: ChefPreregistrationInputDailyOrders;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  workingHours: ChefPreregistrationInputWorkingHoursItem[];
+  fssaiStatus: ChefPreregistrationInputFssaiStatus;
+  /**
+     * Self-declared, unverified. Exactly 14 digits, required only when fssaiStatus is yes; must be empty otherwise.
+     * @maxLength 20
+     * @nullable
+     */
+  fssaiNumber?: string | null;
+  deliveryPreference: ChefPreregistrationInputDeliveryPreference;
+  soldOnlineBefore: boolean;
+  /**
+     * Required only when soldOnlineBefore is true; must be empty otherwise.
+     * @maxLength 100
+     * @nullable
+     */
+  previousPlatform?: string | null;
+  interest: ChefPreregistrationInputInterest;
+  onboardingCall: boolean;
+  consent: boolean;
+  /**
+     * Honeypot; must stay empty
+     * @maxLength 500
+     */
+  website?: string;
+}
+
+export type ChefPreregistrationResultStatus = typeof ChefPreregistrationResultStatus[keyof typeof ChefPreregistrationResultStatus];
+
+
+export const ChefPreregistrationResultStatus = {
+  registered: 'registered',
+  already_registered: 'already_registered',
+} as const;
+
+export interface ChefPreregistrationResult {
+  status: ChefPreregistrationResultStatus;
+}
+
+export type ChefPreregistrationErrorFields = {[key: string]: string};
+
+export interface ChefPreregistrationError {
+  error: string;
+  fields?: ChefPreregistrationErrorFields;
+}
+
+export type ChefPreregistrationPriceRange = typeof ChefPreregistrationPriceRange[keyof typeof ChefPreregistrationPriceRange];
+
+
+export const ChefPreregistrationPriceRange = {
+  below_100: 'below_100',
+  '100_150': '100_150',
+  '150_200': '150_200',
+  '200_300': '200_300',
+  above_300: 'above_300',
+} as const;
+
+export type ChefPreregistrationDailyOrders = typeof ChefPreregistrationDailyOrders[keyof typeof ChefPreregistrationDailyOrders];
+
+
+export const ChefPreregistrationDailyOrders = {
+  '1_5': '1_5',
+  '6_10': '6_10',
+  '11_20': '11_20',
+  '20_plus': '20_plus',
+} as const;
+
+export type ChefPreregistrationWorkingHoursItem = typeof ChefPreregistrationWorkingHoursItem[keyof typeof ChefPreregistrationWorkingHoursItem];
+
+
+export const ChefPreregistrationWorkingHoursItem = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  night: 'night',
+} as const;
+
+export type ChefPreregistrationFssaiStatus = typeof ChefPreregistrationFssaiStatus[keyof typeof ChefPreregistrationFssaiStatus];
+
+
+export const ChefPreregistrationFssaiStatus = {
+  yes: 'yes',
+  no: 'no',
+  applied: 'applied',
+} as const;
+
+export type ChefPreregistrationDeliveryPreference = typeof ChefPreregistrationDeliveryPreference[keyof typeof ChefPreregistrationDeliveryPreference];
+
+
+export const ChefPreregistrationDeliveryPreference = {
+  pickup: 'pickup',
+  self_delivery: 'self_delivery',
+  both: 'both',
+} as const;
+
+export type ChefPreregistrationInterest = typeof ChefPreregistrationInterest[keyof typeof ChefPreregistrationInterest];
+
+
+export const ChefPreregistrationInterest = {
+  yes: 'yes',
+  interested: 'interested',
+  maybe: 'maybe',
+} as const;
+
+export interface ChefPreregistration {
+  id: number;
+  fullName: string;
+  mobile: string;
+  /** @nullable */
+  email: string | null;
+  locality: string;
+  pincode: string;
+  city: string;
+  foodType: string;
+  cuisines: string;
+  age: number;
+  sellsHomemadeFood: boolean;
+  menuItems: string;
+  priceRange: ChefPreregistrationPriceRange;
+  dailyOrders: ChefPreregistrationDailyOrders;
+  workingHours: ChefPreregistrationWorkingHoursItem[];
+  fssaiStatus: ChefPreregistrationFssaiStatus;
+  /** @nullable */
+  fssaiNumber: string | null;
+  deliveryPreference: ChefPreregistrationDeliveryPreference;
+  soldOnlineBefore: boolean;
+  /** @nullable */
+  previousPlatform: string | null;
+  interest: ChefPreregistrationInterest;
+  onboardingCall: boolean;
+  /** @nullable */
+  sourceHost: string | null;
+  createdAt: string;
+}
+
 export interface FssaiLicenseInput {
   /** @maxLength 14 */
   fssaiLicenseNumber: string;
@@ -1221,6 +1466,31 @@ export interface TiffinCookDay {
   plans: TiffinCookDayPlansItem[];
 }
 
+export interface PublicReview {
+  id: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  comment: string;
+  createdAt: string;
+  /** First name and last-name initial only, e.g. "Priya S." */
+  reviewerName: string;
+  dishNames: string[];
+  /**
+     * The cook's reply, if any
+     * @nullable
+     */
+  reply: string | null;
+}
+
+export interface PublicReviewPage {
+  items: PublicReview[];
+  /** @nullable */
+  nextCursor: string | null;
+}
+
 export type BatchKitchenAvailabilityParams = {
 /**
  * Comma-separated IDs, at most 50.
@@ -1265,6 +1535,27 @@ cursor?: string;
 limit?: number;
 status?: string;
 role?: string;
+};
+
+export type ListPublicReviewsParams = {
+/**
+ * @minimum 1
+ */
+kitchenId?: number;
+/**
+ * @minimum 1
+ */
+dishId?: number;
+/**
+ * Exclusive descending review ID cursor from the previous page.
+ * @pattern ^[1-9][0-9]*$
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
 };
 
 export type ListMarketReviewsParams = {

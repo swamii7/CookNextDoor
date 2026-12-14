@@ -6,12 +6,14 @@ import accountRouter from "./market-account";
 import ordersRouter from "./market-orders";
 import analyticsRouter from "./market-analytics";
 import { supportRouter, adminMarketRouter } from "./market-support";
+import { publicReviewsRouter } from "./market-public-reviews";
 import { MarketError } from "../lib/test-marketplace";
 import { MarketLimitError, consumeWriteLimit } from "../lib/market-limits";
 import { db } from "@workspace/db";
 const router=Router();
 router.use((_req,res,next)=>{res.setHeader("Cache-Control","no-store");next();});
 router.use("/market/kitchens",tiffinPublicRouter,kitchenRouter);
+router.use("/market/public-reviews",publicReviewsRouter);
 router.use("/admin/market",adminMarketRouter);
 router.use("/market",(req,res,next)=>{
   if(!getAuth(req).userId){res.status(401).json({error:"Please sign in."});return;}

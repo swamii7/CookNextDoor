@@ -1,13 +1,13 @@
 import { Link } from "wouter";
-import { ChefHat, ArrowUpRight, MapPin, Plus, Check } from "lucide-react";
+import { ChefHat, ArrowUpRight, MapPin } from "lucide-react";
 import { ServiceInfo } from "./service-info";
 import type { Dish } from "@workspace/api-client-react";
 import { getImageUrl } from "@/lib/image-helper";
-import { priceOf, currencyOf } from "@/lib/money";
+import { priceOf } from "@/lib/money";
 import { ChefAvatar, VerifiedBadge } from "@/components/ui-kit";
 import { FoodTypeBadge } from "@/components/food-preference-filter";
-import { KitchenAvailability, useKitchenOrdering } from "@/components/market/kitchen-availability";
-import { useCart } from "@/hooks/use-cart";
+import { KitchenAvailability } from "@/components/market/kitchen-availability";
+import { DishStepper } from "@/components/market/dish-stepper";
 import { formatDistance } from "@/lib/location";
 
 export const MAX_KITCHENS = 5;
@@ -30,36 +30,17 @@ const MENU_PREVIEW = 3;
 
 /** One dish line on a kitchen card: name, price, portions left and a quick add, so customers can order without opening the kitchen. */
 function KitchenDishRow({ dish }: { dish: Dish }) {
-  const { items, addItem } = useCart();
-  const inCart = items.find(i => i.dishId === dish.id)?.quantity ?? 0;
-  const remaining = Math.max(0, dish.quantityAvailable - inCart);
-  const ordering = useKitchenOrdering(dish.chefId);
-  const cannotOrder = ordering.blocked || ordering.checking;
-  const add = () => {
-    if (remaining <= 0 || cannotOrder) return;
-    addItem({
-      dishId: dish.id, name: dish.name, image: dish.image, unitPrice: dish.price,
-      currency: currencyOf(dish), spiceLevel: dish.spiceLevel, quantity: 1,
-      chefId: dish.chefId, chefName: dish.chefName, chefKitchenName: dish.chefKitchenName,
-    });
-  };
   return (
-    <li className="flex flex-col gap-2 py-2.5" data-testid={`row-kitchen-dish-${dish.id}`}>
-      <div className="min-w-0">
+    <li className="flex items-center gap-3 py-2.5" data-testid={`row-kitchen-dish-${dish.id}`}>
+      <div className="min-w-0 flex-1">
         <Link href={`/dish/${dish.id}`} className="block text-sm font-semibold truncate hover:underline" data-testid={`link-kitchen-dish-${dish.id}`}>{dish.name}</Link>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mt-0.5">
           <span className="font-bold text-foreground" data-testid={`text-kitchen-dish-price-${dish.id}`}>{priceOf(dish, dish.price)}</span>
           <FoodTypeBadge dish={dish} />
           <span className={dish.quantityAvailable <= 5 ? "font-semibold text-primary" : ""}>{dish.quantityAvailable} {dish.quantityAvailable === 1 ? "portion" : "portions"} left</span>
-          {inCart > 0 && <span className="inline-flex items-center gap-0.5 font-semibold text-cnd-olive"><Check className="w-3 h-3" aria-hidden="true" />{inCart} in cart</span>}
         </div>
       </div>
-      <button type="button" onClick={add} disabled={remaining <= 0 || cannotOrder}
-        aria-label={ordering.blocked ? `${dish.name}: kitchen isn't taking orders right now` : remaining <= 0 ? `All available ${dish.name} are in your cart` : `Add one ${dish.name} to cart`}
-        data-testid={`button-kitchen-add-${dish.id}`}
-        className="self-start inline-flex items-center gap-1 min-h-9 px-4 rounded-full text-sm font-bold bg-primary text-primary-foreground hover:bg-cnd-red-deep disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors">
-        {ordering.blocked ? "Not taking orders" : remaining <= 0 ? "Max in cart" : <><Plus className="w-4 h-4" aria-hidden="true" />Add to cart</>}
-      </button>
+      <DishStepper dish={dish} size="sm" className="shrink-0" />
     </li>
   );
 }

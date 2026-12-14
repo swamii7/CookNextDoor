@@ -1209,6 +1209,62 @@
           }
         }
       }
+    },
+    "/market/public-reviews": {
+      "get": {
+        "operationId": "listPublicReviews",
+        "tags": [
+          "marketplace"
+        ],
+        "security": [],
+        "summary": "Public written reviews for one kitchen or one dish",
+        "description": "Unauthenticated. Pass exactly one of kitchenId or dishId. Only visible reviews from real (non-test) orders are returned; hidden, pending-report and test-order reviews never are. Reviewer is shown as first name + last initial only.",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "dishId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Exclusive descending review ID cursor from the previous page.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReviewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid filter, cursor or limit"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2461,6 +2517,73 @@
           "date",
           "plans"
         ]
+      },
+      "PublicReview": {
+        "type": "object",
+        "required": [
+          "id",
+          "rating",
+          "comment",
+          "createdAt",
+          "reviewerName",
+          "dishNames",
+          "reply"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewerName": {
+            "type": "string",
+            "description": "First name and last-name initial only, e.g. \"Priya S.\""
+          },
+          "dishNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cook's reply, if any"
+          }
+        }
+      },
+      "PublicReviewPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicReview"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     }
   }

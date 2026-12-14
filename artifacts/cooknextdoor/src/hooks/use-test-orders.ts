@@ -29,3 +29,12 @@ export function useMyReviews(role: "customer" | "chef", orderId?: number) {
   const result=useListMarketReviews(params, { query: { queryKey: key, enabled: ready }, request: AUTH });
   return { ...result, data:result.data?.items, nextCursor:result.data?.nextCursor, paging, key };
 }
+
+/** The signed-in customer's review for one order (same cache entry the order page uses). */
+export function useOrderReview(orderId: number, enabled = true) {
+  const { ready, userId } = useMarketUser();
+  const params = { role: "customer" as const, orderId, cursor: undefined };
+  const key = scopedKey(getListMarketReviewsQueryKey(params), userId);
+  const result = useListMarketReviews(params, { query: { queryKey: key, enabled: ready && enabled && orderId > 0, staleTime: 60_000 }, request: AUTH });
+  return { ...result, review: result.data?.items.find(r => r.orderId === orderId) ?? null };
+}

@@ -72,14 +72,14 @@ export function TestBanner({ title = 'Test mode', body = 'Nothing is charged, de
   );
 }
 
-export function StatusPill({ status }: { status: string }) {
+export function StatusPill({ status, label }: { status: string; label?: string }) {
   const c = useColors();
   const bad = status === 'cancelled' || status === 'declined';
   const bg = bad ? '#F6DCD7' : status === 'ready' ? c.heading : status === 'new' ? c.muted : c.secondary;
   const fg = bad ? c.destructive : status === 'ready' ? c.primaryForeground : status === 'new' ? c.primary : c.secondaryForeground;
   return (
     <View style={[s.pill, { backgroundColor: bg }]}>
-      <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: fg }}>{STATUS_LABEL[status] ?? status}</Text>
+      <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: fg }}>{label ?? STATUS_LABEL[status] ?? status}</Text>
     </View>
   );
 }

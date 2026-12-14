@@ -137,6 +137,8 @@ paths:
     $ref: './marketplace.json#/paths/~1market~1test-orders~1{id}'
   /market/test-orders/{id}/review:
     $ref: './marketplace.json#/paths/~1market~1test-orders~1{id}~1review'
+  /market/public-reviews:
+    $ref: './marketplace.json#/paths/~1market~1public-reviews'
   /market/reviews:
     $ref: './marketplace.json#/paths/~1market~1reviews'
   /market/reviews/{id}/reply:
@@ -155,6 +157,62 @@ paths:
     $ref: './marketplace.json#/paths/~1admin~1market~1reviews'
   /admin/market/reviews/{id}:
     $ref: './marketplace.json#/paths/~1admin~1market~1reviews~1{id}'
+  /chef-preregistrations:
+    post:
+      operationId: createChefPreregistration
+      tags: [chefs]
+      description: Public pre-launch interest form for home chefs. No sign-in.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChefPreregistrationInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefPreregistrationResult"
+        "200":
+          description: This mobile number is already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefPreregistrationResult"
+        "400":
+          description: Invalid details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChefPreregistrationError"
+        "429":
+          description: Too many attempts
+  /admin/chef-preregistrations:
+    get:
+      operationId: listChefPreregistrations
+      tags: [chefs]
+      responses:
+        "200":
+          description: All pre-registrations, newest first (admin only)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChefPreregistration"
+  /admin/chef-preregistrations.csv:
+    get:
+      operationId: downloadChefPreregistrationsCsv
+      tags: [chefs]
+      responses:
+        "200":
+          description: CSV export of all pre-registrations (admin only)
+          content:
+            text/csv:
+              schema:
+                type: string
   /admin/fssai-licenses:
     get:
       operationId: listFssaiLicenses
@@ -1817,6 +1875,163 @@ components:
         success:
           type: boolean
 
+    ChefPreregistrationInput:
+      type: object
+      required: [fullName, mobile, age, locality, pincode, city, foodType, cuisines, sellsHomemadeFood, menuItems, priceRange, dailyOrders, workingHours, fssaiStatus, deliveryPreference, soldOnlineBefore, interest, onboardingCall, consent]
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 20
+          description: Indian mobile; +91/0 prefix and spaces accepted, stored as 10 digits
+        email:
+          type: string
+          maxLength: 254
+        locality:
+          type: string
+          maxLength: 120
+        pincode:
+          type: string
+          maxLength: 10
+        city:
+          type: string
+          enum: [Mumbai, Navi Mumbai, Thane, Panvel, Other]
+        foodType:
+          type: string
+          enum: [veg, non_veg, both]
+        cuisines:
+          type: string
+          maxLength: 400
+        age:
+          type: integer
+          minimum: 18
+          maximum: 100
+        sellsHomemadeFood:
+          type: boolean
+          description: Currently prepares homemade food for selling
+        menuItems:
+          type: string
+          maxLength: 500
+        priceRange:
+          type: string
+          enum: [below_100, 100_150, 150_200, 200_300, above_300]
+        dailyOrders:
+          type: string
+          enum: [1_5, 6_10, 11_20, 20_plus]
+        workingHours:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: string
+            enum: [morning, afternoon, evening, night]
+        fssaiStatus:
+          type: string
+          enum: ["yes", "no", applied]
+        fssaiNumber:
+          type: ["string", "null"]
+          maxLength: 20
+          description: Self-declared, unverified. Exactly 14 digits, required only when fssaiStatus is yes; must be empty otherwise.
+        deliveryPreference:
+          type: string
+          enum: [pickup, self_delivery, both]
+        soldOnlineBefore:
+          type: boolean
+        previousPlatform:
+          type: ["string", "null"]
+          maxLength: 100
+          description: Required only when soldOnlineBefore is true; must be empty otherwise.
+        interest:
+          type: string
+          enum: ["yes", interested, maybe]
+        onboardingCall:
+          type: boolean
+        consent:
+          type: boolean
+        website:
+          type: string
+          maxLength: 500
+          description: Honeypot; must stay empty
+    ChefPreregistrationResult:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [registered, already_registered]
+    ChefPreregistrationError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+    ChefPreregistration:
+      type: object
+      required: [id, fullName, mobile, email, age, locality, pincode, city, foodType, cuisines, sellsHomemadeFood, menuItems, priceRange, dailyOrders, workingHours, fssaiStatus, fssaiNumber, deliveryPreference, soldOnlineBefore, previousPlatform, interest, onboardingCall, sourceHost, createdAt]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: ["string", "null"]
+        locality:
+          type: string
+        pincode:
+          type: string
+        city:
+          type: string
+        foodType:
+          type: string
+        cuisines:
+          type: string
+        age:
+          type: integer
+        sellsHomemadeFood:
+          type: boolean
+        menuItems:
+          type: string
+        priceRange:
+          type: string
+          enum: [below_100, 100_150, 150_200, 200_300, above_300]
+        dailyOrders:
+          type: string
+          enum: [1_5, 6_10, 11_20, 20_plus]
+        workingHours:
+          type: array
+          items:
+            type: string
+            enum: [morning, afternoon, evening, night]
+        fssaiStatus:
+          type: string
+          enum: ["yes", "no", applied]
+        fssaiNumber:
+          type: ["string", "null"]
+        deliveryPreference:
+          type: string
+          enum: [pickup, self_delivery, both]
+        soldOnlineBefore:
+          type: boolean
+        previousPlatform:
+          type: ["string", "null"]
+        interest:
+          type: string
+          enum: ["yes", interested, maybe]
+        onboardingCall:
+          type: boolean
+        sourceHost:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
     FssaiLicenseInput:
       type: object
       required: [fssaiLicenseNumber, fssaiValidUntil, fssaiVerified]

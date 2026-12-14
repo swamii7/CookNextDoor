@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { getDish, type TestOrder } from '@workspace/api-client-react';
+import { getDish, getKitchenAvailability, type TestOrder } from '@workspace/api-client-react';
+import { acceptsOrders } from '@/hooks/useKitchenOrdering';
 import { useCart, type CartItem } from '@/context/CartContext';
 import { Btn, Card, P } from './kit';
 import { inr } from '@/lib/market';
 
-export function Reorder({ order }: { order: TestOrder }) {
+/** Checks live stock, price and kitchen status before offering a fresh cart. `autoStart` runs the check on open (from the orders list). */
+export function Reorder({ order, autoStart = false }: { order: TestOrder; autoStart?: boolean }) {
   const cart = useCart();
   const [busy, setBusy] = useState(false);
   const [proposal, setProposal] = useState<CartItem[] | null>(null);
@@ -16,6 +18,15 @@ export function Reorder({ order }: { order: TestOrder }) {
     setBusy(true); setProposal(null);
     const next: CartItem[] = [];
     const changes: string[] = [];
+    // Same rule as adding from the menu: a paused kitchen or one without saved hours can't take orders.
+    // A failed status check doesn't block; checkout re-checks the schedule.
+    try {
+      const k = await getKitchenAvailability(order.chefId);
+      if (!acceptsOrders(k)) {
+        if (!mounted.current) return;
+        setNotes([k.reason || "This kitchen isn't taking orders right now."]); setProposal([]); setBusy(false); return;
+      }
+    } catch { /* fall through to per-dish checks */ }
     for (const old of order.items) {
       try {
         const d = await getDish(old.dishId, { cache: 'no-store' });
@@ -31,17 +42,20 @@ export function Reorder({ order }: { order: TestOrder }) {
     if (!mounted.current) return;
     setNotes(changes); setProposal(next); setBusy(false);
   };
+  const started = useRef(false);
+  useEffect(() => { if (autoStart && !started.current) { started.current = true; void check(); } });
+  const otherKitchen = cart.items.length > 0 && cart.chefId !== null && cart.chefId !== order.chefId;
   return <Card><Btn label="Reorder" loading={busy} onPress={() => void check()} testID="button-reorder" />
     {notes.map((n, i) => <P key={i}>{n}</P>)}
     {proposal ? proposal.length ? <>
       {proposal.map(i => <P key={i.dishId}>{i.quantity} × {i.name} · {inr(i.price * i.quantity)}</P>)}
       <P>Platform fee ₹0. Test only: no charge or fulfilment. Stock and prices are checked again at checkout.</P>
-      <P>{cart.items.length ? 'This replaces all items currently in your cart.' : 'Add these items to your cart?'}</P>
+      <P>{otherKitchen ? 'Your cart has items from another kitchen. They will be removed and replaced with these.' : cart.items.length ? 'This replaces all items currently in your cart.' : 'Add these items to your cart?'}</P>
       <Btn label={cart.items.length ? 'Replace cart with these items' : 'Add to cart'} onPress={() => {
         cart.clearCart();
         proposal.forEach(i => cart.addItem(order.chefId, i, i.quantity));
         router.push('/cart');
       }} /><Btn label="Keep current cart" variant="ghost" onPress={() => { setProposal(null); setNotes([]); }} />
-    </> : <P>None of these dishes can be reordered right now. Your cart is unchanged.</P> : null}
+    </> : <P>Nothing can be reordered right now. Your cart is unchanged.</P> : null}
   </Card>;
 }

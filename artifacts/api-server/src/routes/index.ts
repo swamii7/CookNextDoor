@@ -15,6 +15,7 @@ import storageRouter from "./storage";
 import availabilityAlertsRouter from "./availability-alerts";
 import marketplaceRouter from "./marketplace";
 import mobileSmsRouter from "./mobile-sms";
+import chefPreregistrationsRouter from "./chef-preregistrations";
 
 const router: IRouter = Router();
 
@@ -35,4 +36,5 @@ router.use(storageRouter);
 router.use(availabilityAlertsRouter);
 
 router.use(fssaiRouter);
+router.use(chefPreregistrationsRouter);
 export default router;

@@ -38,6 +38,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
+- Chef pre-registration (`/join-as-chef`, admin list + CSV on `/admin`): set the website env var `VITE_CHEF_SIGNUP_HOSTS` to a comma-separated list of hostnames (e.g. `chefs.example.com,www.chefs.example.com`). On those hosts the website renders ONLY the pre-registration form at every path (no customer header/cart/nav). Empty by default. It is a build-time Vite variable, so republish after changing it. Helper: `artifacts/cooknextdoor/src/lib/chef-signup-host.ts`.
+
 - DoorDash webhooks: `POST /api/doordash/webhook` needs `DOORDASH_WEBHOOK_SECRET` set (secret) and the same value configured as the Basic-auth password (or Bearer token) on the webhook subscription in the DoorDash Developer Portal. Without it, the route rejects everything with 401 and courier tracking falls back to 30s polling on the order page.
 
 ## Pointers

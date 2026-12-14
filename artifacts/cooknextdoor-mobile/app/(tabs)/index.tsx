@@ -1,26 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useQueries } from '@tanstack/react-query';
-import { DishCategory, getGetKitchenAvailabilityQueryKey, getKitchenAvailability, getSearchLocationsQueryKey, useGetKitchenAvailability, useListDishes, useSearchLocations, type Dish } from '@workspace/api-client-react';
+import { DishCategory, getGetKitchenAvailabilityQueryKey, getSearchLocationsQueryKey, useGetKitchenAvailability, useSearchLocations, type Dish } from '@workspace/api-client-react';
+import { QuickChips, CategoryRow } from '@/components/HomeDiscovery';
+import { INITIAL_DISCOVERY, setDiscovery, useDiscovery, useNearbyDishes, type Diet, type NearbyDish } from '@/lib/discovery';
 import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
 import { resolveAssetUrl } from '@/lib/assetUrl';
-import { distanceKm, foodType, inr, RADIUS_KM } from '@/lib/market';
+import { foodType, inr, RADIUS_KM } from '@/lib/market';
 import { useCart } from '@/context/CartContext';
-import { acceptsOrders, useKitchenOrdering } from '@/hooks/useKitchenOrdering';
-import * as Haptics from 'expo-haptics';
+import { acceptsOrders } from '@/hooks/useKitchenOrdering';
 import { Btn, Chip, Empty, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
 import { NearbyAlert } from '@/components/NearbyAlert';
+import { DishStepper } from '@/components/DishStepper';
+import { FoodTypeTag } from '@/components/FoodTypeTag';
+import { CartBar, CART_BAR_SPACE, useTabBarOffset } from '@/components/CartBar';
 import { ChefStrip, PromoCarousel } from '@/components/HomePromos';
 import { activeFilterCount, DEFAULT_FILTERS, dishPasses, invalidPriceRange, nullableCompare, ratingOf, SORT_LABELS, type DiscoveryFilters, type SortKey } from '@/lib/parity';
 
-const MAX_KITCHENS = 5;
-const DIET = ['All', 'Veg', 'Non-veg'] as const;
-type Diet = (typeof DIET)[number];
+const DIET: Diet[] = ['All', 'Veg', 'Non-veg'];
 
 type Kitchen = { chefId: number; name: string; chefName: string; verified: boolean; area: string; image: string; dishCount: number; inStock: number; prep: string; km: number; names: string[]; dishes: Dish[]; fssai: boolean; minPrep: number | null; best: number | null; lo: number; hi: number };
 
@@ -110,24 +111,34 @@ function LocationPicker({ onDone, canCancel }: { onDone: () => void; canCancel: 
 
 function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: number; lng: number; label?: string } }) {
   const c = useColors();
-  const dishes = useListDishes();
-  const [diet, setDiet] = useState<Diet>('All');
-  const [cat, setCat] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [f, setF] = useState<DiscoveryFilters>(DEFAULT_FILTERS);
+  const { dishes, nearby, closed, statusesLoading } = useNearbyDishes(here);
+  // Same state as the search screen, quick chips and Filters panel, so they always agree.
+  const { diet, cat, cuisine, search, f } = useDiscovery();
+  const setF = (next: DiscoveryFilters) => setDiscovery({ f: next });
+  const setDiet = (d: Diet) => setDiscovery({ diet: d });
+  const setCat = (x: string | null) => setDiscovery({ cat: x });
   const [open, setOpen] = useState(false);
   const badPrice = invalidPriceRange(f);
 
-  const nearKitchens = useMemo<Kitchen[]>(() => {
+  /** Every current filter (optionally with a patch) applied to one dish; used for the list and the chip counts. */
+  const passes = (d: Dish, ff: DiscoveryFilters = f, dd: Diet = diet) => {
     const qq = search.trim().toLowerCase();
-    const byChef = new Map<number, Dish[]>();
-    for (const d of dishes.data ?? []) {
-      if (!d.published || d.chefApproxLat == null || d.chefApproxLng == null) continue;
-      if (diet === 'Veg' && foodType(d) !== 'veg') continue;
-      if (diet === 'Non-veg' && foodType(d) !== 'non-veg') continue;
-      if (cat && d.category !== cat) continue;
-      if (!badPrice && !dishPasses(d, f)) continue;
-      if (qq && ![d.name, d.chefName, d.chefKitchenName ?? '', d.cuisine].some((x) => x.toLowerCase().includes(qq))) continue;
+    if (dd === 'Veg' && foodType(d) !== 'veg') return false;
+    if (dd === 'Non-veg' && foodType(d) !== 'non-veg') return false;
+    if (cat && d.category !== cat) return false;
+    if (cuisine && (d.cuisine ?? '').trim().toLowerCase() !== cuisine.toLowerCase()) return false;
+    if (invalidPriceRange(ff) || !dishPasses(d, ff)) return false;
+    if (qq && ![d.name, d.chefName, d.chefKitchenName ?? '', d.cuisine].some((x) => x.toLowerCase().includes(qq))) return false;
+    return true;
+  };
+  const orderable = useMemo(() => nearby.filter((d) => d.quantityAvailable > 0 && !closed.has(d.chefId)), [nearby, closed]);
+  const countWith = (patch: Partial<DiscoveryFilters>, dd?: Diet) => orderable.filter((d) => passes(d, { ...f, ...patch }, dd ?? diet)).length;
+
+  const nearKitchens = useMemo<Kitchen[]>(() => {
+    if (badPrice) return [];
+    const byChef = new Map<number, NearbyDish[]>();
+    for (const d of nearby) {
+      if (!passes(d)) continue;
       const list = byChef.get(d.chefId) ?? [];
       list.push(d);
       byChef.set(d.chefId, list);
@@ -135,8 +146,7 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
     const out: Kitchen[] = [];
     byChef.forEach((list, chefId) => {
       const f = list[0];
-      const km = distanceKm(here, { lat: f.chefApproxLat as number, lng: f.chefApproxLng as number });
-      if (km > RADIUS_KM) return;
+      const km = f.km;
       const sig = [...list].sort((a, b) => b.ratingCount - a.ratingCount || b.quantityAvailable - a.quantityAvailable)[0];
       const preps = list.map((d) => d.preparationMinutes).filter((m): m is number => typeof m === 'number' && m > 0);
       const prep = preps.length ? `About ${Math.round(preps.reduce((a, b) => a + b, 0) / preps.length)} min` : sig.readyTime ? `Ready ${sig.readyTime}` : 'Not specified';
@@ -145,23 +155,15 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
         minPrep: preps.length ? Math.min(...preps) : null, best: list.map(ratingOf).reduce<number | null>((a, r) => (r !== null && (a === null || r > a) ? r : a), null),
         lo: Math.min(...list.map((d) => d.price)), hi: Math.max(...list.map((d) => d.price)) });
     });
-    if (badPrice) return [];
     return out.sort((a, b) => a.km - b.km);
-  }, [dishes.data, diet, cat, search, here, f, badPrice]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nearby, diet, cat, cuisine, search, f, badPrice]);
   // Only kitchens that accept orders are listed as matches, so the list never contradicts the
   // kitchen's own "not taking orders" status. Closed kitchens are named separately below.
-  const statusQueries = useQueries({
-    queries: nearKitchens.map((k) => ({ queryKey: getGetKitchenAvailabilityQueryKey(k.chefId), queryFn: () => getKitchenAvailability(k.chefId), staleTime: 60_000, retry: 1 })),
-  });
-  const statusesLoading = statusQueries.some((q) => q.isLoading);
-  const closedIds = nearKitchens.filter((k, i) => { const d = statusQueries[i]?.data; return d ? !acceptsOrders(d) : false; }).map((k) => k.chefId);
-  const closedKey = closedIds.join(',');
-  const closedKitchens = useMemo(() => nearKitchens.filter((k) => closedIds.includes(k.chefId)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [nearKitchens, closedKey]);
+  const closedKitchens = useMemo(() => nearKitchens.filter((k) => closed.has(k.chefId)), [nearKitchens, closed]);
   const kitchens = useMemo<Kitchen[]>(() => {
     if (statusesLoading) return [];
-    const near = nearKitchens.filter((k) => !closedIds.includes(k.chefId)).slice(0, MAX_KITCHENS);
+    const near = nearKitchens.filter((k) => !closed.has(k.chefId));
     const by: Record<SortKey, (a: Kitchen, b: Kitchen) => number> = {
       nearest: (a, b) => a.km - b.km,
       fastest: (a, b) => nullableCompare(a.minPrep, b.minPrep),
@@ -171,17 +173,19 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
       chef: (a, b) => a.name.localeCompare(b.name, 'en-IN'),
     };
     return near.sort(by[f.sort]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nearKitchens, closedKey, statusesLoading, f.sort]);
-  const count = activeFilterCount(f) + (f.sort !== DEFAULT_FILTERS.sort ? 1 : 0) + (diet !== 'All' ? 1 : 0) + (cat ? 1 : 0);
-  const reset = () => { setF(DEFAULT_FILTERS); setDiet('All'); setCat(null); setSearch(''); };
+  }, [nearKitchens, closed, statusesLoading, f.sort]);
+  const count = activeFilterCount(f) + (f.sort !== DEFAULT_FILTERS.sort ? 1 : 0) + (diet !== 'All' ? 1 : 0) + (cat ? 1 : 0) + (cuisine ? 1 : 0);
+  const reset = () => setDiscovery({ ...INITIAL_DISCOVERY });
+  const { itemCount } = useCart();
+  const tabOffset = useTabBarOffset();
 
   return (
+    <View style={{ flex: 1, backgroundColor: c.background }}>
     <FlatList
       style={{ backgroundColor: c.background }}
       data={kitchens}
       keyExtractor={(k) => String(k.chefId)}
-      contentContainerStyle={{ paddingBottom: Platform.OS === 'web' ? 120 : 100 }}
+      contentContainerStyle={{ paddingBottom: (Platform.OS === 'web' ? 120 : 100) + (itemCount ? CART_BAR_SPACE : 0) }}
       refreshControl={<RefreshControl refreshing={dishes.isRefetching} onRefresh={() => void dishes.refetch()} tintColor={c.primary} />}
       ListHeaderComponent={
         <View>
@@ -190,19 +194,22 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
           {dishes.data?.length ? <ChefStrip dishes={dishes.data} here={here} /> : null}
           <View style={{ paddingHorizontal: 16 }}>
             <H size={26}>Kitchens near you</H>
-            <P muted size={13}>Up to {MAX_KITCHENS} nearest home kitchens within {RADIUS_KM} km, pickup only.</P>
-            <View style={[st.search, { borderColor: c.border, backgroundColor: c.card, marginTop: 12 }]}>
+            <P muted size={13}>All home kitchens within {RADIUS_KM} km that are taking orders, nearest first. Pickup only.</P>
+            <Pressable onPress={() => router.push('/search' as never)} accessibilityRole="search" accessibilityLabel="Search dishes, kitchens or cuisines" testID="input-search"
+              style={[st.search, { borderColor: c.border, backgroundColor: c.card, marginTop: 12 }]}>
               <Feather name="search" size={16} color={c.mutedForeground} />
-              <TextInput value={search} onChangeText={setSearch} placeholder="Search dishes or kitchens" placeholderTextColor={c.mutedForeground} style={[st.searchInput, { color: c.foreground }]} testID="input-search" />
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginTop: 12 }}>
-              {DIET.map((d) => <Chip key={d} label={d} active={diet === d} onPress={() => setDiet(d)} testID={`diet-${d}`} />)}
-            </View>
-            {/* Wrap rather than scroll so every category stays visible on narrow screens. */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginTop: 10, marginBottom: 14 }} testID="category-chips">
-              <Chip label="All categories" active={cat === null} onPress={() => setCat(null)} />
-              {Object.values(DishCategory).map((x) => <Chip key={x} label={x} active={cat === x} onPress={() => setCat(cat === x ? null : x)} testID={`cat-${x}`} />)}
-            </View>
+              <Text style={[st.searchInput, { color: search ? c.foreground : c.mutedForeground }]} numberOfLines={1}>{search || 'Search dishes, kitchens, cuisines'}</Text>
+              {search ? <Pressable onPress={() => setDiscovery({ search: '' })} hitSlop={10} accessibilityLabel="Clear search" testID="button-clear-search"><Feather name="x" size={16} color={c.mutedForeground} /></Pressable> : null}
+            </Pressable>
+          </View>
+          <QuickChips f={f} setF={setF} diet={diet} setDiet={setDiet} countWith={countWith} />
+          <CategoryRow orderable={orderable} cat={cat} setCat={setCat} />
+          <View style={{ paddingHorizontal: 16 }}>
+            {cuisine ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
+                <Chip label={`Cuisine: ${cuisine}  ✕`} active onPress={() => setDiscovery({ cuisine: '' })} testID="chip-clear-cuisine" />
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               <Btn label={count ? `Filters (${count})` : 'Filters'} icon="sliders" variant={open ? 'olive' : 'outline'} onPress={() => setOpen(!open)} testID="button-toggle-filters" style={{ flex: 1 }} />
               {count ? <Btn label="Reset" variant="ghost" onPress={reset} testID="button-reset-filters" /> : null}
@@ -215,6 +222,15 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
             })() : null}
             {open ? (
               <View style={[st.panel, { borderColor: c.border, backgroundColor: c.card }]}>
+                <P bold size={13}>Food preference</P>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginVertical: 6 }}>
+                  {DIET.map((d) => <Chip key={d} label={d} active={diet === d} onPress={() => setDiet(d)} testID={`diet-${d}`} />)}
+                </View>
+                <P bold size={13}>Category</P>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginVertical: 6 }} testID="category-chips">
+                  <Chip label="All categories" active={cat === null} onPress={() => setCat(null)} />
+                  {Object.values(DishCategory).map((x) => <Chip key={x} label={x} active={cat === x} onPress={() => setCat(cat === x ? null : x)} testID={`cat-${x}`} />)}
+                </View>
                 <P bold size={13}>Sort by</P>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 6 }}>
                   {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => <Chip key={k} label={SORT_LABELS[k]} active={f.sort === k} onPress={() => setF({ ...f, sort: k })} testID={`sort-${k}`} />)}
@@ -301,6 +317,8 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
         </Pressable>
       )}
     />
+    <CartBar bottom={tabOffset + 8} />
+    </View>
   );
 }
 
@@ -322,44 +340,12 @@ function KitchenStatus({ chefId }: { chefId: number }) {
   );
 }
 
-/** Veg / Non-Veg tag, shown only when the chef declared it. */
-function FoodTypeTag({ dish }: { dish: Dish }) {
-  const type = foodType(dish);
-  if (type === 'unspecified') return null;
-  const veg = type === 'veg';
-  const fg = veg ? '#166534' : '#991B1B';
-  return (
-    <Text testID={`food-type-${dish.id}`} style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: fg, backgroundColor: veg ? '#F0FDF4' : '#FEF2F2', borderWidth: 1, borderColor: veg ? '#BBF7D0' : '#FECACA', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>
-      {veg ? 'Veg' : 'Non-Veg'}
-    </Text>
-  );
-}
-
 function DishAddRow({ dish }: { dish: Dish }) {
   const c = useColors();
-  const { addItem, chefId: cartChefId, items } = useCart();
-  const inCart = items.find((i) => i.dishId === dish.id)?.quantity ?? 0;
   const soldOut = dish.quantityAvailable <= 0;
-  const atLimit = !soldOut && inCart >= dish.quantityAvailable;
-  const ordering = useKitchenOrdering(dish.chefId);
-  const cannotOrder = soldOut || atLimit || ordering.blocked || ordering.checking;
-  const add = () => {
-    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    addItem(dish.chefId, { dishId: dish.id, name: dish.name, image: dish.image, price: dish.price, chefName: dish.chefName, kitchenName: dish.chefKitchenName, currency: dish.currency ?? 'INR' }, 1);
-  };
-  const onPress = () => {
-    if (cannotOrder) return;
-    if (items.length > 0 && cartChefId !== null && cartChefId !== dish.chefId) {
-      Alert.alert('Start a new cart?', `Your cart has dishes from ${items[0].kitchenName || items[0].chefName}. Orders are from one kitchen at a time.`,
-        [{ text: 'Keep cart', style: 'cancel' }, { text: 'Replace', style: 'destructive', onPress: add }]);
-      return;
-    }
-    add();
-  };
-  const label = ordering.blocked ? 'Not taking orders' : soldOut ? 'Sold out' : atLimit ? `In cart (${inCart})` : inCart > 0 ? `Add more (${inCart})` : 'Add to cart';
   return (
-    <View style={{ gap: 6 }}>
-      <Pressable onPress={() => router.push(`/dish/${dish.id}`)} testID={`home-dish-${dish.id}`}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable onPress={() => router.push(`/dish/${dish.id}`)} testID={`home-dish-${dish.id}`} style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold', fontSize: 14, flexShrink: 1 }} numberOfLines={1}>{dish.name}</Text>
           <FoodTypeTag dish={dish} />
@@ -369,12 +355,7 @@ function DishAddRow({ dish }: { dish: Dish }) {
           {soldOut ? '' : ` · ${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? 'portion' : 'portions'} left`}
         </Text>
       </Pressable>
-      <Pressable onPress={onPress} disabled={cannotOrder} testID={`home-add-${dish.id}`}
-        accessibilityRole="button" accessibilityLabel={`${label}: ${dish.name}`}
-        style={({ pressed }) => [st.addBtn, { alignSelf: 'flex-start', backgroundColor: cannotOrder ? c.muted : c.primary, opacity: pressed ? 0.85 : 1 }]}>
-        {!cannotOrder ? <Feather name="plus" size={14} color={c.primaryForeground} /> : null}
-        <Text style={{ color: cannotOrder ? c.mutedForeground : c.primaryForeground, fontFamily: 'Inter_700Bold', fontSize: 13 }}>{label}</Text>
-      </Pressable>
+      <DishStepper dish={dish} size="sm" />
     </View>
   );
 }

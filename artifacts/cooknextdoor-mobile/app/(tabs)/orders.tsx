@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather, FontAwesome } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth';
-import { getListTestOrdersQueryKey, useListTestOrders } from '@workspace/api-client-react';
+import { getListMarketReviewsQueryKey, getListTestOrdersQueryKey, useListMarketReviews, useListTestOrders, type TestOrder } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
-import { Btn, Chip, Empty, ErrorBox, H, Skeleton, StatusPill } from '@/components/kit';
+import { Btn, Chip, Empty, ErrorBox, H, StatusPill } from '@/components/kit';
+import { OrderListSkeleton } from '@/components/Skeletons';
 import { errorText, inr, isOpenOrder, istDateTime } from '@/lib/market';
 
 export default function OrdersTab() {
@@ -45,12 +46,13 @@ export default function OrdersTab() {
         contentContainerStyle={{ paddingBottom: Platform.OS === 'web' ? 120 : 100 }}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.primary} />}
         ListEmptyComponent={
-          q.isLoading ? <View style={{ padding: 16 }}><Skeleton /><Skeleton /><Skeleton /></View>
+          q.isLoading ? <OrderListSkeleton />
             : q.isError ? <View style={{ padding: 16 }}><ErrorBox message={errorText(q.error, "Couldn't load orders.")} onRetry={() => void q.refetch()} /></View>
             : <Empty icon="shopping-bag" title={tab === 'open' ? 'No open orders' : 'No past orders yet'} body="Place a test order from any kitchen nearby." action={<Btn label="Discover kitchens" onPress={() => router.push('/')} />} />
         }
         renderItem={({ item: o }) => (
-          <Pressable onPress={() => router.push(`/order/${o.id}`)} testID={`order-${o.id}`} style={[st.row, { backgroundColor: c.card, borderColor: c.border }]}>
+          <View style={[st.card, { backgroundColor: c.card, borderColor: c.border }]}>
+          <Pressable onPress={() => router.push(`/order/${o.id}`)} testID={`order-${o.id}`} style={st.row}>
             <View style={{ flex: 1, gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[st.title, { color: c.foreground }]} numberOfLines={1}>{o.kitchenName || o.chefName}</Text>
@@ -61,14 +63,51 @@ export default function OrdersTab() {
             </View>
             <Feather name="chevron-right" size={18} color={c.mutedForeground} />
           </Pressable>
+          {o.status === 'completed' ? <CompletedActions order={o} /> : null}
+          </View>
         )}
       />
     </View>
   );
 }
 
+/** Rate (or your stars) + Reorder on a completed order. Both open the order page, where the existing review form and reorder check live. */
+function CompletedActions({ order }: { order: TestOrder }) {
+  const c = useColors();
+  const { isSignedIn } = useAuth();
+  const rp = { role: 'customer', orderId: order.id };
+  const q = useListMarketReviews(rp, { query: { queryKey: getListMarketReviewsQueryKey(rp), enabled: !!isSignedIn, staleTime: 60_000 } });
+  const review = (q.data?.items ?? []).find((r) => r.orderId === order.id);
+  return (
+    <View style={st.actions}>
+      {q.isLoading ? <View style={[st.action, { backgroundColor: c.muted, borderColor: c.border, width: 110 }]} />
+        : review ? (
+          <View style={[st.action, { borderColor: c.border }]} accessible accessibilityLabel={`You rated ${review.rating} out of 5`} testID={`my-rating-${order.id}`}>
+            <Text style={[st.actionText, { color: c.mutedForeground, fontFamily: 'Inter_500Medium' }]}>You rated</Text>
+            {[1, 2, 3, 4, 5].map((n) => <FontAwesome key={n} name={n <= review.rating ? 'star' : 'star-o'} size={14} color={n <= review.rating ? c.accent : c.border} />)}
+          </View>
+        ) : !q.isError ? (
+          <Pressable onPress={() => router.push(`/order/${order.id}?action=review` as never)} testID={`button-rate-order-${order.id}`} accessibilityRole="button"
+            style={[st.action, { borderColor: c.accent }]}>
+            <Feather name="star" size={15} color={c.foreground} />
+            <Text style={[st.actionText, { color: c.foreground }]}>Rate order</Text>
+          </Pressable>
+        ) : null}
+      <Pressable onPress={() => router.push(`/order/${order.id}?action=reorder` as never)} testID={`button-reorder-${order.id}`} accessibilityRole="button"
+        style={[st.action, { borderColor: c.primary, backgroundColor: c.primary }]}>
+        <Feather name="rotate-ccw" size={15} color={c.primaryForeground} />
+        <Text style={[st.actionText, { color: c.primaryForeground }]}>Reorder</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 10, padding: 14, borderRadius: 14, borderWidth: 1, gap: 10 },
+  card: { marginHorizontal: 16, marginBottom: 10, borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 14, paddingBottom: 14, marginTop: -4 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1 },
+  actionText: { fontFamily: 'Inter_700Bold', fontSize: 14 },
   title: { fontFamily: 'Inter_700Bold', fontSize: 15, flexShrink: 1 },
   sub: { fontFamily: 'Inter_400Regular', fontSize: 13 },
 });

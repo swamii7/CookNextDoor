@@ -36,6 +36,8 @@ import FavoritesPage from "@/pages/customer/favorites";
 import SupportPage from "@/pages/customer/support";
 import DeleteAccountPage from "@/pages/customer/delete-account";
 import TestOrderDetailPage from "@/pages/customer/test-order-detail";
+import ChefPreregisterPage from "@/pages/chef-preregister";
+import { isChefSignupHost } from "@/lib/chef-signup-host";
 
 // Operator-only admin page (separate admin sign-in). Chef tools live in the
 // separate Cook Next Door Business app.
@@ -212,6 +214,7 @@ function Router() {
       <Route path="/support" component={SupportPage} />
       <Route path="/delete-account" component={DeleteAccountPage} />
       <Route path="/test-orders/:id" component={TestOrderDetailPage} />
+      <Route path="/join-as-chef" component={ChefPreregisterPage} />
 
       {/* Admin (operator-only). Chef tools moved to Cook Next Door Business;
           old chef links fall back to the customer home page. */}
@@ -314,6 +317,14 @@ function CartAccountReset() {
 }
 
 function App() {
+  // Chef sign-up domain: show only the pre-registration form, at every path, without the customer app.
+  if (isChefSignupHost()) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ChefPreregisterPage />
+      </QueryClientProvider>
+    );
+  }
   return (
     <WouterRouter base={basePath}>
       {AUTH_MODE === "clerk" ? (

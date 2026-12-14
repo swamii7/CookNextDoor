@@ -33,6 +33,10 @@ import type {
   ChefApplicationResult,
   ChefDetail,
   ChefEarnings,
+  ChefPreregistration,
+  ChefPreregistrationError,
+  ChefPreregistrationInput,
+  ChefPreregistrationResult,
   ChefProfile,
   ChefProfileUpdate,
   ChefSession,
@@ -62,6 +66,7 @@ import type {
   ListDishesParams,
   ListMarketFavoritesParams,
   ListMarketReviewsParams,
+  ListPublicReviewsParams,
   ListSupportCasesParams,
   ListTestOrdersParams,
   MarkNotificationsRead200,
@@ -82,6 +87,7 @@ import type {
   OrderInput,
   OrderPage,
   OrderStatusUpdate,
+  PublicReviewPage,
   RequestDishUploadUrl200,
   ReverseGeocodeParams,
   ReviewModeration,
@@ -3014,6 +3020,115 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getAddTestReviewMutationOptions(options), queryClient);
     }
 
+export const getListPublicReviewsUrl = (params?: ListPublicReviewsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/market/public-reviews?${stringifiedParams}` : `/api/market/public-reviews`
+}
+
+/**
+ * Unauthenticated. Pass exactly one of kitchenId or dishId. Only visible reviews from real (non-test) orders are returned; hidden, pending-report and test-order reviews never are. Reviewer is shown as first name + last initial only.
+ * @summary Public written reviews for one kitchen or one dish
+ */
+export const listPublicReviews = async (params?: ListPublicReviewsParams, options?: Parameters<typeof customFetch>[1]): Promise<PublicReviewPage> => {
+
+  return customFetch<PublicReviewPage>(getListPublicReviewsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicReviewsQueryKey = (params?: ListPublicReviewsParams,) => {
+    return [
+    `/api/market/public-reviews`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPublicReviewsQueryOptions = <TData = Awaited<ReturnType<typeof listPublicReviews>>, TError = ErrorType<void>>(params?: ListPublicReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicReviewsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicReviews>>> = ({ signal }) => listPublicReviews(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPublicReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicReviews>>>
+export type ListPublicReviewsQueryError = ErrorType<void>
+
+
+export function useListPublicReviews<TData = Awaited<ReturnType<typeof listPublicReviews>>, TError = ErrorType<void>>(
+ params: undefined |  ListPublicReviewsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicReviews>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicReviews<TData = Awaited<ReturnType<typeof listPublicReviews>>, TError = ErrorType<void>>(
+ params?: ListPublicReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPublicReviews>>,
+          TError,
+          Awaited<ReturnType<typeof listPublicReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPublicReviews<TData = Awaited<ReturnType<typeof listPublicReviews>>, TError = ErrorType<void>>(
+ params?: ListPublicReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Public written reviews for one kitchen or one dish
+ */
+
+export function useListPublicReviews<TData = Awaited<ReturnType<typeof listPublicReviews>>, TError = ErrorType<void>>(
+ params?: ListPublicReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPublicReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPublicReviewsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListMarketReviewsUrl = (params?: ListMarketReviewsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -3918,6 +4033,281 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getModerateMarketReviewMutationOptions(options), queryClient);
     }
+
+export const getCreateChefPreregistrationUrl = () => {
+
+
+
+
+  return `/api/chef-preregistrations`
+}
+
+/**
+ * Public pre-launch interest form for home chefs. No sign-in.
+ */
+export const createChefPreregistration = async (chefPreregistrationInput: ChefPreregistrationInput, options?: Parameters<typeof customFetch>[1]): Promise<ChefPreregistrationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChefPreregistrationResult>(getCreateChefPreregistrationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chefPreregistrationInput)
+  }
+);}
+
+
+
+
+
+export const getCreateChefPreregistrationMutationKey = () => ['createChefPreregistration'] as const;
+
+export const getCreateChefPreregistrationMutationOptions = <TError = ErrorType<ChefPreregistrationError | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createChefPreregistration>>, TError,CreateChefPreregistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createChefPreregistration>>, TError,CreateChefPreregistrationMutationVariables, TContext> => {
+
+const mutationKey = getCreateChefPreregistrationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createChefPreregistration>>, CreateChefPreregistrationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createChefPreregistration(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateChefPreregistrationMutationResult = NonNullable<Awaited<ReturnType<typeof createChefPreregistration>>>
+    export type CreateChefPreregistrationMutationBody = BodyType<ChefPreregistrationInput>
+    export type CreateChefPreregistrationMutationError = ErrorType<ChefPreregistrationError | void>
+    export type CreateChefPreregistrationMutationVariables = {data: BodyType<ChefPreregistrationInput>}
+
+    export const useCreateChefPreregistration = <TError = ErrorType<ChefPreregistrationError | void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createChefPreregistration>>, TError,CreateChefPreregistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createChefPreregistration>>,
+        TError,
+        CreateChefPreregistrationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateChefPreregistrationMutationOptions(options), queryClient);
+    }
+
+export const getListChefPreregistrationsUrl = () => {
+
+
+
+
+  return `/api/admin/chef-preregistrations`
+}
+
+export const listChefPreregistrations = async ( options?: Parameters<typeof customFetch>[1]): Promise<ChefPreregistration[]> => {
+
+  return customFetch<ChefPreregistration[]>(getListChefPreregistrationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListChefPreregistrationsQueryKey = () => {
+    return [
+    `/api/admin/chef-preregistrations`
+    ] as const;
+    }
+
+
+export const getListChefPreregistrationsQueryOptions = <TData = Awaited<ReturnType<typeof listChefPreregistrations>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListChefPreregistrationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listChefPreregistrations>>> = ({ signal }) => listChefPreregistrations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListChefPreregistrationsQueryResult = NonNullable<Awaited<ReturnType<typeof listChefPreregistrations>>>
+export type ListChefPreregistrationsQueryError = ErrorType<unknown>
+
+
+export function useListChefPreregistrations<TData = Awaited<ReturnType<typeof listChefPreregistrations>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChefPreregistrations>>,
+          TError,
+          Awaited<ReturnType<typeof listChefPreregistrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChefPreregistrations<TData = Awaited<ReturnType<typeof listChefPreregistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChefPreregistrations>>,
+          TError,
+          Awaited<ReturnType<typeof listChefPreregistrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChefPreregistrations<TData = Awaited<ReturnType<typeof listChefPreregistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListChefPreregistrations<TData = Awaited<ReturnType<typeof listChefPreregistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChefPreregistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListChefPreregistrationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadChefPreregistrationsCsvUrl = () => {
+
+
+
+
+  return `/api/admin/chef-preregistrations.csv`
+}
+
+export const downloadChefPreregistrationsCsv = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getDownloadChefPreregistrationsCsvUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadChefPreregistrationsCsvQueryKey = () => {
+    return [
+    `/api/admin/chef-preregistrations.csv`
+    ] as const;
+    }
+
+
+export const getDownloadChefPreregistrationsCsvQueryOptions = <TData = Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadChefPreregistrationsCsvQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>> = ({ signal }) => downloadChefPreregistrationsCsv({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DownloadChefPreregistrationsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>>
+export type DownloadChefPreregistrationsCsvQueryError = ErrorType<unknown>
+
+
+export function useDownloadChefPreregistrationsCsv<TData = Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadChefPreregistrationsCsv<TData = Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useDownloadChefPreregistrationsCsv<TData = Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useDownloadChefPreregistrationsCsv<TData = Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadChefPreregistrationsCsv>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getDownloadChefPreregistrationsCsvQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListFssaiLicensesUrl = () => {
 

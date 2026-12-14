@@ -12,9 +12,9 @@ import { errorText, istDateTime } from '@/lib/market';
 export default function Support() { return <CustomerGate><SupportContent /></CustomerGate>; }
 function SupportContent() {
   const { userId } = useAuth();
-  const preset = useLocalSearchParams<{ orderId?: string }>();
+  const preset = useLocalSearchParams<{ orderId?: string; subject?: string }>();
   const [orderId, setOrderId] = useState(preset.orderId ?? '');
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState((preset.subject ?? '').slice(0, 120));
   const [message, setMessage] = useState('');
   const [err, setErr] = useState('');
   const [pages, setPages] = useState<(string | undefined)[]>([undefined]);
@@ -24,7 +24,7 @@ function SupportContent() {
   const qc = useQueryClient();
   const refresh = () => { void qc.invalidateQueries({ queryKey: getListSupportCasesQueryKey() }); };
   return <CustomerScreen><H>Customer care</H><P muted>Open a case about a test order or your account. Replies appear here.</P>
-    <Btn label={`Email ${SUPPORT_EMAIL}`} variant="ghost" onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
+    <Btn label={`Email ${SUPPORT_EMAIL}`} variant="ghost" onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}${preset.orderId ? `?subject=${encodeURIComponent(`Order #${preset.orderId}`)}` : ''}`)} />
     <Card><Field label="Test order number (optional)" value={orderId} onChangeText={setOrderId} keyboardType="number-pad" />
       <Field label="Subject" value={subject} onChangeText={setSubject} maxLength={120} />
       <Field label="What happened?" value={message} onChangeText={setMessage} maxLength={2000} multiline />
