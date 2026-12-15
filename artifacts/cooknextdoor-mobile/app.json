@@ -22,6 +22,7 @@
         "backgroundColor": "#FAF6EC"
       },
       "package": "com.cooknextdoor.app",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 8
     },
     "web": {
