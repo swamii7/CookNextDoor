@@ -72,12 +72,12 @@ function RootLayoutNav() {
       <Stack.Screen name="chef/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="search" options={{ headerShown: false, animation: "fade" }} />
       <Stack.Screen name="cart" options={{ title: 'Your Cart' }} />
-      <Stack.Screen name="checkout" options={{ title: 'Test checkout' }} />
+      <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
       <Stack.Screen
         name="pay"
         options={{ title: 'Payment', gestureEnabled: false }}
       />
-      <Stack.Screen name="order/[id]" options={{ title: 'Test order' }} />
+      <Stack.Screen name="order/[id]" options={{ title: 'Order' }} />
       <Stack.Screen name="favorites" options={{ title: 'Favourites' }} />
       <Stack.Screen name="tiffin/index" options={{ title: 'My tiffin plans' }} />
       <Stack.Screen name="tiffin/subscribe" options={{ title: 'Subscribe to tiffin' }} />

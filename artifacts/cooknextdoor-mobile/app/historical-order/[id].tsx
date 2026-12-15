@@ -30,7 +30,7 @@ function Receipt({ userId, id }: { userId: string | null; id: number }) {
   const o = q.data;
   // Historical receipts must retain their actual currency, never relabel USD as INR.
   const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency ?? 'USD' }).format(value);
-  return <CustomerScreen><H>Historical purchase #{o.id}</H><P muted>This is not a test order. Read-only receipt; no new payment is collected.</P>
+  return <CustomerScreen><H>Historical purchase #{o.id}</H><P muted>Read-only receipt; no new payment is collected.</P>
     <Card><H size={19}>{o.chefName}</H><P>Status: {o.status}</P><P>Payment: {o.paymentStatus ?? 'Unknown'}</P><P>{o.fulfillment} · {o.scheduledTime}</P></Card>
     <Card>{o.items.map(i => <P key={i.id}>{i.quantity} × {i.name} · {money(i.unitPrice * i.quantity)}</P>)}<P>Subtotal: {money(o.subtotal)}</P><P>Historical platform fee: {money(o.platformFee)}</P><P>Delivery: {money(o.deliveryFee)}</P><P>Tip: {money(o.tip)}</P><P>Discount: {money(o.rewardsDiscount)}</P><P bold>Total: {money(o.total)}</P></Card>
     {o.pickupAddress ? <Card><H size={17}>Pickup</H><P>{o.pickupAddress}</P><P>{o.pickupInstructions}</P></Card> : null}

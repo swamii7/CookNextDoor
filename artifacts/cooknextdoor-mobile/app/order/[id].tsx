@@ -15,7 +15,7 @@ import {
 } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { Btn, Card, Empty, ErrorBox, Field, H, P, StatusPill, TestBanner } from '@/components/kit';
+import { Btn, Card, Empty, ErrorBox, Field, H, P, StatusPill } from '@/components/kit';
 import { errorText, inr, istDateTime } from '@/lib/market';
 
 export default function TestOrderDetail() {
@@ -41,10 +41,10 @@ export default function TestOrderDetail() {
 
   if (isLoaded && !isSignedIn) return <Empty icon="lock" title="Sign in to view this order" action={<Btn label="Sign in" onPress={() => router.push('/sign-in' as never)} />} />;
   if (order.isLoading || !isLoaded) return <OrderDetailSkeleton />;
-  if (order.isError || !order.data) return <View style={{ padding: 16, backgroundColor: c.background, flex: 1 }}><ErrorBox message={errorText(order.error, "We couldn't load this test order. It may belong to another account.")} onRetry={() => void order.refetch()} /></View>;
+  if (order.isError || !order.data) return <View style={{ padding: 16, backgroundColor: c.background, flex: 1 }}><ErrorBox message={errorText(order.error, "We couldn't load this order. It may belong to another account.")} onRetry={() => void order.refetch()} /></View>;
 
   const o = order.data;
-  const canCancel = o.status === 'new' || o.status === 'accepted';
+  const canCancel = !o.isTest && (o.status === 'new' || o.status === 'accepted');
   const review = (reviews.data?.items ?? []).find((r) => r.orderId === o.id);
   const tracker = buildTracker({ status: o.status, events: o.events, placedAt: o.placedAt });
   const windowText = `Pickup window ${istDateTime(o.scheduledAt)}`;
@@ -59,7 +59,7 @@ export default function TestOrderDetail() {
 
   const doCancel = () => {
     if (reason.trim().length < 3) return setMsg('Add a short reason (at least 3 characters).');
-    Alert.alert('Cancel this test order?', 'The cook will see your reason. This cannot be undone.', [
+    Alert.alert('Cancel this order?', 'The cook will see your reason. This cannot be undone.', [
       { text: 'Keep order', style: 'cancel' },
       {
         text: 'Cancel order', style: 'destructive', onPress: () => change.mutate(
@@ -70,7 +70,7 @@ export default function TestOrderDetail() {
               void qc.invalidateQueries({ queryKey: getListTestOrdersQueryKey() });
               void qc.invalidateQueries({ queryKey: getGetTestAnalyticsQueryKey() });
               void qc.invalidateQueries({ queryKey: getListKitchenSlotsQueryKey(o.chefId) });
-              setCancelOpen(false); setMsg('Test order cancelled.');
+              setCancelOpen(false); setMsg('Order cancelled.');
             },
             onError: (e) => { void order.refetch(); setMsg(errorText(e, "Couldn't cancel. The cook may have started cooking.")); },
           },
@@ -87,7 +87,7 @@ export default function TestOrderDetail() {
     });
   };
 
-  const reviewSection = o.status === 'completed' ? (
+  const reviewSection = !o.isTest && o.status === 'completed' ? (
         review ? (
           <Card tone="shelf">
             <H size={16}>Your rating: {review.rating} of 5</H>
@@ -97,6 +97,7 @@ export default function TestOrderDetail() {
         ) : (
           <Card>
             <H size={16}>Rate this kitchen</H>
+            <P muted size={12}>Written reviews may be shown publicly with your first name and last initial.</P>
             <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable key={n} onPress={() => setRating(n)} testID={`star-${n}`} hitSlop={6}>
@@ -120,7 +121,7 @@ export default function TestOrderDetail() {
 
   return (
     <KeyboardAwareScrollViewCompat style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
-      <TestBanner title={`Test order #${o.id}`} body="Nothing is charged, delivered or paid to the cook." />
+      <H size={20}>Order #{o.id}</H>
       {action === 'review' ? reviewSection : action === 'reorder' ? reorderSection : null}
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -128,7 +129,8 @@ export default function TestOrderDetail() {
           <StatusPill status={o.status} label={trackerLabel(o.status)} />
         </View>
         <P muted size={13}>Pickup {istDateTime(o.scheduledAt)}</P>
-        <P muted size={13}>Payment preference: {o.paymentPreference === 'upi' ? 'UPI' : 'Cash at pickup'} (not collected)</P>
+        <P bold>{o.isTest ? "Practice record · No payment due" : ["cancelled", "declined"].includes(o.status)
+          ? "No payment due" : o.status === "completed" ? `Cash at pickup · ${inr(o.total)}` : `Pay ${inr(o.total)} in cash at pickup`}</P>
         <OrderTracker steps={tracker.steps} terminal={tracker.terminal} currentInfo={currentInfo} />
         <P muted size={12}>Steps change when the cook updates the order; times are when that happened. Pickup only, no live tracking.</P>
       </Card>
@@ -148,7 +150,7 @@ export default function TestOrderDetail() {
         {o.items.map((i) => <View key={i.dishId} style={st.row}><P>{i.quantity} x {i.name}</P><P bold>{inr(i.unitPrice * i.quantity)}</P></View>)}
         <View style={[st.row, { borderTopWidth: 1, borderColor: c.border, paddingTop: 8 }]}><P muted>Subtotal</P><P>{inr(o.subtotal)}</P></View>
         <View style={st.row}><P muted>Platform fee</P><P>{inr(o.platformFee)}</P></View>
-        <View style={st.row}><P bold>Total (test)</P><P bold>{inr(o.total)}</P></View>
+        <View style={st.row}><P bold>Total</P><P bold>{inr(o.total)}</P></View>
         {o.instructions ? <P muted size={13}>Instructions: {o.instructions}</P> : null}
       </Card>
 
@@ -166,7 +168,7 @@ export default function TestOrderDetail() {
               <Btn label="Cancel order" variant="danger" onPress={doCancel} loading={change.isPending} style={{ flex: 1 }} testID="button-confirm-cancel" />
             </View>
           </Card>
-        ) : <Btn label="Cancel test order" variant="outline" icon="x-circle" onPress={() => setCancelOpen(true)} testID="button-cancel-order" />
+        ) : <Btn label="Cancel order" variant="outline" icon="x-circle" onPress={() => setCancelOpen(true)} testID="button-cancel-order" />
       ) : null}
 
       {action !== 'review' ? reviewSection : null}

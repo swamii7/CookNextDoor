@@ -4,19 +4,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useListChefDishes, getListChefDishesQueryKey } from '@workspace/api-client-react';
+import { useGetChef, getGetChefQueryKey } from '@workspace/api-client-react';
 import { useCart } from '@/context/CartContext';
 import { useColors } from '@/hooks/useColors';
 import { resolveAssetUrl } from '@/lib/assetUrl';
 import { inr } from '@/lib/market';
-import { Btn, Card, Empty, H, P, TestBanner } from '@/components/kit';
+import { Btn, Card, Empty, H, P } from '@/components/kit';
 
 export function CartScreen({ showBack = true }: { showBack?: boolean }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const { items, subtotal, chefId, updateQuantity, removeItem, clearCart } = useCart();
   const cid = chefId ?? 0;
-  const live = useListChefDishes(cid, { query: { queryKey: getListChefDishesQueryKey(cid), enabled: cid > 0, refetchInterval: 30_000 } });
+  const live = useGetChef(cid, { query: { queryKey: getGetChefQueryKey(cid), enabled: cid > 0, refetchInterval: 30_000 } });
   const top = showBack ? 16 : Platform.OS === 'web' ? 67 : insets.top + 12;
 
   if (!items.length) {
@@ -38,7 +38,7 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
           <Feather name="chevron-right" size={16} color={c.heading} />
         </Pressable>
         {items.map((i) => {
-          const d = live.data?.find((x) => x.id === i.dishId);
+          const d = live.data?.dishes.find((x) => x.id === i.dishId);
           const gone = live.data && (!d || !d.published);
           const low = d && d.quantityAvailable < i.quantity;
           const priceChanged = d && d.price !== i.price;
@@ -68,10 +68,10 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
           <P muted size={12}>Pickup only. The server recalculates the total.</P>
         </Card>
         <Pressable onPress={clearCart}><Text style={{ color: c.mutedForeground, textAlign: 'center', fontFamily: 'Inter_500Medium', padding: 8 }}>Clear cart</Text></Pressable>
-        <TestBanner title="Test ordering" body="Checkout places a test order only. No money is collected online or at pickup." />
+        <Card tone="shelf"><P bold>Cash at pickup</P><P>Pay the cook when you collect your food. No delivery.</P></Card>
       </ScrollView>
       <View style={[st.footer, { backgroundColor: c.card, borderColor: c.border, paddingBottom: showBack ? insets.bottom + 12 : 12 }]}>
-        <Btn label={`Continue to test checkout · ${inr(subtotal)}`} onPress={() => router.push('/checkout')} testID="button-checkout" />
+        <Btn label={`Continue to checkout · ${inr(subtotal)}`} onPress={() => router.push('/checkout')} testID="button-checkout" />
       </View>
     </View>
   );

@@ -7,14 +7,14 @@ import { useAuth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetKitchenAvailabilityQueryKey, getGetMarketProfileQueryKey, getGetTestAnalyticsQueryKey,
-  getListChefDishesQueryKey, getListKitchenSlotsQueryKey, getListMarketAddressesQueryKey, getListTestOrdersQueryKey,
-  useGetKitchenAvailability, useGetMarketProfile, useListChefDishes, useListKitchenSlots, useListMarketAddresses, usePlaceTestOrder,
+  getGetChefQueryKey, getListKitchenSlotsQueryKey, getListMarketAddressesQueryKey, getListTestOrdersQueryKey,
+  useGetKitchenAvailability, useGetMarketProfile, useGetChef, useListKitchenSlots, useListMarketAddresses, usePlaceTestOrder,
 } from '@workspace/api-client-react';
 import { useCart } from '@/context/CartContext';
 import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { Btn, Card, Check, Chip, Empty, ErrorBox, Field, H, P, Skeleton, TestBanner } from '@/components/kit';
+import { Btn, Card, Check, Chip, Empty, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
 import { checkSlot, dateKeyLabel, errorStatus, errorText, groupByIstDate, inr, istDateTime, istTime, newRequestKey, RADIUS_KM } from '@/lib/market';
 
 export default function CheckoutScreen() {
@@ -28,7 +28,7 @@ export default function CheckoutScreen() {
 
   const kitchen = useGetKitchenAvailability(cid, { query: { queryKey: getGetKitchenAvailabilityQueryKey(cid), enabled: cid > 0 } });
   const slots = useListKitchenSlots(cid, { query: { queryKey: getListKitchenSlotsQueryKey(cid), enabled: cid > 0, refetchInterval: 30_000 } });
-  const live = useListChefDishes(cid, { query: { queryKey: getListChefDishesQueryKey(cid), enabled: cid > 0, refetchInterval: 30_000 } });
+  const live = useGetChef(cid, { query: { queryKey: getGetChefQueryKey(cid), enabled: cid > 0, refetchInterval: 30_000 } });
   const profile = useGetMarketProfile({ query: { queryKey: getGetMarketProfileQueryKey(), enabled: signed } });
   const addresses = useListMarketAddresses({ query: { queryKey: getListMarketAddressesQueryKey(), enabled: signed } });
   const here = useCustomerLocation();
@@ -42,8 +42,8 @@ export default function CheckoutScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [instructions, setInstructions] = useState('');
-  const [pref, setPref] = useState<'cash' | 'upi'>('cash');
   const [ack, setAck] = useState(false);
+  useEffect(() => setAck(false), [subtotal, cid, userId]);
   const [err, setErr] = useState('');
 
   const initFor = useRef<string | null>(null);
@@ -75,11 +75,11 @@ export default function CheckoutScreen() {
   }, [slot, slotList, lines, now]);
 
   const changed = useMemo(() => items.flatMap((i) => {
-    const d = live.data?.find((x) => x.id === i.dishId);
+    const d = live.data?.dishes.find((x) => x.id === i.dishId);
     return d && d.price !== i.price ? [{ item: i, price: d.price }] : [];
   }), [items, live.data]);
   const unavailable = useMemo(() => items.filter((i) => {
-    const d = live.data?.find((x) => x.id === i.dishId);
+    const d = live.data?.dishes.find((x) => x.id === i.dishId);
     return live.data && (!d || !d.published || d.quantityAvailable < i.quantity);
   }), [items, live.data]);
 
@@ -90,9 +90,11 @@ export default function CheckoutScreen() {
 
   const currency = items[0]?.currency ?? 'INR';
   const blocked = !items.length ? 'Your cart is empty.'
-    : currency !== 'INR' ? 'Test orders support INR-priced dishes only. Remove older items to continue.'
+    : currency !== 'INR' ? 'Orders support INR-priced dishes only. Remove older items to continue.'
+    : live.isLoading ? "Checking current prices…"
+    : live.isError || !live.data ? "Could not verify prices. Return to the cart and retry."
     : kitchen.isLoading ? 'Checking the kitchen schedule...'
-    : kitchen.isError || !kitchen.data ? "We couldn't confirm the kitchen schedule. Retry before placing a test order."
+    : kitchen.isError || !kitchen.data ? "We couldn't confirm the kitchen schedule. Retry before placing an order."
     : kitchen.data.settings.paused ? (kitchen.data.reason || 'This kitchen has paused ordering.')
     : slots.isLoading ? 'Loading pickup windows...'
     : slots.isError ? "We couldn't load pickup windows. Retry."
@@ -112,17 +114,17 @@ export default function CheckoutScreen() {
 
   const submit = () => {
     setErr('');
-    if (!signed) return setErr('Sign in to place a test order.');
+    if (!signed) return setErr('Sign in to place an order.');
     if (blocked) return setErr(blocked);
     if (!slot) return setErr('Choose a pickup window.');
     if (!loc) return setErr('Choose a saved place or use your current location so we can check you are within 15 km.');
     if (!name.trim()) return setErr('Add your name.');
     if (phone.replace(/\D/g, '').length < 10) return setErr('Add a 10-digit mobile number the cook can reach.');
-    if (!ack) return setErr('Tick the test-order confirmation to continue.');
+    if (!ack) return setErr('Confirm you’ll pay in cash at pickup to continue.');
     const chk = checkSlot(slotList.find((s) => s.at === slot), lines, Date.now());
     if (!chk.ok) { setSlot(''); return setErr(`That pickup window is no longer available: ${chk.reason}`); }
     const payload = {
-      chefId: cid, scheduledAt: slot, paymentPreference: pref,
+      chefId: cid, scheduledAt: slot, paymentPreference: 'cash' as const, cashAtPickupConfirmed: ack,
       items: items.map((i) => ({ dishId: i.dishId, quantity: i.quantity, expectedPrice: i.price })),
       name: name.trim(), phone: phone.trim(), instructions: instructions.trim(), lat: loc.lat, lng: loc.lng,
     };
@@ -137,7 +139,7 @@ export default function CheckoutScreen() {
       },
       onError: (e) => {
         if (errorStatus(e) === 409) { void live.refetch(); void slots.refetch(); }
-        setErr(errorText(e, "We couldn't place the test order. Your details are kept; try again."));
+        setErr(errorText(e, "We couldn't place the order. Your details are kept; try again."));
       },
     });
   };
@@ -154,9 +156,8 @@ export default function CheckoutScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <KeyboardAwareScrollViewCompat contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
-        <TestBanner title="Test checkout, not a real order" body="Nothing is charged, delivered or paid to the cook." />
         {!signed ? (
-          <Card tone="shelf"><P bold>Sign in to place a test order.</P><View style={{ marginTop: 10 }}><Btn label="Sign in" onPress={() => router.push('/sign-in' as never)} /></View></Card>
+          <Card tone="shelf"><P bold>Sign in to place an order.</P><View style={{ marginTop: 10 }}><Btn label="Sign in" onPress={() => router.push('/sign-in' as never)} /></View></Card>
         ) : null}
 
         <Section n={1} title="Pickup from the kitchen" icon="home">
@@ -213,19 +214,11 @@ export default function CheckoutScreen() {
           <Field label="Preparation instructions (optional)" value={instructions} onChangeText={setInstructions} maxLength={500} multiline placeholder="Less oil, no coriander, extra chutney" />
         </Section>
 
-        <Section n={4} title="Payment preference (test only)" icon="credit-card">
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {([['cash', 'Cash at pickup'], ['upi', 'UPI']] as const).map(([v, l]) => (
-              <Pressable key={v} onPress={() => setPref(v)} testID={`pref-${v}`} style={[st.pref, { borderColor: pref === v ? c.primary : c.border, backgroundColor: pref === v ? c.muted : c.card }]}>
-                <View style={[st.radio, { borderColor: c.primary }]}>{pref === v ? <View style={[st.dot, { backgroundColor: c.primary }]} /> : null}</View>
-                <Text style={{ fontFamily: 'Inter_600SemiBold', color: c.foreground, flexShrink: 1, fontSize: 14 }} numberOfLines={2}>{l}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <P muted size={12}>This only records a preference. You won't be charged online or at pickup.</P>
+        <Section n={4} title="Cash at pickup" icon="credit-card">
+          <P muted size={13}>Pay the cook when you collect your food. No online payment or delivery.</P>
           <View style={{ height: 10 }} />
-          <Check checked={ack} onToggle={() => setAck((v) => !v)} testID="checkbox-test-order">
-            <P>I understand this is a <Text style={{ fontFamily: 'Inter_700Bold' }}>test order</Text>. Nothing is charged, delivered or paid to the cook.</P>
+          <Check checked={ack} onToggle={() => setAck((v) => !v)} testID="checkbox-cash-pickup">
+            <P>I’ll collect my order and pay the cook in cash.</P>
           </Check>
         </Section>
 
@@ -247,15 +240,15 @@ export default function CheckoutScreen() {
           ) : null}
           <View style={[st.row, { borderTopWidth: 1, borderColor: c.border, paddingTop: 8, marginTop: 4 }]}><P muted>Food subtotal</P><P bold>{inr(subtotal)}</P></View>
           <View style={st.row}><P muted>Platform fee</P><P bold>{inr(0)}</P></View>
-          <View style={st.row}><P bold>Total (test)</P><P bold>{inr(subtotal)}</P></View>
-          <P muted size={11}>The server recalculates the total. Payment is not collected for test orders.</P>
+          <View style={st.row}><P bold>Total</P><P bold>{inr(subtotal)}</P></View>
+          <P bold>{currency === 'INR' ? `Pay ${inr(subtotal)} in cash at pickup` : 'Cash at pickup · INR only'}</P>
           {slot ? <P size={12}>Pickup {istDateTime(slot)}</P> : null}
         </Card>
         {(kitchen.isError || slots.isError) ? <Btn label="Retry schedule check" variant="outline" onPress={() => { void kitchen.refetch(); void slots.refetch(); }} /> : null}
       </KeyboardAwareScrollViewCompat>
       <View style={[st.footer, { backgroundColor: c.card, borderColor: c.border, paddingBottom: insets.bottom + 12 }]}>
         {err || (blocked && !live.isLoading) ? <Text style={{ color: c.destructive, fontFamily: 'Inter_500Medium', marginBottom: 8 }} testID="text-checkout-error">{err || blocked}</Text> : null}
-        <Btn label="Place test order" onPress={submit} loading={place.isPending} disabled={!signed} testID="button-place-test-order" />
+        <Btn label={`Place order · ${inr(subtotal)}`} onPress={submit} loading={place.isPending} disabled={!signed} testID="button-place-order" />
       </View>
     </View>
   );
@@ -279,9 +272,6 @@ const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: { width: '31%', paddingVertical: 10, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
   note: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 12, padding: 12, marginTop: 10 },
-  pref: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 12, marginBottom: 8 },
-  radio: { width: 18, height: 18, flexShrink: 0, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   num: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, borderTopWidth: 1 },

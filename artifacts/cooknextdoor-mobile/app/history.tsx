@@ -23,7 +23,7 @@ function HistoryContent({ userId }: { userId: string | null }) {
   const remote = q.data ?? [];
   const localOnly = local.filter(o => !remote.some(r => r.id === o.id));
   return <CustomerScreen><H>Historical orders</H>
-    <P muted>These are earlier purchases, separate from test orders. New payments remain unavailable.</P>
+    <P muted>Receipts for earlier purchases, separate from cash-at-pickup orders.</P>
     {!userId ? <P>Showing purchase receipts saved on this device before account-specific storage. Sign in to see purchases linked to your account.</P> : null}
     {userId && q.isLoading ? <Skeleton /> : q.isError ? <ErrorBox message={errorText(q.error)} onRetry={() => void q.refetch()} /> : null}
     {remote.map(o => <Card key={o.id}><H size={17}>{o.chefName} · #{o.id}</H><P>{o.status} · {o.paymentStatus}</P><Btn label="View historical order" onPress={() => router.push(`/historical-order/${o.id}` as never)} /></Card>)}

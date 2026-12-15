@@ -31,7 +31,7 @@ export function Reorder({ order, autoStart = false }: { order: TestOrder; autoSt
       try {
         const d = await getDish(old.dishId, { cache: 'no-store' });
         if (!d.published || d.quantityAvailable <= 0 || d.chefId !== order.chefId || (d.currency ?? 'INR') !== 'INR') {
-          changes.push(`${old.name} is unavailable for INR test ordering.`); continue;
+          changes.push(`${old.name} is unavailable for cash pickup.`); continue;
         }
         const quantity = Math.min(old.quantity, d.quantityAvailable);
         if (quantity < old.quantity) changes.push(`${d.name}: reduced to ${quantity} portions.`);
@@ -49,7 +49,7 @@ export function Reorder({ order, autoStart = false }: { order: TestOrder; autoSt
     {notes.map((n, i) => <P key={i}>{n}</P>)}
     {proposal ? proposal.length ? <>
       {proposal.map(i => <P key={i.dishId}>{i.quantity} × {i.name} · {inr(i.price * i.quantity)}</P>)}
-      <P>Platform fee ₹0. Test only: no charge or fulfilment. Stock and prices are checked again at checkout.</P>
+      <P>Platform fee ₹0. Pay in cash at pickup. Stock and prices are checked again at checkout.</P>
       <P>{otherKitchen ? 'Your cart has items from another kitchen. They will be removed and replaced with these.' : cart.items.length ? 'This replaces all items currently in your cart.' : 'Add these items to your cart?'}</P>
       <Btn label={cart.items.length ? 'Replace cart with these items' : 'Add to cart'} onPress={() => {
         cart.clearCart();
