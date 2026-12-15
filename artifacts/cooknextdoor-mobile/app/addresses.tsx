@@ -1,8 +1,9 @@
+import { AddressSearch } from '@/components/AddressSearch';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
-import { useListMarketAddresses, getListMarketAddressesQueryKey, useAddMarketAddress, useEditMarketAddress, useDeleteMarketAddress, useSearchLocations, MarketAddressInputLabel, type MarketAddress, type GeoResult } from '@workspace/api-client-react';
+import { useListMarketAddresses, getListMarketAddressesQueryKey, useAddMarketAddress, useEditMarketAddress, useDeleteMarketAddress, MarketAddressInputLabel, type MarketAddress, type GeoResult } from '@workspace/api-client-react';
 import { CustomerGate, CustomerScreen } from '@/components/CustomerScreen';
 import { Btn, Card, Check, Chip, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
 import CustomerMap from '@/components/CustomerMap';
@@ -41,14 +42,12 @@ function AddressForm({ initial, done, cancel }: { initial: MarketAddress | null;
   const [confirmed, setConfirmed] = useState(false);
   const [err, setErr] = useState('');
   const here = useCustomerLocation();
-  const results = useSearchLocations({ q: search }, { query: { enabled: search.trim().length >= 3 } });
   const add = useAddMarketAddress();
   const edit = useEditMarketAddress();
   const pick = (p: GeoResult) => { setPin(p); setAddress(p.label); setSearch(''); setConfirmed(false); };
   return <Card><H size={17}>{initial ? 'Edit place' : 'New place'}</H>
     <View style={{ flexDirection: 'row' }}>{Object.values(MarketAddressInputLabel).map(l => <Chip key={l} label={l} active={label === l} onPress={() => setLabel(l)} />)}</View>
-    <Field label="Search for a building or road" value={search} onChangeText={setSearch} />
-    {search.length >= 3 ? results.isFetching ? <Skeleton h={40} /> : results.isError ? <ErrorBox message="Address search failed." onRetry={() => void results.refetch()} /> : results.data?.length ? results.data.map((p, i) => <Btn key={i} label={p.label} variant="outline" onPress={() => pick(p)} />) : <P>No matching places. Try a nearby road.</P> : null}
+    <AddressSearch label="Search for a building or road" value={search} onChange={setSearch} onPick={pick} />
     <Btn label={here.status === 'requesting' ? 'Locating…' : 'Locate me'} variant="outline" onPress={() => void here.requestLocation()} />
     {here.status === 'denied' ? <P>Location access unavailable. Search for your address instead.</P> : null}
     {here.location ? <Btn label="Use selected location" variant="ghost" onPress={() => { setPin({ ...here.location!, label: here.location!.label ?? 'Current location' }); setConfirmed(false); }} /> : null}

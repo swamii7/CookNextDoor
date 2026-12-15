@@ -1,10 +1,11 @@
+import { AddressSearch } from '@/components/AddressSearch';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { DishCategory, getGetKitchenAvailabilityQueryKey, getSearchLocationsQueryKey, useGetKitchenAvailability, useSearchLocations, type Dish } from '@workspace/api-client-react';
+import { DishCategory, getGetKitchenAvailabilityQueryKey, useGetKitchenAvailability, type Dish } from '@workspace/api-client-react';
 import { QuickChips, CategoryRow } from '@/components/HomeDiscovery';
 import { INITIAL_DISCOVERY, setDiscovery, useDiscovery, useNearbyDishes, type Diet, type NearbyDish } from '@/lib/discovery';
 import { useColors } from '@/hooks/useColors';
@@ -64,10 +65,6 @@ function LocationPicker({ onDone, canCancel }: { onDone: () => void; canCancel: 
   const c = useColors();
   const loc = useCustomerLocation();
   const [text, setText] = useState('');
-  const [q, setQ] = useState('');
-  useEffect(() => { const t = setTimeout(() => setQ(text.trim()), 350); return () => clearTimeout(t); }, [text]);
-  const params = { q };
-  const results = useSearchLocations(params, { query: { queryKey: getSearchLocationsQueryKey(params), enabled: q.length >= 3 } });
   const prevStatus = React.useRef(loc.status);
   useEffect(() => {
     if (prevStatus.current === 'requesting' && loc.status === 'granted') onDone();
@@ -88,22 +85,10 @@ function LocationPicker({ onDone, canCancel }: { onDone: () => void; canCancel: 
         </View>
       ) : null}
       <Text style={{ textAlign: 'center', color: c.mutedForeground, fontFamily: 'Inter_500Medium', marginVertical: 18 }}>or search an area or address</Text>
-      <View style={[st.search, { borderColor: c.border, backgroundColor: c.card }]}>
-        <Feather name="search" size={16} color={c.mutedForeground} />
-        <TextInput value={text} onChangeText={setText} placeholder="Bandra West, Mumbai" placeholderTextColor={c.mutedForeground} style={[st.searchInput, { color: c.foreground }]} autoCorrect={false} testID="input-place-search" returnKeyType="search" />
-      </View>
-      {q.length >= 3 ? (
-        results.isLoading ? <Skeleton h={50} style={{ marginTop: 10 }} />
-          : results.isError ? <ErrorBox message="Place search failed." onRetry={() => void results.refetch()} />
-          : (results.data ?? []).length === 0 ? <P muted size={13}>No places found for "{q}".</P>
-          : (results.data ?? []).slice(0, 8).map((r, i) => (
-            <Pressable key={`${r.lat},${r.lng},${i}`} onPress={() => { loc.setLocation({ lat: r.lat, lng: r.lng, label: r.label, source: 'manual' }); onDone(); }}
-              style={[st.result, { borderColor: c.border }]} testID={`place-result-${i}`}>
-              <Feather name="map-pin" size={14} color={c.primary} />
-              <Text style={{ flex: 1, color: c.foreground, fontFamily: 'Inter_500Medium' }} numberOfLines={2}>{r.label}</Text>
-            </Pressable>
-          ))
-      ) : text.length > 0 ? <P muted size={12}>Type at least 3 characters.</P> : null}
+      <AddressSearch place label="" value={text} onChange={setText} onPick={r => {
+        loc.setLocation({ lat: r.lat, lng: r.lng, label: r.label, source: 'manual' });
+        onDone();
+      }} />
       {canCancel ? <Btn label="Keep current place" variant="ghost" onPress={onDone} style={{ marginTop: 16 }} /> : null}
     </ScrollView>
   );
@@ -367,7 +352,6 @@ const st = StyleSheet.create({
   brand: { fontFamily: 'Inter_700Bold', fontSize: 17, letterSpacing: -0.3 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12 },
   searchInput: { flex: 1, paddingVertical: 12, fontFamily: 'Inter_400Regular', fontSize: 15 },
-  result: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1 },
   card: { marginHorizontal: 16, marginBottom: 14, borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
   panel: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
   cardImg: { width: '100%', height: 170 },
