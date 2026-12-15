@@ -1,7 +1,9 @@
 import { Image } from 'expo-image';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, Platform, ActivityIndicator } from 'react-native';
-import { useSignIn, useSSO } from '@clerk/expo';
+import { useSignIn } from '@clerk/expo/legacy';
+import { sendEmailCode, verifyEmailCode, emailError } from '@/lib/emailAuth';
+import { useSSO } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
@@ -12,9 +14,9 @@ import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollV
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-export const useWarmUpBrowser = () => {
+const useWarmUpBrowser = () => {
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
+    if (!SHOW_GOOGLE_AUTH || Platform.OS !== 'android') return;
     void WebBrowser.warmUpAsync();
     return () => {
       void WebBrowser.coolDownAsync();
@@ -26,14 +28,18 @@ WebBrowser.maybeCompleteAuthSession();
 
 function ClerkSignInScreen() {
   useWarmUpBrowser();
-  const { signIn, errors, fetchStatus } = useSignIn();
+  const { signIn, setActive } = useSignIn();
   const { startSSOFlow } = useSSO();
   const router = useRouter();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   
   const [emailAddress, setEmailAddress] = useState('');
-  const [password, setPassword] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [remaining, setRemaining] = useState(0);
+  const lock = useRef(false);
   const [code, setCode] = useState('');
 
   const handleGoogleSignIn = useCallback(async () => {
@@ -56,113 +62,50 @@ function ClerkSignInScreen() {
     }
   }, [startSSOFlow, router]);
 
-  const handleSubmit = async () => {
-    try {
-      const result = await signIn.password({ emailAddress, password });
-      const error = (result as any)?.error;
-      if (error) {
-        console.error(error);
-        return;
-      }
+  useEffect(() => {
+    if (!remaining) return;
+    const timer = setTimeout(() => setRemaining(remaining - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
 
-      if (signIn.status === 'complete') {
-        await signIn.finalize({
-          navigate: ({ session }: any) => {
-            if (session?.currentTask) return;
-            router.replace('/');
-          }
-        });
-      } else if (signIn.status === 'needs_client_trust') {
-        const emailCodeFactor = signIn.supportedSecondFactors.find(
-          (factor: any) => factor.strategy === 'email_code'
-        );
-        if (emailCodeFactor) {
-          await signIn.mfa.sendEmailCode();
-        }
+  const disabled = busy || !signIn || (sent ? code.length !== 6 : !emailAddress.trim());
+  const submit = async (resend = false) => {
+    if (!signIn || lock.current || (resend ? remaining > 0 : disabled)) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      if (!sent || resend) {
+        await sendEmailCode(signIn, emailAddress);
+        setCode('');
+        setSent(true);
+        setRemaining(30);
+      } else {
+        const session = await verifyEmailCode(signIn, code);
+        await setActive({ session });
+        router.replace('/');
       }
     } catch (err) {
-      console.error(err);
+      setError(emailError(err));
+    } finally {
+      lock.current = false;
+      setBusy(false);
     }
   };
-
-  const handleVerify = async () => {
-    try {
-      await signIn.mfa.verifyEmailCode({ code });
-      if (signIn.status === 'complete') {
-        await signIn.finalize({
-          navigate: ({ session }: any) => {
-            if (session?.currentTask) return;
-            router.replace('/');
-          }
-        });
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  if (signIn.status === 'needs_client_trust') {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-        <KeyboardAwareScrollViewCompat contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <View style={styles.topRow}>
-            <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')} hitSlop={10}>
-              <Ionicons name="close" size={24} color={colors.foreground} />
-            </Pressable>
-          </View>
-          
-          <Text style={[styles.title, { color: colors.heading }]}>Verify your identity</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>We sent a code to your email.</Text>
-          
-          <TextInput
-            style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}
-            value={code}
-            placeholder="Enter verification code"
-            placeholderTextColor={colors.mutedForeground}
-            onChangeText={setCode}
-            keyboardType="numeric"
-            autoCapitalize="none"
-          />
-          {errors?.fields?.code && (
-            <Text style={[styles.error, { color: colors.destructive }]}>{errors.fields.code.message}</Text>
-          )}
-
-          <Pressable 
-            style={[styles.button, { backgroundColor: colors.primary, borderRadius: colors.radius }]} 
-            onPress={handleVerify}
-            disabled={fetchStatus === 'fetching'}
-          >
-            {fetchStatus === 'fetching' ? (
-              <ActivityIndicator color={colors.primaryForeground} />
-            ) : (
-              <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Verify Code</Text>
-            )}
-          </Pressable>
-          
-          <Pressable style={styles.secondaryButton} onPress={() => signIn.mfa.sendEmailCode()}>
-            <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Resend Code</Text>
-          </Pressable>
-          <Pressable style={styles.secondaryButton} onPress={() => signIn.reset()}>
-            <Text style={[styles.secondaryButtonText, { color: colors.mutedForeground }]}>Start Over</Text>
-          </Pressable>
-        </KeyboardAwareScrollViewCompat>
-      </View>
-    );
-  }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <KeyboardAwareScrollViewCompat contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Platform.OS === 'web' ? 67 : insets.top }]}>
+      <KeyboardAwareScrollViewCompat contentContainerStyle={[styles.scrollContent, { paddingBottom: 48 + (Platform.OS === 'web' ? 34 : insets.bottom) }]} keyboardShouldPersistTaps="handled">
         <View style={styles.topRow}>
-          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')} hitSlop={10}>
+          <Pressable disabled={busy} testID="email-close" accessibilityLabel="Close" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} hitSlop={10}>
             <Ionicons name="close" size={24} color={colors.foreground} />
           </Pressable>
         </View>
 
         <View style={styles.header}>
           <Image source={require('@/assets/images/brand-logo.png')} style={{ width: 132, height: 116, alignSelf: 'center', marginBottom: 12 }} contentFit="contain" accessibilityLabel="Cook Next Door" />
-          <Text style={[styles.title, { color: colors.heading }]}>Welcome back</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Sign in to your local table.</Text>
+          <Text style={[styles.title, { color: colors.heading }]}>{sent ? 'Enter your code' : 'Sign in with email'}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{sent ? `We sent a six-digit code to ${emailAddress.trim()}.` : 'Use the email on your existing account. New here? Join with your phone number.'}</Text>
         </View>
 
         {SHOW_GOOGLE_AUTH && <>
@@ -180,59 +123,46 @@ function ClerkSignInScreen() {
 
 
         <TextInput
+          key={sent ? 'code' : 'email'}
+          testID={sent ? 'email-code' : 'email-input'}
           style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}
-          value={emailAddress}
-          placeholder="Email address"
+          value={sent ? code : emailAddress}
+          placeholder={sent ? 'Six-digit code' : 'Email address'}
+          accessibilityLabel={sent ? 'Six-digit code' : 'Email address'}
           placeholderTextColor={colors.mutedForeground}
-          onChangeText={setEmailAddress}
-          keyboardType="email-address"
+          onChangeText={value => {
+            setError('');
+            if (sent) setCode(value.replace(/\D/g, '').slice(0, 6));
+            else setEmailAddress(value);
+          }}
+          editable={!busy}
+          onSubmitEditing={() => submit()}
+          keyboardType={sent ? 'number-pad' : 'email-address'}
+          textContentType={sent ? 'oneTimeCode' : 'emailAddress'}
+          autoCorrect={false}
           autoCapitalize="none"
         />
-        {errors?.fields?.identifier && (
-          <Text style={[styles.error, { color: colors.destructive }]}>{errors.fields.identifier.message}</Text>
-        )}
-
-        <TextInput
-          style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}
-          value={password}
-          placeholder="Password"
-          placeholderTextColor={colors.mutedForeground}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-        {errors?.fields?.password && (
-          <Text style={[styles.error, { color: colors.destructive }]}>{errors.fields.password.message}</Text>
-        )}
-        
+        {!!error && <Text accessibilityRole="alert" style={[styles.error, { color: colors.destructive }]}>{error}</Text>}
         <View nativeID="clerk-captcha" />
-
-        <Pressable 
-          style={[
-            styles.button, 
-            { backgroundColor: colors.primary, borderRadius: colors.radius },
-            (!emailAddress || !password || fetchStatus === 'fetching') && { opacity: 0.7 }
-          ]} 
-          onPress={handleSubmit}
-          disabled={!emailAddress || !password || fetchStatus === 'fetching'}
-        >
-          {fetchStatus === 'fetching' ? (
-            <ActivityIndicator color={colors.primaryForeground} />
-          ) : (
-            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Sign In</Text>
+        <Pressable testID="email-submit" disabled={disabled} onPress={() => submit()}
+          style={[styles.button, { backgroundColor: colors.primary, borderRadius: colors.radius, opacity: disabled ? 0.5 : 1 }]}>
+          {busy ? <ActivityIndicator color={colors.primaryForeground} /> : (
+            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>{sent ? 'Verify code' : 'Send code'}</Text>
           )}
         </Pressable>
-
-        <Pressable style={styles.secondaryButton} onPress={() => router.replace('/sign-in' as any)} testID="link-phone-sign-in">
-          <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Use mobile number instead</Text>
-        </Pressable>
-
-        <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: colors.mutedForeground }]}>Don't have an account? </Text>
-          <Pressable hitSlop={10} onPress={() => router.replace('/sign-up' as any)}>
-            <Text style={[styles.link, { color: colors.primary }]}>Create one</Text>
+        {sent && <>
+          <Pressable style={styles.secondaryButton} testID="email-resend" disabled={busy || remaining > 0} onPress={() => submit(true)}>
+            <Text style={[styles.secondaryButtonText, { color: remaining ? colors.mutedForeground : colors.primary }]}>
+              {remaining ? `Resend code in ${remaining}s` : 'Resend code'}
+            </Text>
           </Pressable>
-        </View>
-
+          <Pressable style={styles.secondaryButton} testID="email-edit" disabled={busy} onPress={() => { setSent(false); setError(''); setCode(''); }}>
+            <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Change email</Text>
+          </Pressable>
+        </>}
+        <Pressable disabled={busy} style={styles.secondaryButton} onPress={() => router.replace('/sign-in')} testID="link-phone-sign-in">
+          <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Sign in or join with phone</Text>
+        </Pressable>
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -317,19 +247,6 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontSize: 15,
     fontFamily: 'Inter_500Medium',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 32,
-  },
-  footerText: {
-    fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-  },
-  link: {
-    fontSize: 15,
-    fontFamily: 'Inter_600SemiBold',
   },
   error: {
     fontSize: 13,

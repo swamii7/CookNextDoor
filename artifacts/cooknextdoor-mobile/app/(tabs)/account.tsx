@@ -59,11 +59,11 @@ function SignedOutView() {
       </Pressable>
       
       <Pressable
-        onPress={() => router.push('/sign-up' as any)}
+        onPress={() => router.push('/sign-in' as any)}
         style={[styles.secondaryButton, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
         testID="link-sign-up"
       >
-        <Text style={[styles.secondaryButtonText, { color: colors.foreground }]}>Create Account</Text>
+        <Text style={[styles.secondaryButtonText, { color: colors.foreground }]}>Join with phone</Text>
       </Pressable>
 
       <Text style={[styles.helpText, { color: colors.mutedForeground }]}>

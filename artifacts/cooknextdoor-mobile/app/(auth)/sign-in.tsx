@@ -91,6 +91,7 @@ function ClerkPhoneSignInScreen() {
         {touched && digits.length > 0 && !valid && (
           <Text style={[s.error, { color: c.destructive }]}>Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.</Text>
         )}
+        <View nativeID="clerk-captcha" />
         {requestError && <Text style={[s.error, { color: c.destructive }]} testID="phone-request-error">{requestError}</Text>}
 
         <Pressable
@@ -115,11 +116,6 @@ function ClerkPhoneSignInScreen() {
           <Ionicons name="mail-outline" size={20} color={c.heading} />
           <Text style={[s.emailText, { color: c.heading }]}>Use email instead</Text>
         </Pressable>
-
-        <View style={s.footer}>
-          <Text style={[s.footerText, { color: c.mutedForeground }]}>New here? </Text>
-          <Pressable disabled={busy} hitSlop={10} onPress={() => router.push('/sign-up' as never)} testID="link-sign-up"><Text style={[s.link, { color: c.primary }]}>Join with email</Text></Pressable>
-        </View>
 
       </KeyboardAwareScrollViewCompat>
     </View>
@@ -148,9 +144,6 @@ const s = StyleSheet.create({
   dividerText: { paddingHorizontal: 16, fontSize: 14, fontFamily: 'Inter_500Medium' },
   emailBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderWidth: 1.5 },
   emailText: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
-  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 28 },
-  footerText: { fontSize: 15, fontFamily: 'Inter_400Regular' },
-  link: { fontSize: 15, fontFamily: 'Inter_600SemiBold' },
 });
 
 export default function PhoneSignInScreen() {

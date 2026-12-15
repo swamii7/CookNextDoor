@@ -69,39 +69,47 @@ function ClerkVerifyPhoneScreen() {
           <Ionicons name="arrow-back" size={24} color={c.foreground} />
         </Pressable>
 
-        <Text style={[s.title, { color: c.heading }]}>Enter your code</Text>
-        <View style={s.phoneLine}>
-          <Text style={[s.sub, { color: c.mutedForeground }]}>{ready ? 'Sent to ' : 'For '}<Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold' }}>{display}</Text></Text>
-          <Pressable disabled={!!busy} onPress={changePhone} hitSlop={8} testID="verify-change-phone"><Text style={[s.link, { color: c.primary }]}>Change</Text></Pressable>
-        </View>
-
-        {!confirmed && <Text style={[s.error, { color: c.destructive }]}>Enter your mobile number first to request a code.</Text>}
-
-        <TextInput
-          style={[s.code, { backgroundColor: c.card, borderColor: c.border, color: c.foreground, borderRadius: c.radius }, !ready && { opacity: 0.5 }]}
-          value={code}
-          onChangeText={(t) => { setError(null); setCode(t.replace(/\D/g, '').slice(0, 6)); }}
-          placeholder="••••••"
-          placeholderTextColor={c.mutedForeground}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="sms-otp"
-          maxLength={6}
-          editable={ready && !busy}
-          testID="verify-code-input"
-          accessibilityLabel="Six-digit verification code"
-        />
-        {error && <Text style={[s.error, { color: c.destructive }]}>{error}</Text>}
-
-        <Pressable style={[s.button, { backgroundColor: c.primary, borderRadius: c.radius }, !canVerify && { opacity: 0.45 }]} onPress={() => submit('verify')} disabled={!canVerify} testID="verify-submit" accessibilityState={{ disabled: !canVerify }}>
-          {busy === 'verify' ? <ActivityIndicator color={c.primaryForeground} /> : <Text style={[s.buttonText, { color: c.primaryForeground }]}>Verify</Text>}
-        </Pressable>
-
-        <Pressable style={s.secondary} onPress={() => submit('resend')} disabled={!canResend} testID="verify-resend">
-          <Text style={[s.link, { color: canResend ? c.primary : c.mutedForeground }]}>
-            {busy === 'resend' ? 'Sending…' : !ready ? 'Resend unavailable' : remaining > 0 ? `Resend code in ${remaining}s` : 'Resend code'}
+        {!confirmed ? <>
+          <Text style={[s.title, { color: c.heading }]}>{error ? 'Signup incomplete' : 'Request a code'}</Text>
+          <Text accessibilityRole="alert" style={[s.sub, { color: c.foreground }]}>
+            {error || 'Enter your mobile number first to request a code.'}
           </Text>
-        </Pressable>
+          <Pressable testID="phone-restart" onPress={changePhone} style={[s.button, { backgroundColor: c.primary, borderRadius: c.radius }]}>
+            <Text style={[s.buttonText, { color: c.primaryForeground }]}>Back to phone sign-in</Text>
+          </Pressable>
+        </> : <>
+            <Text style={[s.title, { color: c.heading }]}>Enter your code</Text>
+            <View style={s.phoneLine}>
+              <Text style={[s.sub, { color: c.mutedForeground }]}>{ready ? 'Sent to ' : 'For '}<Text style={{ color: c.foreground, fontFamily: 'Inter_600SemiBold' }}>{display}</Text></Text>
+              <Pressable disabled={!!busy} onPress={changePhone} hitSlop={8} testID="verify-change-phone"><Text style={[s.link, { color: c.primary }]}>Change</Text></Pressable>
+            </View>
+
+            <TextInput
+              style={[s.code, { backgroundColor: c.card, borderColor: c.border, color: c.foreground, borderRadius: c.radius }, !ready && { opacity: 0.5 }]}
+              value={code}
+              onChangeText={(t) => { setError(null); setCode(t.replace(/\D/g, '').slice(0, 6)); }}
+              placeholder="••••••"
+              placeholderTextColor={c.mutedForeground}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="sms-otp"
+              maxLength={6}
+              editable={ready && !busy}
+              testID="verify-code-input"
+              accessibilityLabel="Six-digit verification code"
+            />
+            {error && <Text accessibilityRole="alert" style={[s.error, { color: c.destructive }]}>{error}</Text>}
+
+            <Pressable style={[s.button, { backgroundColor: c.primary, borderRadius: c.radius }, !canVerify && { opacity: 0.45 }]} onPress={() => submit('verify')} disabled={!canVerify} testID="verify-submit" accessibilityState={{ disabled: !canVerify }}>
+              {busy === 'verify' ? <ActivityIndicator color={c.primaryForeground} /> : <Text style={[s.buttonText, { color: c.primaryForeground }]}>Verify</Text>}
+            </Pressable>
+
+            <Pressable style={s.secondary} onPress={() => submit('resend')} disabled={!canResend} testID="verify-resend">
+              <Text style={[s.link, { color: canResend ? c.primary : c.mutedForeground }]}>
+                {busy === 'resend' ? 'Sending…' : !ready ? 'Resend unavailable' : remaining > 0 ? `Resend code in ${remaining}s` : 'Resend code'}
+              </Text>
+            </Pressable>
+        </>}
 
         <Pressable disabled={!!busy} style={[s.emailBtn, { borderColor: c.heading, borderRadius: c.radius }]} onPress={() => router.replace('/email-sign-in' as never)} testID="verify-email-sign-in">
           <Ionicons name="mail-outline" size={20} color={c.heading} />

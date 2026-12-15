@@ -69,6 +69,10 @@ export async function submitChallenge(challenge: Challenge, signIn: SignIn, sign
   const result = challenge.kind === 'in'
     ? await signIn.attemptFirstFactor({ strategy: 'phone_code', code })
     : await signUp.attemptPhoneNumberVerification({ code });
+  if (result.status === 'missing_requirements') {
+    clearChallenge();
+    throw new PhoneError('We couldn’t create your account because more details are required. Check your phone number and start again. If this continues, contact support.');
+  }
   if (result.status !== 'complete' || !result.createdSessionId)
     throw new PhoneError('More information is required. Continue with email instead.');
   if (pending === challenge) return result.createdSessionId;
