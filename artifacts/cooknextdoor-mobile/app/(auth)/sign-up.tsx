@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TextInput, Pressable, ActivityIndicator } from 
 import { useSignUp, useAuth, useSSO } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 import * as AuthSession from 'expo-auth-session';
-import { AUTH_MODE } from '@/lib/auth';
+import { AUTH_MODE, SHOW_GOOGLE_AUTH } from '@/lib/auth';
 import { TestSignUpScreen, AuthUnavailableScreen } from '@/components/TestSignIn';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -144,16 +144,19 @@ function ClerkSignUpScreen() {
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Create an account to get started.</Text>
         </View>
 
-        <Pressable style={[styles.googleButton, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]} onPress={handleGoogleSignUp}>
-          <Ionicons name="logo-google" size={20} color={colors.foreground} />
-          <Text style={[styles.googleButtonText, { color: colors.foreground }]}>Continue with Google</Text>
-        </Pressable>
+        {SHOW_GOOGLE_AUTH && <>
+          <Pressable style={[styles.googleButton, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]} onPress={handleGoogleSignUp}>
+            <Ionicons name="logo-google" size={20} color={colors.foreground} />
+            <Text style={[styles.googleButtonText, { color: colors.foreground }]}>Continue with Google</Text>
+          </Pressable>
 
-        <View style={styles.divider}>
-          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-          <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or</Text>
-          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-        </View>
+          <View style={styles.divider}>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or</Text>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+          </View>
+        </>}
+
 
         <TextInput
           style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.foreground, borderRadius: colors.radius }]}

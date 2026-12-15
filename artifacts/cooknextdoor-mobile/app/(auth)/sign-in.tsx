@@ -1,53 +1,61 @@
 import { Image } from 'expo-image';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, Platform, ActivityIndicator } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useGetMobileSmsStatus, useRequestMobileSmsCode } from '@workspace/api-client-react';
+import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import { AUTH_MODE } from '@/lib/auth';
 import { TestSignInScreen, AuthUnavailableScreen } from '@/components/TestSignIn';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { INDIAN_MOBILE, toE164, formatLocal, markCodeRequested, clearCodeRequest } from '@/lib/phoneAuth';
+import { INDIAN_MOBILE, toE164, formatLocal, requestCode, phoneError } from '@/lib/phoneAuth';
 
 function ClerkPhoneSignInScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const status = useGetMobileSmsStatus();
-  const request = useRequestMobileSmsCode();
+  const { signIn } = useSignIn();
+  const { signUp } = useSignUp();
+  const sending = useRef(false);
+  const [busy, setBusy] = useState(false);
   const [digits, setDigits] = useState('');
   const [touched, setTouched] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
 
   const valid = INDIAN_MOBILE.test(digits);
-  const smsReady = status.data?.enabled === true;
-  const disabled = !smsReady || status.isLoading || status.isError || !valid || request.isPending;
+  const disabled = !signIn || !signUp || !valid || busy;
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
-  const onChange = (t: string) => { setRequestError(null); setDigits(t.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10)); };
-
-  const onContinue = () => {
-    if (disabled) return;
-    const phone = toE164(digits);
-    clearCodeRequest();
-    request.mutate({ data: { phone } }, {
-      onSuccess: () => { markCodeRequested(phone); router.push({ pathname: '/verify-phone' as never, params: { phone } } as never); },
-      onError: () => setRequestError('We couldn’t send a code right now. No code was sent.'),
-    });
+  const onChange = (text: string) => {
+    setRequestError(null);
+    const local = text.replace(/[\s()-]/g, '').replace(/^\+91|^91(?=\d{10}$)/, '');
+    setDigits(local);
+    if (local.length >= 10) setTouched(true);
   };
 
-  let note: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string } | null = null;
-  if (status.isLoading) note = null;
-  else if (status.isError) note = { icon: 'cloud-offline-outline', title: 'Couldn’t check SMS sign-in', body: 'Phone sign-in is unavailable right now. Use email instead.' };
-  else if (!smsReady) note = { icon: 'construct-outline', title: 'SMS sign-in is being set up', body: status.data?.message || 'Phone codes aren’t switched on yet, so no code will be sent. Please continue with email for now.' };
+  const onContinue = async () => {
+    if (disabled || sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    setRequestError(null);
+    try {
+      await requestCode(toE164(digits), signIn, signUp);
+      if (navigation.isFocused()) router.push('/verify-phone' as never);
+    } catch (error) {
+      setRequestError(phoneError(error));
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  };
 
   return (
     <View style={[s.container, { backgroundColor: c.background, paddingTop: topPad }]}>
       <KeyboardAwareScrollViewCompat contentContainerStyle={[s.scroll, { paddingBottom: 48 + (Platform.OS === 'web' ? 34 : insets.bottom) }]} keyboardShouldPersistTaps="handled">
         <View style={s.topRow}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} testID="phone-close" accessibilityLabel="Close">
+          <Pressable disabled={busy} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} testID="phone-close" accessibilityLabel="Close">
             <Ionicons name="close" size={24} color={c.foreground} />
           </Pressable>
         </View>
@@ -58,25 +66,7 @@ function ClerkPhoneSignInScreen() {
         </View>
 
         <Text style={[s.title, { color: c.heading }]}>Your number, your neighbourhood table</Text>
-        <Text style={[s.sub, { color: c.mutedForeground }]}>Sign in with your Indian mobile number. We’ll text a six-digit code once SMS is live.</Text>
-
-        {status.isLoading ? (
-          <View style={[s.note, { backgroundColor: c.card, borderColor: c.border, borderRadius: c.radius }]} testID="sms-status-loading">
-            <ActivityIndicator color={c.mutedForeground} />
-            <Text style={[s.noteBody, { color: c.mutedForeground }]}>Checking SMS sign-in…</Text>
-          </View>
-        ) : note ? (
-          <View style={[s.note, { backgroundColor: c.card, borderColor: c.accent, borderRadius: c.radius }]} testID="sms-status-note">
-            <Ionicons name={note.icon} size={22} color={c.heading} />
-            <View style={{ flex: 1 }}>
-              <Text style={[s.noteTitle, { color: c.foreground }]}>{note.title}</Text>
-              <Text style={[s.noteBody, { color: c.mutedForeground }]}>{note.body}</Text>
-              {status.isError && (
-                <Pressable onPress={() => status.refetch()} hitSlop={8} testID="sms-status-retry"><Text style={[s.link, { color: c.primary, marginTop: 6 }]}>Try again</Text></Pressable>
-              )}
-            </View>
-          </View>
-        ) : null}
+        <Text style={[s.sub, { color: c.mutedForeground }]}>Sign in or join with your mobile number. We’ll text you a six-digit code.</Text>
 
         <Text style={[s.label, { color: c.foreground }]}>Mobile number</Text>
         <View style={[s.phoneRow, { backgroundColor: c.card, borderColor: touched && digits && !valid ? c.destructive : c.border, borderRadius: c.radius }]}>
@@ -91,7 +81,7 @@ function ClerkPhoneSignInScreen() {
             keyboardType="phone-pad"
             textContentType="telephoneNumber"
             autoComplete="tel"
-            maxLength={11}
+            editable={!busy}
             returnKeyType="done"
             onSubmitEditing={onContinue}
             testID="phone-input"
@@ -110,8 +100,8 @@ function ClerkPhoneSignInScreen() {
           testID="phone-continue"
           accessibilityState={{ disabled }}
         >
-          {request.isPending ? <ActivityIndicator color={c.primaryForeground} /> : (
-            <Text style={[s.buttonText, { color: c.primaryForeground }]}>{smsReady ? 'Send code' : 'SMS sign-in coming soon'}</Text>
+          {busy ? <ActivityIndicator color={c.primaryForeground} /> : (
+            <Text style={[s.buttonText, { color: c.primaryForeground }]}>Send code</Text>
           )}
         </Pressable>
 
@@ -121,14 +111,14 @@ function ClerkPhoneSignInScreen() {
           <View style={[s.line, { backgroundColor: c.border }]} />
         </View>
 
-        <Pressable style={[s.emailBtn, { borderColor: c.heading, borderRadius: c.radius }]} onPress={() => router.push('/email-sign-in' as never)} testID="link-email-sign-in">
+        <Pressable disabled={busy} style={[s.emailBtn, { borderColor: c.heading, borderRadius: c.radius }]} onPress={() => router.push('/email-sign-in' as never)} testID="link-email-sign-in">
           <Ionicons name="mail-outline" size={20} color={c.heading} />
-          <Text style={[s.emailText, { color: c.heading }]}>Sign in with email or Google</Text>
+          <Text style={[s.emailText, { color: c.heading }]}>Use email instead</Text>
         </Pressable>
 
         <View style={s.footer}>
           <Text style={[s.footerText, { color: c.mutedForeground }]}>New here? </Text>
-          <Pressable hitSlop={10} onPress={() => router.push('/sign-up' as never)} testID="link-sign-up"><Text style={[s.link, { color: c.primary }]}>Create an account</Text></Pressable>
+          <Pressable disabled={busy} hitSlop={10} onPress={() => router.push('/sign-up' as never)} testID="link-sign-up"><Text style={[s.link, { color: c.primary }]}>Join with email</Text></Pressable>
         </View>
 
       </KeyboardAwareScrollViewCompat>
@@ -145,9 +135,6 @@ const s = StyleSheet.create({
   kicker: { marginTop: 8, fontSize: 12, letterSpacing: 2.4, fontFamily: 'Inter_700Bold' },
   title: { fontSize: 28, lineHeight: 34, fontFamily: 'Inter_700Bold', marginBottom: 8 },
   sub: { fontSize: 15, lineHeight: 22, fontFamily: 'Inter_400Regular', marginBottom: 20 },
-  note: { flexDirection: 'row', gap: 12, padding: 14, borderWidth: 1, marginBottom: 20, alignItems: 'flex-start' },
-  noteTitle: { fontSize: 15, fontFamily: 'Inter_600SemiBold', marginBottom: 2 },
-  noteBody: { fontSize: 14, lineHeight: 20, fontFamily: 'Inter_400Regular' },
   label: { fontSize: 14, fontFamily: 'Inter_600SemiBold', marginBottom: 8 },
   phoneRow: { flexDirection: 'row', alignItems: 'center', height: 56, borderWidth: 1.5, overflow: 'hidden' },
   prefix: { paddingHorizontal: 16, height: '100%', justifyContent: 'center', borderRightWidth: 1 },

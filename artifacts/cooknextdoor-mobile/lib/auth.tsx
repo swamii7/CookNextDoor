@@ -22,10 +22,11 @@ import {
   type TestAuthUser,
 } from '@workspace/api-client-react';
 
+export const SHOW_GOOGLE_AUTH = false;
 export type AuthMode = 'clerk' | 'local' | 'unavailable';
 const clerkKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 export const AUTH_MODE: AuthMode =
-  process.env.EXPO_PUBLIC_TEST_AUTH_ENABLED === 'true' ? 'local' : clerkKey ? 'clerk' : 'unavailable';
+  __DEV__ && process.env.EXPO_PUBLIC_TEST_AUTH_ENABLED === 'true' ? 'local' : clerkKey ? 'clerk' : 'unavailable';
 export const CLERK_PUBLISHABLE_KEY = clerkKey ?? '';
 
 const IS_WEB = Platform.OS === 'web';
