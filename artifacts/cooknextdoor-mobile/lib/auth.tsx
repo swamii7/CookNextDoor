@@ -7,6 +7,7 @@
  * server's HttpOnly cookie (requests sent with credentials: 'include').
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { unregisterPush } from './push';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
@@ -83,7 +84,7 @@ export function ClerkAuthFacade({ children }: { children: React.ReactNode }) {
   const outRef = useRef(clerk.signOut);
   outRef.current = clerk.signOut;
   const getToken = useCallback(() => tokenRef.current(), []);
-  const signOut = useCallback(async () => { await outRef.current(); }, []);
+  const signOut = useCallback(async () => { await unregisterPush(); await outRef.current(); }, []);
   const fu = useMemo<FacadeUser | null>(() => {
     if (!user) return null;
     const email = user.primaryEmailAddress?.emailAddress ?? null;
@@ -246,6 +247,7 @@ export function LocalAuthFacade({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     const leaving = prev.current;
+    await unregisterPush();
     // Only sign out locally once the server confirms (success, or 401 = already expired).
     try {
       await logoutFn.current();

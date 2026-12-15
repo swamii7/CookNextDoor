@@ -2487,6 +2487,61 @@ export const UpdateOrderStatusResponse = zod.object({
 })
 
 
+export const registerAppPushTokenBodyTokenMax = 256;
+
+
+export const registerAppPushTokenBodyTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$');
+
+
+export const RegisterAppPushTokenBody = zod.object({
+  "token": zod.string().max(registerAppPushTokenBodyTokenMax).regex(registerAppPushTokenBodyTokenRegExp),
+  "app": zod.enum(['chef', 'customer']),
+  "platform": zod.enum(['android', 'ios'])
+})
+
+export const RegisterAppPushTokenResponse = zod.void()
+
+
+export const removeAppPushTokenBodyTokenMax = 256;
+
+
+export const removeAppPushTokenBodyTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$');
+
+
+export const RemoveAppPushTokenBody = zod.object({
+  "token": zod.string().max(removeAppPushTokenBodyTokenMax).regex(removeAppPushTokenBodyTokenRegExp)
+})
+
+export const RemoveAppPushTokenResponse = zod.void()
+
+
+export const registerPushTokenBodyTokenMax = 256;
+
+
+export const registerPushTokenBodyTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$');
+
+
+export const RegisterPushTokenBody = zod.object({
+  "token": zod.string().max(registerPushTokenBodyTokenMax).regex(registerPushTokenBodyTokenRegExp),
+  "platform": zod.enum(['android', 'ios'])
+})
+
+export const RegisterPushTokenResponse = zod.void()
+
+
+export const disablePushTokenBodyTokenMax = 256;
+
+
+export const disablePushTokenBodyTokenRegExp = new RegExp('^Expo(nent)?PushToken\\[[A-Za-z0-9_-]+\\]$');
+
+
+export const DisablePushTokenBody = zod.object({
+  "token": zod.string().max(disablePushTokenBodyTokenMax).regex(disablePushTokenBodyTokenRegExp)
+})
+
+export const DisablePushTokenResponse = zod.void()
+
+
 /**
  * @summary List notifications for the signed-in user
  */

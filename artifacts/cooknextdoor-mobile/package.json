@@ -71,6 +71,8 @@
     "zod-validation-error": "^4.0.2"
   },
   "dependencies": {
+    "expo-device": "~8.0.10",
+    "expo-notifications": "~0.32.17",
     "react-native-webview": "13.15.0"
   }
 }

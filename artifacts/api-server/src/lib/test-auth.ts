@@ -28,9 +28,11 @@ export function allowedTestOrigins() {
     .filter((v): v is string => !!v).map(v => `https://${v}`);
 }
 export const sessionToken = (req: Request): string | undefined => {
-  const bearer = req.get("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+  const authorization = req.get("authorization");
+  // Never let a stale test cookie override an explicit Clerk bearer.
+  if (authorization) return authorization.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
   const cookie: unknown = req.cookies?.[TEST_COOKIE];
-  return bearer ?? (typeof cookie === "string" && /^[A-Za-z0-9_-]{43}$/.test(cookie) ? cookie : undefined);
+  return (typeof cookie === "string" && /^[A-Za-z0-9_-]{43}$/.test(cookie) ? cookie : undefined);
 };
 export const testSessionMiddleware: RequestHandler = async (req, res, next) => {
   try {

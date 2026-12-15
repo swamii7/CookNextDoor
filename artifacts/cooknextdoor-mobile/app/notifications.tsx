@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { Linking, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { usePushDenied } from '@/lib/push';
 import { useAuth } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import { getListNotificationsQueryKey, useListNotifications, useMarkNotificationsRead, type Notification } from '@workspace/api-client-react';
@@ -13,6 +14,7 @@ import { notificationRoute as nativeRouteFor } from '@/lib/notificationRoute';
 
 export default function NotificationsScreen() {
   const c = useColors();
+  const pushDenied = usePushDenied();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { isSignedIn, isLoaded, userId } = useAuth();
@@ -44,7 +46,16 @@ export default function NotificationsScreen() {
       data={q.data?.notifications ?? []}
       keyExtractor={(n) => String(n.id)}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.primary} />}
-      ListHeaderComponent={(q.data?.unreadCount ?? 0) > 0 ? <Btn label={`Mark all ${q.data?.unreadCount} read`} variant="outline" icon="check" onPress={() => markAll()} loading={mark.isPending} testID="button-mark-all-read" style={{ marginBottom: 12 }} /> : null}
+      ListHeaderComponent={<>
+        {pushDenied && <View testID="push-off" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: 14, marginBottom: 12, backgroundColor: c.secondary }}>
+          <Feather name="bell-off" size={16} color={c.primary} />
+          <Text style={{ flex: 1, color: c.foreground, fontFamily: 'Inter_500Medium' }}>Push notifications are off</Text>
+          <Pressable accessibilityRole="button" testID="push-open-settings" style={{ paddingVertical: 14 }} onPress={async () => {
+            try { await Linking.openSettings(); } catch { Alert.alert('Open Settings', 'Allow notifications for Cook Next Door in your phone settings.'); }
+          }}><Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold' }}>Open settings</Text></Pressable>
+        </View>}
+        {(q.data?.unreadCount ?? 0) > 0 ? <Btn label={`Mark all ${q.data?.unreadCount} read`} variant="outline" icon="check" onPress={() => markAll()} loading={mark.isPending} testID="button-mark-all-read" style={{ marginBottom: 12 }} /> : null}
+      </>}
       ListEmptyComponent={q.isLoading ? <><Skeleton h={70} /><Skeleton h={70} /></> : q.isError ? <ErrorBox message="Couldn't load notifications." onRetry={() => void q.refetch()} /> : <Empty icon="bell-off" title="All caught up" body="Order updates and kitchen alerts appear here." />}
       renderItem={({ item: n }) => {
         const to = nativeRouteFor(n.link);

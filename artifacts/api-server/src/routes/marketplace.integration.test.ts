@@ -150,4 +150,29 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
     expect(r.status).toBe("resolved");
     expect(await(await request("/market/support","GET",undefined,stranger)).json()).toEqual({items:[],nextCursor:null});
   });
+  it('targets the right outbox once per order event, including replay, rejection and cancellation',async()=>{
+    const rows=await db.select().from(notificationsTable).where(or(eq(notificationsTable.recipientChefId,chefId),eq(notificationsTable.recipientClerkUserId,customer))).orderBy(notificationsTable.id);
+    const pushes=rows.filter(r=>r.orderPush);
+    expect(pushes.map(r=>r.recipientChefId ? 'chef' : 'customer')).toEqual(['chef','chef','chef','customer','customer','customer','chef','customer']);
+    expect(pushes[0].orderPush?.title).toBe(`New order #${pushes[0].orderPush?.orderId}`);
+    expect(pushes[0].orderPush?.body).toMatch(/^Integration · 1 items · ₹125 · pickup .+ IST$/);
+    expect(pushes[1].orderPush?.title).toContain('Customer cancelled');
+    expect(pushes.slice(3,6).map(r=>r.orderPush?.title)).toEqual(['Your order is getting prepared.','Your order is ready for pickup.','Order collected. Enjoy!']);
+    expect(pushes[7].orderPush).toMatchObject({title:'Order rejected by the kitchen',body:'Unavailable for this test'});
+    expect(rows.filter(r=>!r.orderPush).every(r=>r.pushStatus==='none')).toBe(true);
+  });
+  it('allows a chef to mark accepted orders ready directly without duplicate pushes',async()=>{
+    const slots=await(await request(`/market/kitchens/${chefId}/slots`)).json();
+    const slot=slots.find((s:{stock:{remaining:number}[]})=>s.stock[0].remaining>0);
+    const placed=await request('/market/test-orders','POST',{...payload(),scheduledAt:slot.at});
+    expect(placed.status).toBe(200);
+    const {id}=await placed.json();
+    const patch=(status:string,actor=owner)=>request(`/market/test-orders/${id}`,'PATCH',{status,reason:'',prepMinutes:30},actor);
+    expect((await patch('accepted')).status).toBe(200);
+    expect((await patch('ready',customer)).status).toBe(409);
+    expect((await patch('ready')).status).toBe(200);
+    await patch('ready');
+    const rows=await db.select().from(notificationsTable).where(eq(notificationsTable.link,`/test-orders/${id}`));
+    expect(rows.filter(r=>r.orderPush?.title==='Your order is ready for pickup.')).toHaveLength(1);
+  });
 });

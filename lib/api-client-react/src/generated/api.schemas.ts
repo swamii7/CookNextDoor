@@ -5,6 +5,57 @@
  * Cook Next Door API — hyperlocal home-chef marketplace
  * OpenAPI spec version: 0.1.0
  */
+export type AppPushTokenInputApp = typeof AppPushTokenInputApp[keyof typeof AppPushTokenInputApp];
+
+
+export const AppPushTokenInputApp = {
+  chef: 'chef',
+  customer: 'customer',
+} as const;
+
+export type AppPushTokenInputPlatform = typeof AppPushTokenInputPlatform[keyof typeof AppPushTokenInputPlatform];
+
+
+export const AppPushTokenInputPlatform = {
+  android: 'android',
+  ios: 'ios',
+} as const;
+
+export interface AppPushTokenInput {
+  /**
+     * @maxLength 256
+     * @pattern ^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$
+     */
+  token: string;
+  app: AppPushTokenInputApp;
+  platform: AppPushTokenInputPlatform;
+}
+
+export type PushTokenInputPlatform = typeof PushTokenInputPlatform[keyof typeof PushTokenInputPlatform];
+
+
+export const PushTokenInputPlatform = {
+  android: 'android',
+  ios: 'ios',
+} as const;
+
+export interface PushTokenInput {
+  /**
+     * @maxLength 256
+     * @pattern ^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$
+     */
+  token: string;
+  platform: PushTokenInputPlatform;
+}
+
+export interface PushTokenRemoval {
+  /**
+     * @maxLength 256
+     * @pattern ^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$
+     */
+  token: string;
+}
+
 export type TestLoginInputClient = typeof TestLoginInputClient[keyof typeof TestLoginInputClient];
 
 

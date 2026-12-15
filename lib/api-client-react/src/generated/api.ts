@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AppPushTokenInput,
   AvailabilityAlert,
   AvailabilityAlertInput,
   BatchKitchenAvailabilityParams,
@@ -88,6 +89,8 @@ import type {
   OrderPage,
   OrderStatusUpdate,
   PublicReviewPage,
+  PushTokenInput,
+  PushTokenRemoval,
   RequestDishUploadUrl200,
   ReverseGeocodeParams,
   ReviewModeration,
@@ -7665,6 +7668,334 @@ export const useUpdateOrderStatus = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getUpdateOrderStatusMutationOptions(options), queryClient);
+    }
+
+export const getRegisterAppPushTokenUrl = () => {
+
+
+
+
+  return `/api/push-tokens`
+}
+
+export const registerAppPushToken = async (appPushTokenInput: AppPushTokenInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getRegisterAppPushTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(appPushTokenInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterAppPushTokenMutationKey = () => ['registerAppPushToken'] as const;
+
+export const getRegisterAppPushTokenMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerAppPushToken>>, TError,RegisterAppPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerAppPushToken>>, TError,RegisterAppPushTokenMutationVariables, TContext> => {
+
+const mutationKey = getRegisterAppPushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerAppPushToken>>, RegisterAppPushTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerAppPushToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterAppPushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof registerAppPushToken>>>
+    export type RegisterAppPushTokenMutationBody = BodyType<AppPushTokenInput>
+    export type RegisterAppPushTokenMutationError = ErrorType<void>
+    export type RegisterAppPushTokenMutationVariables = {data: BodyType<AppPushTokenInput>}
+
+    export const useRegisterAppPushToken = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerAppPushToken>>, TError,RegisterAppPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerAppPushToken>>,
+        TError,
+        RegisterAppPushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterAppPushTokenMutationOptions(options), queryClient);
+    }
+
+export const getRemoveAppPushTokenUrl = () => {
+
+
+
+
+  return `/api/push-tokens`
+}
+
+export const removeAppPushToken = async (pushTokenRemoval: PushTokenRemoval, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getRemoveAppPushTokenUrl(),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pushTokenRemoval)
+  }
+);}
+
+
+
+
+
+export const getRemoveAppPushTokenMutationKey = () => ['removeAppPushToken'] as const;
+
+export const getRemoveAppPushTokenMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeAppPushToken>>, TError,RemoveAppPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeAppPushToken>>, TError,RemoveAppPushTokenMutationVariables, TContext> => {
+
+const mutationKey = getRemoveAppPushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeAppPushToken>>, RemoveAppPushTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  removeAppPushToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveAppPushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof removeAppPushToken>>>
+    export type RemoveAppPushTokenMutationBody = BodyType<PushTokenRemoval>
+    export type RemoveAppPushTokenMutationError = ErrorType<void>
+    export type RemoveAppPushTokenMutationVariables = {data: BodyType<PushTokenRemoval>}
+
+    export const useRemoveAppPushToken = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeAppPushToken>>, TError,RemoveAppPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeAppPushToken>>,
+        TError,
+        RemoveAppPushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveAppPushTokenMutationOptions(options), queryClient);
+    }
+
+export const getRegisterPushTokenUrl = () => {
+
+
+
+
+  return `/api/notifications/push-tokens`
+}
+
+export const registerPushToken = async (pushTokenInput: PushTokenInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getRegisterPushTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pushTokenInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterPushTokenMutationKey = () => ['registerPushToken'] as const;
+
+export const getRegisterPushTokenMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPushToken>>, TError,RegisterPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerPushToken>>, TError,RegisterPushTokenMutationVariables, TContext> => {
+
+const mutationKey = getRegisterPushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerPushToken>>, RegisterPushTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerPushToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterPushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof registerPushToken>>>
+    export type RegisterPushTokenMutationBody = BodyType<PushTokenInput>
+    export type RegisterPushTokenMutationError = ErrorType<void>
+    export type RegisterPushTokenMutationVariables = {data: BodyType<PushTokenInput>}
+
+    export const useRegisterPushToken = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPushToken>>, TError,RegisterPushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerPushToken>>,
+        TError,
+        RegisterPushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterPushTokenMutationOptions(options), queryClient);
+    }
+
+export const getDisablePushTokenUrl = () => {
+
+
+
+
+  return `/api/notifications/push-tokens`
+}
+
+export const disablePushToken = async (pushTokenRemoval: PushTokenRemoval, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getDisablePushTokenUrl(),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pushTokenRemoval)
+  }
+);}
+
+
+
+
+
+export const getDisablePushTokenMutationKey = () => ['disablePushToken'] as const;
+
+export const getDisablePushTokenMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disablePushToken>>, TError,DisablePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disablePushToken>>, TError,DisablePushTokenMutationVariables, TContext> => {
+
+const mutationKey = getDisablePushTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disablePushToken>>, DisablePushTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  disablePushToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisablePushTokenMutationResult = NonNullable<Awaited<ReturnType<typeof disablePushToken>>>
+    export type DisablePushTokenMutationBody = BodyType<PushTokenRemoval>
+    export type DisablePushTokenMutationError = ErrorType<void>
+    export type DisablePushTokenMutationVariables = {data: BodyType<PushTokenRemoval>}
+
+    export const useDisablePushToken = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disablePushToken>>, TError,DisablePushTokenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disablePushToken>>,
+        TError,
+        DisablePushTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDisablePushTokenMutationOptions(options), queryClient);
     }
 
 export const getListNotificationsUrl = () => {

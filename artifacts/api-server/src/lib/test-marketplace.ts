@@ -52,7 +52,7 @@ export function canTransition(from: string, to: string, chef: boolean) {
   if (from === to) return chef;
   if (!chef) return ["new","accepted"].includes(from) && to === "cancelled";
   const next: Record<string,string[]> = {
-    new: ["accepted","declined","cancelled"], accepted: ["cooking","cancelled"],
+    new: ["accepted","declined","cancelled"], accepted: ["cooking","ready","cancelled"],
     cooking: ["ready","cancelled"], ready: ["completed"],
   };
   return next[from]?.includes(to) ?? false;

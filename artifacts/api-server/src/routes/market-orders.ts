@@ -1,3 +1,5 @@
+import { sendDuePush } from "../lib/pushSender";
+import { newOrderPush, statusPush } from "../lib/orderPush";
 import { Router } from "express";
 import { getAuth } from "../lib/test-auth";
 import { createHash } from "node:crypto";
@@ -42,10 +44,10 @@ router.post("/test-orders",async(req,res)=>{
     res.status(400).json({error:"Check contact details, pickup slot and item quantities."});return;
   }
   const requestHash=createHash("sha256").update(JSON.stringify(b)).digest("hex");
-  const order=await db.transaction(async tx=>{
+  const {order, pushId}=await db.transaction(async tx=>{
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`order-request:${user}:${b.requestKey}`}))`);
     const [prior]=await tx.select().from(testOrders).where(and(eq(testOrders.userId,user),eq(testOrders.requestKey,b.requestKey)));
-    if(prior){if(prior.requestHash!==requestHash)throw new MarketError(409,"This request key was already used. Start a new checkout.");return prior;}
+    if(prior){if(prior.requestHash!==requestHash)throw new MarketError(409,"This request key was already used. Start a new checkout.");return {order:prior, pushId:null};}
     await consumeWriteLimit(tx,user,"order");
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`kitchen:${b.chefId}`}))`);
     const [chef]=await tx.select().from(chefsTable).where(and(eq(chefsTable.id,b.chefId),eq(chefsTable.status,"approved"))).for("share");
@@ -78,12 +80,13 @@ router.post("/test-orders",async(req,res)=>{
       events:[{status:"new",at:now,note:"Test order only. No food reserved or payment collected."}],
       pickupArea:chef.pickupArea,pickupAddress:chef.address,pickupLat:chef.lat,pickupLng:chef.lng,isTest:true};
     const [created]=await tx.insert(testOrders).values({userId:user,chefId:chef.id,requestKey:b.requestKey,requestHash,status:"new",serviceDate:day,data}).returning();
-    await tx.insert(notificationsTable).values([
-      {type:"test_order",title:"New test order",body:`Test #${created.id} — no real food or payment.`,recipientChefId:chef.id,link:"/chef-portal/orders"},
+    const rows = await tx.insert(notificationsTable).values([
+      {type:"test_order",title:"New test order",body:`Test #${created.id} — no real food or payment.`,pushStatus:"due",orderPush:newOrderPush(created.id,data),recipientChefId:chef.id,link:"/chef-portal/orders"},
       {type:"test_order",title:"Test order received",body:`Test #${created.id} is waiting for the chef. No payment collected.`,recipientClerkUserId:user,link:`/test-orders/${created.id}`},
-    ]);
-    return created;
+    ]).returning({id:notificationsTable.id, state:notificationsTable.pushStatus});
+    return {order:created, pushId:rows.find(row=>row.state==="due")?.id};
   });
+  if (pushId != null) void sendDuePush(pushId);
   res.json(orderResponse(order));
 });
 router.get("/test-orders/:id",async(req,res)=>{
@@ -98,7 +101,7 @@ router.patch("/test-orders/:id",async(req,res)=>{
   const id=Number(req.params.id),user=getAuth(req).userId!,p=ChangeTestOrderBody.safeParse(req.body);
   if(!Number.isSafeInteger(id)||!p.success||p.data.prepMinutes<1||p.data.prepMinutes>1440){res.status(400).json({error:"Check status and preparation time."});return;}
   const b=p.data;
-  const updated=await db.transaction(async tx=>{
+  const {updated, pushId}=await db.transaction(async tx=>{
     // Lock kitchen first everywhere, then order, avoiding lock-order deadlocks.
     const [found]=await tx.select().from(testOrders).where(eq(testOrders.id,id));
     if(!found)throw new MarketError(404,"Test order not found.");
@@ -113,12 +116,20 @@ router.patch("/test-orders/:id",async(req,res)=>{
       events:[...o.data.events,{status:b.status,at:new Date().toISOString(),note:b.reason.trim()||"Status updated"}]};
     const [saved]=await tx.update(testOrders).set({status:b.status,data}).where(and(eq(testOrders.id,id),eq(testOrders.status,o.status))).returning();
     if(!saved)throw new MarketError(409,"Order changed. Refresh and retry.");
-    await tx.insert(notificationsTable).values([
-      {type:"test_order",title:`Test order ${b.status}`,body:`Test #${id}: ${b.reason.trim()||b.status}. No real fulfilment or charges.`,recipientClerkUserId:o.userId,link:`/test-orders/${id}`},
-      {type:"test_order",title:`Test order ${b.status}`,body:`Test #${id}: ${b.reason.trim()||b.status}.`,recipientChefId:o.chefId,link:"/chef-portal/orders"},
-    ]);
-    return saved;
+    // Preserve both in-app records, but push only to the opposite app on a real transition.
+    const customerCancelled = b.status === "cancelled" && o.userId === user;
+    const push = o.status !== b.status ? statusPush(id,b.status,b.reason,customerCancelled) : null;
+    const rows = await tx.insert(notificationsTable).values([
+      {type:"test_order", title:`Test order ${b.status}`, body:`Test #${id}: ${b.reason.trim()||b.status}. No real fulfilment or charges.`,
+        pushStatus:push && !customerCancelled ? "due" : "none", orderPush:customerCancelled ? null : push,
+        recipientClerkUserId:o.userId,link:`/test-orders/${id}`},
+      {type:"test_order", title:`Test order ${b.status}`, body:`Test #${id}: ${b.reason.trim()||b.status}.`,
+        pushStatus:push && customerCancelled ? "due" : "none", orderPush:customerCancelled ? push : null,
+        recipientChefId:o.chefId,link:"/chef-portal/orders"},
+    ]).returning({id:notificationsTable.id, state:notificationsTable.pushStatus});
+    return {updated:saved, pushId:rows.find(row=>row.state==="due")?.id};
   });
+  if (pushId != null) void sendDuePush(pushId);
   res.json(orderResponse(updated));
 });
 export default router;

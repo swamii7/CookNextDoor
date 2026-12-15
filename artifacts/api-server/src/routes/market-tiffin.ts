@@ -205,8 +205,8 @@ tiffinRouter.post("/tiffin-subscriptions", async (req, res) => {
       firstDate: dates[0], lastDate: dates[dates.length - 1], data,
     }).returning();
     await tx.insert(notificationsTable).values([
-      { type: "tiffin", title: "New tiffin subscriber (test)", body: `${data.customerName}: ${b.plates} plate(s) of ${data.planTitle} for ${dates.length} meals from ${dates[0]}. No payment collected.`, recipientChefId: chef.id, link: "/chef-portal/tiffin" },
-      { type: "tiffin", title: "Tiffin plan booked (test)", body: `${data.planTitle} from ${data.kitchenName}, ${dates.length} meals from ${dates[0]}. No payment collected.`, recipientClerkUserId: user, link: "/tiffin" },
+      { type: "tiffin", title: "New tiffin subscriber (test)", body: `${data.customerName}: ${b.plates} plate(s) of ${data.planTitle} for ${dates.length} meals from ${dates[0]}. No payment collected.`, pushStatus: "due", recipientChefId: chef.id, link: "/chef-portal/tiffin" },
+      { type: "tiffin", title: "Tiffin plan booked (test)", body: `${data.planTitle} from ${data.kitchenName}, ${dates.length} meals from ${dates[0]}. No payment collected.`, pushStatus: "due", recipientClerkUserId: user, link: "/tiffin" },
     ]);
     return created;
   });
@@ -228,7 +228,7 @@ tiffinRouter.post("/tiffin-subscriptions/:id/cancel", async (req, res) => {
     const data: TiffinSubscriptionData = { ...s.data, cancelledDates: [...s.data.cancelledDates, ...future], cancelledAt: new Date().toISOString() };
     const [u] = await tx.update(tiffinSubscriptions).set({ status: "cancelled", data }).where(and(eq(tiffinSubscriptions.id, id), eq(tiffinSubscriptions.status, "active"))).returning();
     if (!u) throw new MarketError(409, "This plan changed. Refresh and try again.");
-    await tx.insert(notificationsTable).values({ type: "tiffin", title: "Tiffin plan cancelled (test)", body: `${s.data.customerName} cancelled ${future.length} upcoming meal(s) of ${s.data.planTitle}.`, recipientChefId: s.chefId, link: "/chef-portal/tiffin" });
+    await tx.insert(notificationsTable).values({ type: "tiffin", title: "Tiffin plan cancelled (test)", body: `${s.data.customerName} cancelled ${future.length} upcoming meal(s) of ${s.data.planTitle}.`, pushStatus: "due", recipientChefId: s.chefId, link: "/chef-portal/tiffin" });
     return u;
   });
   res.json(subResponse(saved, today));

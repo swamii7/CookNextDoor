@@ -26,10 +26,10 @@ export async function deliverAvailabilityAlerts(userId?: string) {
       FROM matches m WHERE a.id = m.id
       RETURNING a.clerk_user_id, a.area, m.chef_id, m.chef_name
     )
-    INSERT INTO notifications (type, title, body, link, recipient_clerk_user_id)
+    INSERT INTO notifications (type, title, body, link, recipient_clerk_user_id, push_status)
     SELECT 'chef_available', 'A nearby chef has food available',
       chef_name || ' has food listed within 15 km of ' || area || '. View the menu for current availability.',
-      '/chef/' || chef_id::text, clerk_user_id FROM delivered
+      '/chef/' || chef_id::text, clerk_user_id, 'due' FROM delivered
     RETURNING id
   `);
 }

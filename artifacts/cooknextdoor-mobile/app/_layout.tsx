@@ -7,7 +7,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CartProvider } from '@/context/CartContext';
 import { ClerkLoaded, ClerkLoading, ClerkProvider, useAuth as useClerkAuth } from '@clerk/expo';
-import { AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade } from '@/lib/auth';
+import { usePush } from '@/lib/push';
+import { useAuth, AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade } from '@/lib/auth';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setAuthTokenGetter, setBaseUrl, setRequestCredentials } from '@workspace/api-client-react';
 import {
@@ -57,6 +58,8 @@ function AuthTokenBridge() {
 }
 
 function RootLayoutNav() {
+  const { isLoaded, isSignedIn, userId } = useAuth();
+  usePush(isLoaded && isSignedIn ? userId : null);
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>
       <Stack.Screen name="profile" options={{ title: 'Contact details' }} />

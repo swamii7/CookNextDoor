@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './appPushTokenInput';
+export * from './appPushTokenInputApp';
+export * from './appPushTokenInputPlatform';
 export * from './availabilityAlert';
 export * from './availabilityAlertInput';
 export * from './batchKitchenAvailabilityParams';
@@ -107,6 +110,9 @@ export * from './orderStatusUpdate';
 export * from './payout';
 export * from './publicReview';
 export * from './publicReviewPage';
+export * from './pushTokenInput';
+export * from './pushTokenInputPlatform';
+export * from './pushTokenRemoval';
 export * from './requestDishUploadUrl200';
 export * from './reverseGeocodeParams';
 export * from './reviewModeration';

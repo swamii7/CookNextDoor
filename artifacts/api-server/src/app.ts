@@ -64,7 +64,13 @@ app.use(
   }),
 );
 
-app.use(cors({ credentials: true, origin: allowedTestOrigins() }));
+const chefOrigins = [
+  "https://cooknextdoorbusiness.replit.app",
+  "https://partner.cooknextdoor.ai",
+  ...(process.env.CHEF_APP_ORIGINS ?? "").split(",").map(s => s.trim().replace(/\/$/, "")).filter(Boolean),
+];
+// cors reflects requested headers (including Authorization) on allowed preflights.
+app.use(cors({ credentials: true, origin: [...allowedTestOrigins(), ...chefOrigins] }));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

@@ -1,3 +1,4 @@
+import { sendDuePush } from "./pushSender";
 import { db, notificationsTable, type InsertNotification } from "@workspace/db";
 import { logger } from "./logger";
 
@@ -6,10 +7,14 @@ import { logger } from "./logger";
  * break the main request flow (order creation, status updates, etc.).
  */
 export async function createNotification(
-  values: InsertNotification,
+  values: Omit<InsertNotification, "pushStatus" | "pushAttempts" | "pushNextAttemptAt" | "pushAcceptedIds">,
 ): Promise<void> {
   try {
-    await db.insert(notificationsTable).values(values);
+    const targeted = !values.broadcast && (!!values.recipientClerkUserId || values.recipientChefId != null);
+    const [row] = await db.insert(notificationsTable).values({
+      ...values, pushStatus: targeted ? "due" : "none",
+    }).returning({ id: notificationsTable.id });
+    if (targeted) void sendDuePush(row.id);
   } catch (err) {
     logger.error({ err, type: values.type }, "Failed to create notification");
   }

@@ -1027,6 +1027,58 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /push-tokens:
+    post:
+      operationId: registerAppPushToken
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppPushTokenInput' }
+      responses:
+        '204': { description: Device registration updated }
+        '400': { description: Invalid push token or platform }
+        '401': { description: Sign in required }
+    delete:
+      operationId: removeAppPushToken
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushTokenRemoval' }
+      responses:
+        '204': { description: Device registration updated }
+        '400': { description: Invalid push token or platform }
+        '401': { description: Sign in required }
+
+  /notifications/push-tokens:
+    post:
+      operationId: registerPushToken
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushTokenInput' }
+      responses:
+        '204': { description: Device registration updated }
+        '400': { description: Invalid push token or platform }
+        '401': { description: Sign in required }
+    delete:
+      operationId: disablePushToken
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushTokenRemoval' }
+      responses:
+        '204': { description: Device registration updated }
+        '400': { description: Invalid push token or platform }
+        '401': { description: Sign in required }
+
   /notifications:
     get:
       operationId: listNotifications
@@ -1072,6 +1124,33 @@ paths:
 
 components:
   schemas:
+    AppPushTokenInput:
+      type: object
+      required: [token, app, platform]
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          pattern: '^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$'
+        app: { type: string, enum: [chef, customer] }
+        platform: { type: string, enum: [android, ios] }
+    PushTokenInput:
+      type: object
+      required: [token, platform]
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          pattern: '^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$'
+        platform: { type: string, enum: [android, ios] }
+    PushTokenRemoval:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          pattern: '^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$'
     TestLoginInput:
       type: object
       required: [loginId, password]
