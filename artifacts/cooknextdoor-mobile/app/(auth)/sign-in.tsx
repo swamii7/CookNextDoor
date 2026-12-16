@@ -54,12 +54,6 @@ function ClerkPhoneSignInScreen() {
   return (
     <View style={[s.container, { backgroundColor: c.background, paddingTop: topPad }]}>
       <KeyboardAwareScrollViewCompat contentContainerStyle={[s.scroll, { paddingBottom: 48 + (Platform.OS === 'web' ? 34 : insets.bottom) }]} keyboardShouldPersistTaps="handled">
-        <View style={s.topRow}>
-          <Pressable disabled={busy} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} testID="phone-close" accessibilityLabel="Close">
-            <Ionicons name="close" size={24} color={c.foreground} />
-          </Pressable>
-        </View>
-
         <View style={[s.hero, { backgroundColor: c.secondary, borderRadius: c.radius * 2 }]}>
           <Image source={require('@/assets/images/brand-mark.png')} style={s.mark} contentFit="contain" accessibilityLabel="Cook Next Door" />
           <Text style={[s.kicker, { color: c.secondaryForeground }]}>COOK NEXT DOOR</Text>

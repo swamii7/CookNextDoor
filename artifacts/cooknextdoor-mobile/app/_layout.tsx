@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CartProvider } from '@/context/CartContext';
 import { ClerkLoaded, ClerkLoading, ClerkProvider, useAuth as useClerkAuth } from '@clerk/expo';
 import { usePush } from '@/lib/push';
+import { useMyProfile } from '@/hooks/useMyProfile';
 import { useAuth, AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade } from '@/lib/auth';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setAuthTokenGetter, setBaseUrl, setRequestCredentials } from '@workspace/api-client-react';
@@ -57,35 +58,64 @@ function AuthTokenBridge() {
   return null;
 }
 
+function FullScreenLoader() {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FAF6EC' }}>
+      <ActivityIndicator color="#B4532A" />
+    </View>
+  );
+}
+
 function RootLayoutNav() {
-  const { isLoaded, isSignedIn, userId } = useAuth();
-  usePush(isLoaded && isSignedIn ? userId : null);
+  const { isLoaded, isSignedIn, userId, mode } = useAuth();
+  const profile = useMyProfile();
+
+  // Login first: signed-out customers see only sign-in; new accounts then fill in their
+  // details; returning customers with a saved profile go straight to home.
+  // With no sign-in configured at all ('unavailable'), keep the app browsable.
+  const gate = mode !== 'unavailable';
+  const loading = gate && (!isLoaded || (isSignedIn && profile.query.isLoading));
+  // If the profile can't be loaded (e.g. offline), don't lock the customer out.
+  const needsProfile = gate && isSignedIn && !profile.complete && !profile.query.isError;
+  const showAuth = gate && !isSignedIn;
+  const showApp = !gate || (isSignedIn && !needsProfile);
+  // Register push (and open tapped notifications) only once the main app is on screen.
+  usePush(isLoaded && isSignedIn && showApp && !loading ? userId : null);
+  if (loading) return <FullScreenLoader />;
+
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>
-      <Stack.Screen name="profile" options={{ title: 'Contact details' }} />
-      <Stack.Screen name="addresses" options={{ title: 'Saved places' }} />
-      <Stack.Screen name="support" options={{ title: 'Customer care' }} />
-      <Stack.Screen name="history" options={{ title: 'Historical purchases' }} />
-      <Stack.Screen name="historical-order/[id]" options={{ title: 'Historical receipt' }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="dish/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="chef/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="search" options={{ headerShown: false, animation: "fade" }} />
-      <Stack.Screen name="cart" options={{ title: 'Your Cart' }} />
-      <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
-      <Stack.Screen
-        name="pay"
-        options={{ title: 'Payment', gestureEnabled: false }}
-      />
-      <Stack.Screen name="order/[id]" options={{ title: 'Order' }} />
-      <Stack.Screen name="favorites" options={{ title: 'Favourites' }} />
-      <Stack.Screen name="tiffin/index" options={{ title: 'My tiffin plans' }} />
-      <Stack.Screen name="tiffin/subscribe" options={{ title: 'Subscribe to tiffin' }} />
-      <Stack.Screen
-        name="(auth)"
-        options={{ presentation: 'modal', headerShown: false }}
-      />
-      <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      <Stack.Protected guard={showApp}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ title: 'Contact details' }} />
+        <Stack.Screen name="addresses" options={{ title: 'Saved places' }} />
+        <Stack.Screen name="support" options={{ title: 'Customer care' }} />
+        <Stack.Screen name="history" options={{ title: 'Historical purchases' }} />
+        <Stack.Screen name="historical-order/[id]" options={{ title: 'Historical receipt' }} />
+        <Stack.Screen name="dish/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="chef/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ headerShown: false, animation: "fade" }} />
+        <Stack.Screen name="cart" options={{ title: 'Your Cart' }} />
+        <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
+        <Stack.Screen
+          name="pay"
+          options={{ title: 'Payment', gestureEnabled: false }}
+        />
+        <Stack.Screen name="order/[id]" options={{ title: 'Order' }} />
+        <Stack.Screen name="favorites" options={{ title: 'Favourites' }} />
+        <Stack.Screen name="tiffin/index" options={{ title: 'My tiffin plans' }} />
+        <Stack.Screen name="tiffin/subscribe" options={{ title: 'Subscribe to tiffin' }} />
+        <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={showAuth || !gate}>
+        <Stack.Screen
+          name="(auth)"
+          options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={needsProfile}>
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
+      </Stack.Protected>
     </Stack>
   );
 }

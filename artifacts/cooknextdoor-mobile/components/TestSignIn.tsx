@@ -19,11 +19,6 @@ function Frame({ children }: { children: React.ReactNode }) {
         contentContainerStyle={[s.scroll, { paddingBottom: 48 + (Platform.OS === 'web' ? 34 : insets.bottom) }]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={s.topRow}>
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} testID="auth-close" accessibilityLabel="Close">
-            <Ionicons name="close" size={24} color={c.foreground} />
-          </Pressable>
-        </View>
         <View style={[s.hero, { backgroundColor: c.secondary, borderRadius: c.radius * 2 }]}>
           <Image source={require('@/assets/images/brand-mark.png')} style={s.mark} contentFit="contain" accessibilityLabel="Cook Next Door" />
           <Text style={[s.kicker, { color: c.secondaryForeground }]}>COOK NEXT DOOR</Text>
@@ -68,7 +63,6 @@ export function TestSignInScreen() {
       const res = await ctl.login(loginId, password);
       if (!res.user) { setError('That login ID and password didn’t match a test account.'); return; }
       setPassword('');
-      router.replace('/' as never);
     } catch (e) {
       if (e instanceof AuthPersistenceError) { setError(`${e.message} Please try again.`); return; }
       const st = (e as { status?: number })?.status;

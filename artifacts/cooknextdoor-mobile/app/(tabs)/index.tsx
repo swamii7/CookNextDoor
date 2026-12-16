@@ -10,6 +10,7 @@ import { QuickChips, CategoryRow } from '@/components/HomeDiscovery';
 import { INITIAL_DISCOVERY, setDiscovery, useDiscovery, useNearbyDishes, type Diet, type NearbyDish } from '@/lib/discovery';
 import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
+import { useMyProfile } from '@/hooks/useMyProfile';
 import { resolveAssetUrl } from '@/lib/assetUrl';
 import { foodType, inr, RADIUS_KM } from '@/lib/market';
 import { useCart } from '@/context/CartContext';
@@ -30,6 +31,7 @@ export default function Discover() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const loc = useCustomerLocation();
+  const { firstName } = useMyProfile();
   const [changing, setChanging] = useState(false);
   const top = Platform.OS === 'web' ? 67 : insets.top + 8;
 
@@ -37,7 +39,7 @@ export default function Discover() {
     <View style={[st.header, { paddingTop: top }]}>
       <Image source={require('@/assets/images/brand-mark.png')} style={st.mark} contentFit="contain" accessibilityLabel="Cook Next Door" />
       <View style={{ flex: 1 }}>
-        <Text style={[st.brand, { color: c.heading }]}>Cook Next Door</Text>
+        <Text style={[st.brand, { color: c.heading }]} numberOfLines={1} testID="text-home-greeting">{firstName ? `Hi, ${firstName}` : 'Cook Next Door'}</Text>
         {loc.location ? (
           <Pressable onPress={() => setChanging(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} testID="button-change-location">
             <Feather name="map-pin" size={12} color={c.primary} />

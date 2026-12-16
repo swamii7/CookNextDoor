@@ -47,7 +47,7 @@ function ClerkVerifyPhoneScreen() {
       if (session) {
         await setActive({ session });
         clearChallenge();
-        router.replace('/');
+        // The root layout now opens profile setup or home for the signed-in account.
       } else {
         setCode('');
         setNow(Date.now());

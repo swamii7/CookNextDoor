@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { useMyProfile } from '@/hooks/useMyProfile';
 import { View, Text, StyleSheet, Pressable, Platform, Linking, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { useUser, useAuth, useClerk } from '@/lib/auth';
 import { router } from 'expo-router';
@@ -101,8 +102,9 @@ function SignedInView() {
   });
   
   const unreadCount = notificationsData?.unreadCount || 0;
+  const { name: profileName } = useMyProfile();
   
-  const name = user?.fullName || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || 'Neighbor';
+  const name = profileName || user?.fullName || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || 'Neighbor';
 
   return (
     <View style={styles.signedInContainer}>
@@ -117,7 +119,7 @@ function SignedInView() {
         <View style={styles.profileInfo}>
           <Text style={[styles.profileName, { color: colors.foreground }]} testID="text-account-name" numberOfLines={1}>{name}</Text>
           <Text style={[styles.profileEmail, { color: colors.mutedForeground }]} numberOfLines={1}>
-            {user?.secondaryLabel}
+            {user?.secondaryLabel || user?.phone}
           </Text>
         </View>
       </View>

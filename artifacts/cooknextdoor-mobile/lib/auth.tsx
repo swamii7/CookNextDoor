@@ -43,6 +43,8 @@ export type FacadeUser = {
   secondaryLabel: string | null;
   role: TestAuthUser['role'] | null;
   loginId: string | null;
+  /** Verified sign-in mobile (E.164) when the account has one. */
+  phone: string | null;
 };
 
 type AuthValue = {
@@ -91,6 +93,7 @@ export function ClerkAuthFacade({ children }: { children: React.ReactNode }) {
     return {
       id: user.id, fullName: user.fullName ?? null, firstName: user.firstName ?? null, imageUrl: user.imageUrl ?? null,
       primaryEmailAddress: email ? { emailAddress: email } : null, secondaryLabel: email, role: null, loginId: null,
+      phone: user.primaryPhoneNumber?.phoneNumber ?? null,
     };
   }, [user]);
   const value = useMemo<AuthValue>(() => ({
@@ -130,7 +133,7 @@ const webCreds: RequestInit | undefined = IS_WEB ? { credentials: 'include' } : 
 function toFacadeUser(u: TestAuthUser): FacadeUser {
   return {
     id: u.id, fullName: u.name, firstName: u.name.split(/\s+/)[0] ?? u.name, imageUrl: null,
-    primaryEmailAddress: null, secondaryLabel: `Test account · ${u.loginId}`, role: u.role, loginId: u.loginId,
+    primaryEmailAddress: null, secondaryLabel: `Test account · ${u.loginId}`, role: u.role, loginId: u.loginId, phone: null,
   };
 }
 

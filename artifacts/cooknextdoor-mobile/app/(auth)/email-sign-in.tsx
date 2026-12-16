@@ -53,7 +53,7 @@ function ClerkSignInScreen() {
           session: createdSessionId,
           navigate: ({ session }: any) => {
             if (session?.currentTask) return;
-            router.replace('/');
+            // The root layout opens profile setup or home once signed in.
           }
         });
       }
@@ -83,7 +83,6 @@ function ClerkSignInScreen() {
       } else {
         const session = await verifyEmailCode(signIn, code);
         await setActive({ session });
-        router.replace('/');
       }
     } catch (err) {
       setError(emailError(err));
@@ -97,8 +96,8 @@ function ClerkSignInScreen() {
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Platform.OS === 'web' ? 67 : insets.top }]}>
       <KeyboardAwareScrollViewCompat contentContainerStyle={[styles.scrollContent, { paddingBottom: 48 + (Platform.OS === 'web' ? 34 : insets.bottom) }]} keyboardShouldPersistTaps="handled">
         <View style={styles.topRow}>
-          <Pressable disabled={busy} testID="email-close" accessibilityLabel="Close" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} hitSlop={10}>
-            <Ionicons name="close" size={24} color={colors.foreground} />
+          <Pressable disabled={busy} testID="email-close" accessibilityLabel="Close" onPress={() => router.replace('/sign-in' as never)} hitSlop={10}>
+            <Ionicons name="arrow-back" size={24} color={colors.foreground} />
           </Pressable>
         </View>
 
@@ -177,7 +176,7 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   topRow: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
   header: {
