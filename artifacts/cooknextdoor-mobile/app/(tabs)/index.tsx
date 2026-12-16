@@ -9,7 +9,8 @@ import { DishCategory, getGetKitchenAvailabilityQueryKey, useGetKitchenAvailabil
 import { QuickChips, CategoryRow } from '@/components/HomeDiscovery';
 import { INITIAL_DISCOVERY, setDiscovery, useDiscovery, useNearbyDishes, type Diet, type NearbyDish } from '@/lib/discovery';
 import { useColors } from '@/hooks/useColors';
-import { useCustomerLocation } from '@/hooks/useCustomerLocation';
+import { firstLocationAsk, useCustomerLocation } from '@/hooks/useCustomerLocation';
+import { askPushOnce } from '@/lib/push';
 import { useMyProfile } from '@/hooks/useMyProfile';
 import { resolveAssetUrl } from '@/lib/assetUrl';
 import { foodType, inr, RADIUS_KM } from '@/lib/market';
@@ -34,6 +35,19 @@ export default function Discover() {
   const { firstName } = useMyProfile();
   const [changing, setChanging] = useState(false);
   const top = Platform.OS === 'web' ? 67 : insets.top + 8;
+
+  // Like other food apps: on first open, show the standard location pop-up (area fills in
+  // automatically), then the notifications pop-up. Denied location falls back to search.
+  const asked = React.useRef(false);
+  const { hydrated, location, requestLocation } = loc;
+  useEffect(() => {
+    if (!hydrated || asked.current) return;
+    asked.current = true;
+    void (async () => {
+      if (!location && (await firstLocationAsk())) await requestLocation();
+      await askPushOnce();
+    })();
+  }, [hydrated, location, requestLocation]);
 
   const header = (
     <View style={[st.header, { paddingTop: top }]}>

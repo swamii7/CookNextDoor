@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Alert, AppState, Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
@@ -39,7 +39,6 @@ function loadNotifications() {
   } catch { warned(); return null; }
 }
 const Notifications = loadNotifications();
-let permissionRequest: ReturnType<typeof import('expo-notifications').requestPermissionsAsync> | undefined;
 let currentOwner: string | null = null;
 let token: string | null = null;
 let writes = Promise.resolve();
@@ -78,24 +77,9 @@ async function refreshRegistration(valid: () => boolean, devicePushToken?: Devic
       await api.setNotificationChannelAsync('orders', { ...options, name: 'Order updates' });
       await api.setNotificationChannelAsync('default', { ...options, name: 'Other alerts' });
     }
-    let permission = await api.getPermissionsAsync();
+    const permission = await api.getPermissionsAsync();
     if (!valid()) return;
-    if (permission.status === 'undetermined' && permission.canAskAgain && !(await AsyncStorage.getItem(ASKED))) {
-      if (!valid()) return;
-      permissionRequest ??= (async () => {
-        const proceed = await new Promise<boolean>(resolve => Alert.alert(
-          'Get order updates?',
-          'We can notify you when the kitchen accepts your order and when it’s ready for pickup.',
-          [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
-           { text: 'Continue', onPress: () => resolve(true) }],
-          { cancelable: false },
-        ));
-        const result = proceed ? await api.requestPermissionsAsync() : permission;
-        await AsyncStorage.setItem(ASKED, '1');
-        return result;
-      })().finally(() => { permissionRequest = undefined; });
-      permission = await permissionRequest;
-    }
+    // The system prompt is shown once from home (askPushOnce); here we only register.
     if (!valid()) return;
     setDenied(!permission.granted);
     if (!permission.granted) {
@@ -121,25 +105,23 @@ async function refreshRegistration(valid: () => boolean, devicePushToken?: Devic
 /** True when this build can show push notifications (real device, not web or Expo Go). */
 export const pushSupported = !!Notifications;
 
+let registerNow: (() => void) | null = null;
+
 /**
- * Asks for notification permission from the start-up permissions screen. Marks the
- * request as made, so the in-app "Get order updates?" prompt is not shown again.
+ * Shows the standard system notification prompt, once per device, like other food apps.
+ * Called from home after the location prompt. Registers the device right away if allowed.
  */
-export async function requestPushPermission(): Promise<'granted' | 'denied' | 'unsupported'> {
+export async function askPushOnce() {
   const api = Notifications;
-  if (!api) return 'unsupported';
+  if (!api) return;
   try {
+    if (await AsyncStorage.getItem(ASKED)) return;
+    await AsyncStorage.setItem(ASKED, '1');
     let permission = await api.getPermissionsAsync();
     if (!permission.granted && permission.canAskAgain) permission = await api.requestPermissionsAsync();
-    await AsyncStorage.setItem(ASKED, '1');
     setDenied(!permission.granted);
-    return permission.granted ? 'granted' : 'denied';
-  } catch { warned(); return 'denied'; }
-}
-
-/** Customer chose "Not now" on the start-up screen: don't ask again with the in-app prompt. */
-export async function skipPushPermission() {
-  try { await AsyncStorage.setItem(ASKED, '1'); } catch { /* ignore */ }
+    if (permission.granted) registerNow?.();
+  } catch { warned(); }
 }
 
 let lastTap: string | undefined;
@@ -159,10 +141,11 @@ export function usePush(userId: string | null) {
       void refreshRegistration(valid, devicePushToken).finally(() => { running = false; });
     };
     refresh();
+    registerNow = () => refresh();
     const state = AppState.addEventListener('change', next => { if (next === 'active') refresh(); });
     let rotation: ReturnType<typeof api.addPushTokenListener> | undefined;
     try { rotation = api.addPushTokenListener(refresh); } catch { warned(); }
-    return () => { active = false; state.remove(); rotation?.remove(); };
+    return () => { active = false; registerNow = null; state.remove(); rotation?.remove(); };
   }, [userId]);
 
   useEffect(() => {

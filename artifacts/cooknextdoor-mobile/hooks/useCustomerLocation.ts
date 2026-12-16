@@ -41,6 +41,26 @@ export function setCustomerLocation(loc: State['location']) {
   persist(loc);
 }
 
+async function areaName(lat: number, lng: number): Promise<string | null> {
+  try {
+    const [p] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
+    if (!p) return null;
+    const parts = [p.district || p.subregion || p.name, p.city].filter((x): x is string => !!x && x.trim().length > 0);
+    const unique = parts.filter((x, i) => parts.indexOf(x) === i);
+    return unique.length ? unique.join(', ') : null;
+  } catch { return null; }
+}
+
+const ASKED_KEY = 'cnd:location:asked';
+/** True the first time on this device (then remembers), so the system prompt shows once at start. */
+export async function firstLocationAsk() {
+  try {
+    if (await AsyncStorage.getItem(ASKED_KEY)) return false;
+    await AsyncStorage.setItem(ASKED_KEY, '1');
+    return true;
+  } catch { return false; }
+}
+
 export function useCustomerLocation() {
   const snap = useSyncExternalStore(
     (f) => { subs.add(f); return () => { subs.delete(f); }; },
@@ -67,7 +87,11 @@ export function useCustomerLocation() {
       if (existing !== 'granted' && canAskAgain) final = (await Location.requestForegroundPermissionsAsync()).status;
       if (final !== 'granted') return emit({ status: 'denied' });
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setCustomerLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: 'Current location', source: 'device' });
+      const { latitude: lat, longitude: lng } = pos.coords;
+      setCustomerLocation({ lat, lng, label: 'Current location', source: 'device' });
+      // Name the area from the phone's own geocoder (e.g. "Kharghar, Navi Mumbai"). Best effort.
+      const area = await areaName(lat, lng);
+      if (area && state.location?.lat === lat && state.location?.lng === lng) setCustomerLocation({ lat, lng, label: area, source: 'device' });
     } catch {
       emit({ status: 'denied' });
     }

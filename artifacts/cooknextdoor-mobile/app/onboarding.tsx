@@ -13,18 +13,13 @@ import { Btn, Field } from '@/components/kit';
 import { errorText } from '@/lib/market';
 import { normalizePhoneE164, PHONE_ERROR } from '@/lib/parity';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-type Extras = (name: string, email: string) => Promise<void>;
-/** Clerk accounts also keep the name and optional contact email on the Clerk user. Best effort. */
+type Extras = (name: string) => Promise<void>;
+/** Clerk accounts also keep the name on the Clerk user. Best effort. */
 function useClerkExtras(): Extras {
   const { user } = useClerkUser();
-  return async (name, email) => {
+  return async (name) => {
     if (!user) return;
     const [firstName, ...rest] = name.split(/\s+/);
-    try {
-      await user.update({ unsafeMetadata: { ...user.unsafeMetadata, contactEmail: email || null, profileName: name } });
-    } catch (e) { console.warn('[onboarding] could not save contact email', e); }
     try {
       await user.update({ firstName, lastName: rest.join(' ') || undefined });
     } catch { /* name fields may be off in Clerk; the app uses the saved profile name */ }
@@ -44,23 +39,20 @@ export default function Onboarding() {
   const signInPhone = user?.phone ?? '';
   const [name, setName] = useState(user?.firstName ? (user.fullName ?? user.firstName) : '');
   const [phone, setPhone] = useState(signInPhone.replace(/^\+91/, ''));
-  const [email, setEmail] = useState(user?.primaryEmailAddress?.emailAddress ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const topPad = Platform.OS === 'web' ? 67 : insets.top + 16;
 
   const submit = async () => {
     const n = name.trim().replace(/\s+/g, ' ');
-    const e = email.trim();
     const normalized = normalizePhoneE164(phone);
     if (n.length < 2) return setError('Enter your name.');
     if (!normalized) return setError(PHONE_ERROR);
-    if (e && !EMAIL.test(e)) return setError('Enter a valid email, or leave it empty.');
     setError('');
     setBusy(true);
     try {
       const saved = await save.mutateAsync({ data: { name: n, phone: normalized } });
-      await saveExtras(n, e);
+      await saveExtras(n);
       // Setting the cached profile opens the app (the root layout watches it).
       qc.setQueryData<MarketProfile>(myProfileKey(userId), saved);
     } catch (err) {
@@ -80,12 +72,12 @@ export default function Onboarding() {
         <View style={[st.hero, { backgroundColor: c.secondary, borderRadius: c.radius * 2 }]}>
           <Image source={require('@/assets/images/brand-mark.png')} style={st.mark} contentFit="contain" accessibilityLabel="Cook Next Door" />
         </View>
-        <Text style={[st.title, { color: c.heading }]}>Welcome! Tell us about you</Text>
-        <Text style={[st.sub, { color: c.mutedForeground }]}>Cooks see your name and mobile when you order. You can change these later in Account.</Text>
+        <Text style={[st.title, { color: c.heading }]}>What’s your name?</Text>
+        <Text style={[st.sub, { color: c.mutedForeground }]}>Cooks see it when you order.</Text>
 
-        <Field label="Your name" value={name} onChangeText={setName} maxLength={80} autoComplete="name" textContentType="name" autoCapitalize="words" placeholder="e.g. Priya Sharma" testID="input-onboarding-name" />
-        <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} autoComplete="tel" placeholder="98765 43210" editable={!signInPhone} testID="input-onboarding-phone" />
-        <Field label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" maxLength={120} placeholder="you@example.com" testID="input-onboarding-email" />
+        <Field label="Full name" value={name} onChangeText={setName} maxLength={80} autoFocus autoComplete="name" textContentType="name" autoCapitalize="words" returnKeyType="done" onSubmitEditing={() => void submit()} placeholder="e.g. Priya Sharma" testID="input-onboarding-name" />
+        {/* Mobile comes from the OTP sign-in; only email sign-ins need to type it. */}
+        {signInPhone ? null : <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} autoComplete="tel" placeholder="98765 43210" testID="input-onboarding-phone" />}
 
         {error ? <Text style={[st.error, { color: c.destructive }]} testID="onboarding-error">{error}</Text> : null}
         <Btn label="Continue" loading={busy} onPress={() => void submit()} testID="button-onboarding-continue" style={{ marginTop: 8 }} />
