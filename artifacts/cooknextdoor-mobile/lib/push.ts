@@ -118,6 +118,30 @@ async function refreshRegistration(valid: () => boolean, devicePushToken?: Devic
   } catch { warned(); }
 }
 
+/** True when this build can show push notifications (real device, not web or Expo Go). */
+export const pushSupported = !!Notifications;
+
+/**
+ * Asks for notification permission from the start-up permissions screen. Marks the
+ * request as made, so the in-app "Get order updates?" prompt is not shown again.
+ */
+export async function requestPushPermission(): Promise<'granted' | 'denied' | 'unsupported'> {
+  const api = Notifications;
+  if (!api) return 'unsupported';
+  try {
+    let permission = await api.getPermissionsAsync();
+    if (!permission.granted && permission.canAskAgain) permission = await api.requestPermissionsAsync();
+    await AsyncStorage.setItem(ASKED, '1');
+    setDenied(!permission.granted);
+    return permission.granted ? 'granted' : 'denied';
+  } catch { warned(); return 'denied'; }
+}
+
+/** Customer chose "Not now" on the start-up screen: don't ask again with the in-app prompt. */
+export async function skipPushPermission() {
+  try { await AsyncStorage.setItem(ASKED, '1'); } catch { /* ignore */ }
+}
+
 let lastTap: string | undefined;
 export function usePush(userId: string | null) {
   const qc = useQueryClient();
