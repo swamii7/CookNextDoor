@@ -1,9 +1,11 @@
 import { Router, type IRouter } from "express";
 import { getAuth } from "../lib/test-auth";
-import { db, communityPostsTable, type CommunityPostRow } from "@workspace/db";
+import { createHash } from "node:crypto";
+import { db, communityPostsTable, supportCases, type CommunityPostRow } from "@workspace/db";
 import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import {
   CreateCommunityPostBody,
+  ReportCommunityPostBody,
   UpdateCommunityPostStatusBody,
 } from "@workspace/api-zod";
 import { createNotification } from "../lib/notifications";
@@ -11,6 +13,10 @@ import { coarsenCommunityLocation } from "../lib/communityLocation";
 import { communityTiming } from "../lib/communityTiming";
 
 const router: IRouter = Router();
+
+/** Stable, opaque poster ID so customers can block someone without seeing their account ID. */
+export const posterIdOf = (clerkUserId: string) =>
+  createHash("sha256").update(`community-poster:${clerkUserId}`).digest("base64url").slice(0, 22);
 
 export function serializePost(row: CommunityPostRow, requesterId: string | null) {
   const publicLocation = coarsenCommunityLocation(row.lat, row.lng);
@@ -31,6 +37,7 @@ export function serializePost(row: CommunityPostRow, requesterId: string | null)
     readyAt: row.readyAt?.toISOString() ?? null,
     endsAt: row.endsAt?.toISOString() ?? null,
     isOwner: requesterId != null && row.clerkUserId === requesterId,
+    posterId: posterIdOf(row.clerkUserId),
   };
 }
 
@@ -141,6 +148,34 @@ router.patch("/community/:id/status", async (req, res): Promise<void> => {
     .returning();
 
   res.json(serializePost(updated, userId));
+});
+
+// Reports go to the support inbox (admin) for review within 24 hours.
+router.post("/community/:id/report", async (req, res): Promise<void> => {
+  const { userId } = getAuth(req);
+  if (!userId) {
+    res.status(401).json({ error: "Please sign in to report a post" });
+    return;
+  }
+  const id = Number(req.params.id);
+  const parsed = ReportCommunityPostBody.safeParse(req.body);
+  if (!Number.isSafeInteger(id) || !parsed.success || !parsed.data.reason.trim()) {
+    res.status(400).json({ error: "Tell us what's wrong with this post." });
+    return;
+  }
+  const [post] = await db.select().from(communityPostsTable).where(eq(communityPostsTable.id, id));
+  if (!post) {
+    res.status(404).json({ error: "Post not found" });
+    return;
+  }
+  const at = new Date().toISOString();
+  await db.insert(supportCases).values({
+    userId,
+    subject: `Community post #${id} reported`,
+    messages: [{ author: "Requester", message: `Reported "${post.title}" by ${post.posterName}: ${parsed.data.reason.trim()}`, at }],
+    createdAt: at,
+  });
+  res.status(201).json({ ok: true });
 });
 
 export async function scrubStoredCommunityCoordinates(): Promise<number> {

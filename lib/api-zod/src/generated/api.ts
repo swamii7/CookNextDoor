@@ -2156,6 +2156,7 @@ export const ListCommunityPostsResponseItem = zod.object({
   "status": zod.enum(['available', 'claimed', 'removed']),
   "createdAt": zod.string(),
   "isOwner": zod.boolean(),
+  "posterId": zod.string().optional().describe('Opaque, stable ID of the person who posted, for blocking. Not their account ID.'),
   "readyAt": zod.coerce.date().nullish(),
   "endsAt": zod.coerce.date().nullish()
 })
@@ -2212,6 +2213,7 @@ export const CreateCommunityPostResponse = zod.object({
   "status": zod.enum(['available', 'claimed', 'removed']),
   "createdAt": zod.string(),
   "isOwner": zod.boolean(),
+  "posterId": zod.string().optional().describe('Opaque, stable ID of the person who posted, for blocking. Not their account ID.'),
   "readyAt": zod.coerce.date().nullish(),
   "endsAt": zod.coerce.date().nullish()
 })
@@ -2242,6 +2244,7 @@ export const UpdateCommunityPostStatusResponse = zod.object({
   "status": zod.enum(['available', 'claimed', 'removed']),
   "createdAt": zod.string(),
   "isOwner": zod.boolean(),
+  "posterId": zod.string().optional().describe('Opaque, stable ID of the person who posted, for blocking. Not their account ID.'),
   "readyAt": zod.coerce.date().nullish(),
   "endsAt": zod.coerce.date().nullish()
 })
@@ -2599,6 +2602,69 @@ export const ListNotificationsResponse = zod.object({
  */
 export const MarkNotificationsReadResponse = zod.object({
   "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Report a community post as objectionable (signed-in users only)
+ */
+export const ReportCommunityPostParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const reportCommunityPostBodyReasonMax = 500;
+
+
+
+export const ReportCommunityPostBody = zod.object({
+  "reason": zod.string().min(1).max(reportCommunityPostBodyReasonMax)
+})
+
+export const ReportCommunityPostResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Permanently delete the signed-in customer's account and personal data
+ */
+export const DeleteMyAccountResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Whether an email is the App Review demo account
+ */
+export const checkReviewLoginBodyEmailMax = 320;
+
+
+
+export const CheckReviewLoginBody = zod.object({
+  "email": zod.string().max(checkReviewLoginBodyEmailMax)
+})
+
+export const CheckReviewLoginResponse = zod.object({
+  "reviewer": zod.boolean()
+})
+
+
+/**
+ * @summary Exchange the App Review demo email and code for a one-time sign-in ticket
+ */
+export const reviewLoginBodyEmailMax = 320;
+
+export const reviewLoginBodyCodeMax = 64;
+
+
+
+export const ReviewLoginBody = zod.object({
+  "email": zod.string().max(reviewLoginBodyEmailMax),
+  "code": zod.string().max(reviewLoginBodyCodeMax)
+})
+
+export const ReviewLoginResponse = zod.object({
+  "ticket": zod.string()
 })
 
 

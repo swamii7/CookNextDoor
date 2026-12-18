@@ -44,6 +44,7 @@ import type {
   ChefSummary,
   CommunityPost,
   CommunityPostInput,
+  CommunityPostReport,
   CommunityPostStatusUpdate,
   CompleteDishUpload200,
   DeliveryQuote,
@@ -85,6 +86,7 @@ import type {
   MobileSmsStatus,
   MobileSmsVerification,
   NotificationsResponse,
+  OkResult,
   Order,
   OrderCreated,
   OrderInput,
@@ -95,6 +97,10 @@ import type {
   PushTokenRemoval,
   RequestDishUploadUrl200,
   ReverseGeocodeParams,
+  ReviewLoginCheck,
+  ReviewLoginCheckResult,
+  ReviewLoginInput,
+  ReviewLoginTicket,
   ReviewModeration,
   ReviewPage,
   ReviewReply,
@@ -8424,5 +8430,344 @@ export const useMarkNotificationsRead = <TError = ErrorType<Error>,
         TContext
       > => {
       return useMutation(getMarkNotificationsReadMutationOptions(options), queryClient);
+    }
+
+export const getReportCommunityPostUrl = (id: number,) => {
+
+
+
+
+  return `/api/community/${id}/report`
+}
+
+/**
+ * @summary Report a community post as objectionable (signed-in users only)
+ */
+export const reportCommunityPost = async (id: number,
+    communityPostReport: CommunityPostReport, options?: Parameters<typeof customFetch>[1]): Promise<OkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OkResult>(getReportCommunityPostUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(communityPostReport)
+  }
+);}
+
+
+
+
+
+export const getReportCommunityPostMutationKey = () => ['reportCommunityPost'] as const;
+
+export const getReportCommunityPostMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCommunityPost>>, TError,ReportCommunityPostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportCommunityPost>>, TError,ReportCommunityPostMutationVariables, TContext> => {
+
+const mutationKey = getReportCommunityPostMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCommunityPost>>, ReportCommunityPostMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reportCommunityPost(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportCommunityPostMutationResult = NonNullable<Awaited<ReturnType<typeof reportCommunityPost>>>
+    export type ReportCommunityPostMutationBody = BodyType<CommunityPostReport>
+    export type ReportCommunityPostMutationError = ErrorType<Error>
+    export type ReportCommunityPostMutationVariables = {id: number;data: BodyType<CommunityPostReport>}
+
+    /**
+ * @summary Report a community post as objectionable (signed-in users only)
+ */
+export const useReportCommunityPost = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCommunityPost>>, TError,ReportCommunityPostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportCommunityPost>>,
+        TError,
+        ReportCommunityPostMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportCommunityPostMutationOptions(options), queryClient);
+    }
+
+export const getDeleteMyAccountUrl = () => {
+
+
+
+
+  return `/api/market/account`
+}
+
+/**
+ * @summary Permanently delete the signed-in customer's account and personal data
+ */
+export const deleteMyAccount = async ( options?: Parameters<typeof customFetch>[1]): Promise<OkResult> => {
+
+  return customFetch<OkResult>(getDeleteMyAccountUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteMyAccountMutationKey = () => ['deleteMyAccount'] as const;
+
+export const getDeleteMyAccountMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMyAccount>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteMyAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMyAccount>>, void> = () => {
+
+
+          return  deleteMyAccount(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMyAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMyAccount>>>
+
+    export type DeleteMyAccountMutationError = ErrorType<Error>
+
+
+    /**
+ * @summary Permanently delete the signed-in customer's account and personal data
+ */
+export const useDeleteMyAccount = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMyAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteMyAccountMutationOptions(options), queryClient);
+    }
+
+export const getCheckReviewLoginUrl = () => {
+
+
+
+
+  return `/api/review-login/check`
+}
+
+/**
+ * @summary Whether an email is the App Review demo account
+ */
+export const checkReviewLogin = async (reviewLoginCheck: ReviewLoginCheck, options?: Parameters<typeof customFetch>[1]): Promise<ReviewLoginCheckResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewLoginCheckResult>(getCheckReviewLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewLoginCheck)
+  }
+);}
+
+
+
+
+
+export const getCheckReviewLoginMutationKey = () => ['checkReviewLogin'] as const;
+
+export const getCheckReviewLoginMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkReviewLogin>>, TError,CheckReviewLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkReviewLogin>>, TError,CheckReviewLoginMutationVariables, TContext> => {
+
+const mutationKey = getCheckReviewLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkReviewLogin>>, CheckReviewLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkReviewLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckReviewLoginMutationResult = NonNullable<Awaited<ReturnType<typeof checkReviewLogin>>>
+    export type CheckReviewLoginMutationBody = BodyType<ReviewLoginCheck>
+    export type CheckReviewLoginMutationError = ErrorType<unknown>
+    export type CheckReviewLoginMutationVariables = {data: BodyType<ReviewLoginCheck>}
+
+    /**
+ * @summary Whether an email is the App Review demo account
+ */
+export const useCheckReviewLogin = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkReviewLogin>>, TError,CheckReviewLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkReviewLogin>>,
+        TError,
+        CheckReviewLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckReviewLoginMutationOptions(options), queryClient);
+    }
+
+export const getReviewLoginUrl = () => {
+
+
+
+
+  return `/api/review-login`
+}
+
+/**
+ * @summary Exchange the App Review demo email and code for a one-time sign-in ticket
+ */
+export const reviewLogin = async (reviewLoginInput: ReviewLoginInput, options?: Parameters<typeof customFetch>[1]): Promise<ReviewLoginTicket> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewLoginTicket>(getReviewLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewLoginInput)
+  }
+);}
+
+
+
+
+
+export const getReviewLoginMutationKey = () => ['reviewLogin'] as const;
+
+export const getReviewLoginMutationOptions = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLogin>>, TError,ReviewLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewLogin>>, TError,ReviewLoginMutationVariables, TContext> => {
+
+const mutationKey = getReviewLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewLogin>>, ReviewLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  reviewLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewLoginMutationResult = NonNullable<Awaited<ReturnType<typeof reviewLogin>>>
+    export type ReviewLoginMutationBody = BodyType<ReviewLoginInput>
+    export type ReviewLoginMutationError = ErrorType<Error>
+    export type ReviewLoginMutationVariables = {data: BodyType<ReviewLoginInput>}
+
+    /**
+ * @summary Exchange the App Review demo email and code for a one-time sign-in ticket
+ */
+export const useReviewLogin = <TError = ErrorType<Error>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLogin>>, TError,ReviewLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewLogin>>,
+        TError,
+        ReviewLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewLoginMutationOptions(options), queryClient);
     }
 

@@ -12,7 +12,7 @@
         "image": "latest"
       },
       "env": {
-        "EXPO_PUBLIC_DOMAIN": "cooknextdoor.replit.app",
+        "EXPO_PUBLIC_DOMAIN": "app.cooknextdoor.ai",
         "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
       }
     }

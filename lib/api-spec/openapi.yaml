@@ -1165,8 +1165,181 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /community/{id}/report:
+    post:
+      operationId: reportCommunityPost
+      tags: [community]
+      summary: Report a community post as objectionable (signed-in users only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostReport"
+      responses:
+        "201":
+          description: Report saved for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /market/account:
+    delete:
+      operationId: deleteMyAccount
+      tags: [marketplace]
+      summary: Permanently delete the signed-in customer's account and personal data
+      responses:
+        "200":
+          description: Account deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Chef accounts are deleted through support
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Sign-in account could not be removed; retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /review-login/check:
+    post:
+      operationId: checkReviewLogin
+      tags: [auth]
+      summary: Whether an email is the App Review demo account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewLoginCheck"
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewLoginCheckResult"
+
+  /review-login:
+    post:
+      operationId: reviewLogin
+      tags: [auth]
+      summary: Exchange the App Review demo email and code for a one-time sign-in ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewLoginInput"
+      responses:
+        "200":
+          description: One-time sign-in ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewLoginTicket"
+        "401":
+          description: Wrong email or code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Demo login not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   schemas:
+    CommunityPostReport:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    OkResult:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    ReviewLoginCheck:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          maxLength: 320
+    ReviewLoginCheckResult:
+      type: object
+      required: [reviewer]
+      properties:
+        reviewer:
+          type: boolean
+    ReviewLoginInput:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          maxLength: 320
+        code:
+          type: string
+          maxLength: 64
+    ReviewLoginTicket:
+      type: object
+      required: [ticket]
+      properties:
+        ticket:
+          type: string
     AppPushTokenInput:
       type: object
       required: [token, app, platform]
@@ -2248,6 +2421,9 @@ components:
           type: string
         isOwner:
           type: boolean
+        posterId:
+          type: string
+          description: Opaque, stable ID of the person who posted, for blocking. Not their account ID.
         readyAt:
           type: ["string", "null"]
           format: date-time

@@ -27,6 +27,7 @@ import {
   type CommunityPost
 } from '@workspace/api-client-react';
 import CustomerMap from '@/components/CustomerMap';
+import { useCommunityModeration } from '@/lib/communityModeration';
 import { COMMUNITY_ALLERGENS, countdown, formatIstInput, parseIst } from '@/lib/parity';
 
 function timeAgo(iso: string): string {
@@ -57,10 +58,11 @@ export default function CommunityTab() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const updateStatus = useUpdateCommunityPostStatus();
+  const moderation = useCommunityModeration(!!isSignedIn);
 
   const sortedPosts = useMemo(() => {
     if (!posts) return [];
-    const availablePosts = posts.filter(p => p.status !== 'removed');
+    const availablePosts = posts.filter(p => p.status !== 'removed' && moderation.visible(p));
     
     if (!location) {
       return availablePosts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -75,7 +77,7 @@ export default function CommunityTab() {
         : Infinity;
       return da - db;
     });
-  }, [posts, location]);
+  }, [posts, location, moderation.visible]);
 
   const mapPosts = useMemo(() => {
     return sortedPosts.filter(p => p.lat != null && p.lng != null);
@@ -212,6 +214,8 @@ export default function CommunityTab() {
                     colors={colors}
                     location={location}
                     onMarkGone={() => handleMarkGone(post)}
+                    onReport={() => moderation.report(post)}
+                    onBlock={() => moderation.block(post)}
                     isMarkingGone={updateStatus.isPending && updateStatus.variables?.id === post.id}
                     now={now}
                   />
@@ -261,7 +265,7 @@ export default function CommunityTab() {
   );
 }
 
-function PostCard({ post, colors, location, onMarkGone, isMarkingGone, now }: any) {
+function PostCard({ post, colors, location, onMarkGone, onReport, onBlock, isMarkingGone, now }: any) {
   const cd = countdown(post, now ?? Date.now());
   const dist = location && post.lat != null && post.lng != null
     ? distanceMiles(location.lat, location.lng, post.lat, post.lng)
@@ -339,6 +343,18 @@ function PostCard({ post, colors, location, onMarkGone, isMarkingGone, now }: an
             <Text style={[styles.markGoneBtnText, { color: colors.mutedForeground }]}>Mark as gone</Text>
           )}
         </TouchableOpacity>
+      )}
+      {!post.isOwner && (
+        <View style={styles.moderationRow}>
+          <TouchableOpacity onPress={onReport} hitSlop={8} testID="post-report" accessibilityRole="button">
+            <Text style={[styles.moderationText, { color: colors.mutedForeground }]}>Report</Text>
+          </TouchableOpacity>
+          {!!post.posterId && (
+            <TouchableOpacity onPress={onBlock} hitSlop={8} testID="post-block" accessibilityRole="button">
+              <Text style={[styles.moderationText, { color: colors.mutedForeground }]}>Block {post.posterName}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       )}
     </View>
   );
@@ -557,6 +573,8 @@ function ShareFormModal({ colors, visible, onClose, defaultName, location }: any
 }
 
 const styles = StyleSheet.create({
+  moderationRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 20, marginTop: 10 },
+  moderationText: { fontSize: 12, fontFamily: 'Inter_500Medium', textDecorationLine: 'underline' },
   container: { flex: 1 },
   header: { padding: 20, paddingBottom: 16, borderBottomWidth: 1 },
   headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },

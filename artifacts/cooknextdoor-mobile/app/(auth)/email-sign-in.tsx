@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TextInput, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { useSignIn } from '@clerk/expo/legacy';
-import { sendEmailCode, verifyEmailCode, emailError } from '@/lib/emailAuth';
+import { sendEmailCode, verifyEmailCode, emailError, isReviewerEmail, reviewerSignIn } from '@/lib/emailAuth';
 import { useSSO } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -41,6 +41,7 @@ function ClerkSignInScreen() {
   const [remaining, setRemaining] = useState(0);
   const lock = useRef(false);
   const [code, setCode] = useState('');
+  const [reviewer, setReviewer] = useState(false);
 
   const handleGoogleSignIn = useCallback(async () => {
     try {
@@ -75,7 +76,15 @@ function ClerkSignInScreen() {
     setBusy(true);
     setError('');
     try {
-      if (!sent || resend) {
+      if (!sent && await isReviewerEmail(emailAddress)) {
+        // App Review demo account: the code comes from the review notes, not an email.
+        setReviewer(true);
+        setCode('');
+        setSent(true);
+      } else if (reviewer && sent) {
+        const session = await reviewerSignIn(signIn, emailAddress, code);
+        await setActive({ session });
+      } else if (!sent || resend) {
         await sendEmailCode(signIn, emailAddress);
         setCode('');
         setSent(true);
@@ -104,7 +113,7 @@ function ClerkSignInScreen() {
         <View style={styles.header}>
           <Image source={require('@/assets/images/brand-logo.png')} style={{ width: 132, height: 116, alignSelf: 'center', marginBottom: 12 }} contentFit="contain" accessibilityLabel="Cook Next Door" />
           <Text style={[styles.title, { color: colors.heading }]}>{sent ? 'Enter your code' : 'Sign in with email'}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{sent ? `We sent a six-digit code to ${emailAddress.trim()}.` : 'Use the email on your existing account. New here? Join with your phone number.'}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{sent ? (reviewer ? 'Enter the six-digit demo code.' : `We sent a six-digit code to ${emailAddress.trim()}.`) : 'Use the email on your existing account. New here? Join with your phone number.'}</Text>
         </View>
 
         {SHOW_GOOGLE_AUTH && <>
@@ -150,12 +159,12 @@ function ClerkSignInScreen() {
           )}
         </Pressable>
         {sent && <>
-          <Pressable style={styles.secondaryButton} testID="email-resend" disabled={busy || remaining > 0} onPress={() => submit(true)}>
+          {!reviewer && <Pressable style={styles.secondaryButton} testID="email-resend" disabled={busy || remaining > 0} onPress={() => submit(true)}>
             <Text style={[styles.secondaryButtonText, { color: remaining ? colors.mutedForeground : colors.primary }]}>
               {remaining ? `Resend code in ${remaining}s` : 'Resend code'}
             </Text>
-          </Pressable>
-          <Pressable style={styles.secondaryButton} testID="email-edit" disabled={busy} onPress={() => { setSent(false); setError(''); setCode(''); }}>
+          </Pressable>}
+          <Pressable style={styles.secondaryButton} testID="email-edit" disabled={busy} onPress={() => { setSent(false); setReviewer(false); setError(''); setCode(''); }}>
             <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Change email</Text>
           </Pressable>
         </>}

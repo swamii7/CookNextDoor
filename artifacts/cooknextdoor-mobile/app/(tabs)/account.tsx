@@ -12,6 +12,7 @@ import {
 } from '@workspace/api-client-react';
 import { Image } from 'expo-image';
 import { SUPPORT_EMAIL } from '@/lib/parity';
+import { DeleteAccountButton } from '@/components/DeleteAccountButton';
 
 function CustomerCareCard() {
   const colors = useColors();
@@ -179,6 +180,7 @@ function SignedInView() {
         <Feather name="log-out" size={18} color={colors.destructive} />
         <Text style={[styles.signOutText, { color: colors.destructive }]}>Sign Out</Text>
       </Pressable>
+      <DeleteAccountButton />
     </View>
   );
 }
