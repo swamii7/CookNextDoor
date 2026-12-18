@@ -10,7 +10,7 @@ export const myProfileKey = (userId: string | null) => [...getGetMarketProfileQu
  */
 export function useMyProfile() {
   const { isSignedIn, userId } = useAuth();
-  const q = useGetMarketProfile({ query: { queryKey: myProfileKey(userId), enabled: isSignedIn && !!userId, staleTime: 5 * 60_000 } });
+  const q = useGetMarketProfile({ query: { queryKey: myProfileKey(userId), enabled: isSignedIn && !!userId, staleTime: 5 * 60_000, retry: 1 } });
   const name = q.data?.name?.trim() || '';
   return {
     query: q,

@@ -47,7 +47,9 @@ function AuthTokenBridge() {
   useEffect(() => {
     if (!isLoaded) return;
     const next = userId ?? null;
-    if (lastUser.current !== undefined && lastUser.current !== next) queryClient.clear();
+    // Only when leaving an account (sign-out or switch). Clearing on sign-in would cancel the
+    // profile request the app is already waiting on and leave the start-up spinner stuck.
+    if (lastUser.current && lastUser.current !== next) queryClient.clear();
     lastUser.current = next;
   }, [userId, isLoaded]);
 
@@ -75,9 +77,17 @@ function RootLayoutNav() {
   // details; returning customers with a saved profile go straight to home.
   // With no sign-in configured at all ('unavailable'), keep the app browsable.
   const gate = mode !== 'unavailable';
-  const loading = gate && (!isLoaded || (isSignedIn && profile.query.isLoading));
-  // If the profile can't be loaded (e.g. offline), don't lock the customer out.
-  const needsProfile = gate && isSignedIn && !profile.complete && !profile.query.isError;
+  // Never hold a signed-in customer on the spinner for more than a few seconds.
+  const [profileSlow, setProfileSlow] = React.useState(false);
+  const profileWaiting = !!isSignedIn && profile.query.isLoading;
+  useEffect(() => {
+    if (!profileWaiting) { setProfileSlow(false); return; }
+    const t = setTimeout(() => setProfileSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [profileWaiting]);
+  const loading = gate && (!isLoaded || (profileWaiting && !profileSlow));
+  // If the profile can't be loaded (e.g. offline or slow), don't lock the customer out.
+  const needsProfile = gate && isSignedIn && !profile.complete && !profile.query.isError && !profileWaiting;
   const guest = useGuest();
   useEffect(() => { if (isSignedIn) setGuest(false); }, [isSignedIn]);
   const showAuth = gate && !isSignedIn;
