@@ -28,7 +28,7 @@ export function CartSummaryBar({ variant = "floating" }: { variant?: "floating" 
 export function QuickAccess() {
   const links = [
     { href: "/favorites", label: "Favourites", sub: "Dishes you saved", icon: Heart },
-    { href: "/orders", label: "My Orders", sub: "Track test orders", icon: CalendarClock },
+    { href: "/orders", label: "My Orders", sub: "Track pickup orders", icon: CalendarClock },
     { href: "/community", label: "Community Food Sharing", sub: "Free food shared nearby", icon: Gift },
   ];
   return (

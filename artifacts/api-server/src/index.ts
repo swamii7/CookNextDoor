@@ -2,6 +2,7 @@ import { startPushSweep } from "./lib/pushSender";
 import { runMigrations } from "stripe-replit-sync";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startChefPreregSheetSync } from "./lib/chefPreregSheet";
 import { seedMumbaiPreview } from "./lib/mumbaiPreview";
 import { getStripeSync } from "./lib/stripeClient";
 import { startAbandonedOrderSweep } from "./lib/abandonedOrders";
@@ -82,6 +83,8 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  startChefPreregSheetSync();
 
   seedMumbaiPreview().catch((err) =>
     logger.error({ err }, "Failed to prepare Mumbai demo catalogue"),

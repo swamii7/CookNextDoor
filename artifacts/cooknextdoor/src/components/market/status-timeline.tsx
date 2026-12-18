@@ -8,7 +8,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 export function customerStatusLabel(status: string) {
   if (status === "new") return "Order Placed";
   if (["accepted", "cooking", "ready"].includes(status)) return "Order Accepted";
-  if (status === "completed") return "Order Delivered";
+  if (status === "completed") return "Picked up";
   return STATUS_LABEL[status] ?? status;
 }
 
@@ -20,7 +20,7 @@ export function StatusTimeline({ order, simplified = false }: { order: TestOrder
     const stages = [
       { status: "new", label: "Order Placed", done: true },
       { status: "accepted", label: "Order Accepted", done: reached("accepted") || ["accepted", "cooking", "ready", "completed"].includes(order.status) },
-      { status: "completed", label: "Order Delivered", done: reached("completed") || order.status === "completed" },
+      { status: "completed", label: "Picked up", done: reached("completed") || order.status === "completed" },
     ];
     const terminal = order.events.find(e => e.status === order.status);
     return (
@@ -47,7 +47,7 @@ export function StatusTimeline({ order, simplified = false }: { order: TestOrder
           <time dateTime={order.scheduledAt} className="block text-sm mt-1">{formatIST(order.scheduledAt)} IST</time>
           <p className="text-xs text-muted-foreground mt-1">{Date.parse(order.scheduledAt) < Date.now() ? "Scheduled time has passed. Awaiting an update from the cook." : "Based on your selected pickup slot, subject to the cook’s confirmation."}</p>
         </div>}
-        <p className="mt-4 text-xs leading-5 text-muted-foreground">Pickup-only test order: “Order Delivered” means the cook has marked pickup complete. No courier delivery or live tracking is available.</p>
+        <p className="mt-4 text-xs leading-5 text-muted-foreground">Collect your order from the kitchen. Delivery is unavailable.</p>
       </div>
     );
   }

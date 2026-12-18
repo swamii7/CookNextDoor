@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal-links";
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Home, CalendarClock, Gift, User, UtensilsCrossed, ShoppingBag } from "lucide-react";
@@ -85,15 +86,19 @@ function Shell({
 
       <main className={`flex-1 w-full mx-auto ${widthClass[width]} md:px-4 pb-24 md:pb-12`}>
         {children}
+        {(active === "home" || active === "account") && (
+          <footer className="md:hidden mt-5 border-t border-cnd-line py-2"><LegalLinks /></footer>
+        )}
       </main>
 
       <footer className="hidden md:block border-t border-cnd-line bg-cnd-pistachio/40">
         <div className="mx-auto max-w-7xl px-8 py-8 flex items-center justify-between text-sm text-cnd-ink-soft">
           <Link href={brandHref} aria-label="Cook Next Door home"><BrandLogo full className="w-28 h-auto" /></Link>
-          <span className="flex items-center gap-4">
+          <div className="flex flex-col items-end">
             <span>Home cooking from the kitchens on your street.</span>
             <Link href="/join-as-chef" className="font-semibold text-cnd-olive underline-offset-4 hover:underline" data-testid="link-join-as-chef">Are you a home cook? Pre-register</Link>
-          </span>
+            <LegalLinks />
+          </div>
         </div>
       </footer>
 

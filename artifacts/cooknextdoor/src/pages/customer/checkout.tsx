@@ -21,7 +21,6 @@ import { formatMoney, priceOf, currencyOf } from "@/lib/money";
 import { useCustomerLocation } from "@/lib/location";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TestModeBanner } from "@/components/market/test-mode";
 import { KitchenAvailability, useKitchen } from "@/components/market/kitchen-availability";
 import { useAddresses, useMarketProfile } from "@/components/market/account-sections";
 import { AUTH, errorStatus, errorText, formatIST, inr, newRequestKey, scopedKey, useMarketUser } from "@/lib/market";
@@ -67,8 +66,8 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [instructions, setInstructions] = useState("");
   const [placeId, setPlaceId] = useState<string>("current");
-  const [isTest, setIsTest] = useState(false);
-  const [paymentPreference, setPaymentPreference] = useState<"cash" | "upi">("cash");
+  const [cashConfirmed, setCashConfirmed] = useState(false);
+  useEffect(() => setCashConfirmed(false), [subtotal, cid, userId]);
   const [err, setErr] = useState("");
   const initFor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
@@ -100,12 +99,12 @@ export default function CheckoutPage() {
   }));
 
   const blocked = !items.length ? "Your cart is empty."
-    : currency !== "INR" ? "Test orders support INR-priced dishes only. Remove historical items to continue."
+    : currency !== "INR" ? "Orders support INR-priced dishes only. Remove historical items to continue."
     : kitchen.isLoading ? "Checking the kitchen's schedule…"
-    : kitchen.isError || !kitchen.data ? "We couldn't confirm the kitchen's schedule. Retry before placing a test order."
+    : kitchen.isError || !kitchen.data ? "We couldn't confirm the kitchen's schedule. Retry before placing an order."
     : kitchen.data.settings.paused ? (kitchen.data.reason || "This kitchen has paused ordering.")
     : slots.isLoading ? "Loading pickup windows…"
-    : slots.isError ? "We couldn't load pickup windows. Retry before placing a test order."
+    : slots.isError ? "We couldn't load pickup windows. Retry before placing an order."
     : slotList.length === 0 ? (kitchen.data.reason || "This kitchen has no pickup windows in the next 7 days.")
     : !anyOpen ? `No pickup window can take this cart in the next 7 days. ${checkSlot(slotList[slotList.length - 1], lines, now).reason ?? ""}`.trim()
     : changed.length ? "Prices changed. Review and accept the new prices first."
@@ -117,7 +116,7 @@ export default function CheckoutPage() {
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
-  const testRef = useRef<HTMLInputElement>(null);
+  const cashRef = useRef<HTMLInputElement>(null);
   const stepIds = ["step-method", "step-time", "step-contact", "step-extras", "step-payment"];
   const contactOk = !!loc && !!name.trim() && phone.replace(/\D/g, "").length >= 10;
   const contactError = (): { msg: string; focus?: React.RefObject<HTMLInputElement | null> } | null =>
@@ -144,11 +143,11 @@ export default function CheckoutPage() {
     if (!slot) return fail(1, "Choose a pickup window.");
     const ce = contactError();
     if (ce || !loc) return fail(2, ce?.msg ?? "Choose a location.", ce?.focus);
-    if (!isTest) return fail(4, "Tick the test-order confirmation to continue.", testRef);
+    if (!cashConfirmed) return fail(4, "Confirm you’ll pay in cash at pickup to continue.", cashRef);
     const chk = checkSlot(slotList.find((s) => s.at === slot), lines, Date.now());
     if (!chk.ok) { setSlot(""); return fail(1, `That pickup window is no longer available: ${chk.reason} Choose another.`); }
     const payload = {
-      chefId: cid, scheduledAt: slot, paymentPreference,
+      chefId: cid, scheduledAt: slot, paymentPreference: "cash" as const, cashAtPickupConfirmed: cashConfirmed,
       items: items.map((i) => ({ dishId: i.dishId, quantity: i.quantity, expectedPrice: i.unitPrice })),
       name: name.trim(), phone: phone.trim(), instructions: instructions.trim(), lat: loc.lat, lng: loc.lng,
     };
@@ -163,7 +162,7 @@ export default function CheckoutPage() {
       },
       onError: (e) => {
         if (errorStatus(e) === 409) { void stock.checkNow(); void slots.refetch(); }
-        setErr(errorText(e, "We couldn't place the test order. Your details are kept; try again."));
+        setErr(errorText(e, "We couldn't place the order. Your details are kept; try again."));
       },
     });
   };
@@ -184,14 +183,13 @@ export default function CheckoutPage() {
 
   return (
     <CustomerLayout active="cart" width="medium">
-      <TopBar title="Test checkout" backTo="/cart" right={false} />
+      <TopBar title="Checkout" backTo="/cart" right={false} />
       <div className="p-5 pb-28 md:pt-4 space-y-5">
-        <TestModeBanner title="Test checkout · not a real order" />
         <div className="lg:grid lg:grid-cols-[1fr_360px] lg:gap-6 lg:items-start space-y-5 lg:space-y-0">
           <div className="space-y-5">
             {isLoaded && !ready && (
               <div className="rounded-2xl border border-border bg-cnd-pistachio/40 p-5 text-sm">
-                <p className="font-semibold mb-2">Sign in to place a test order.</p>
+                <p className="font-semibold mb-2">Sign in to place an order.</p>
                 <Link href="/sign-in" className="inline-block px-4 py-2 rounded-xl bg-primary text-primary-foreground font-bold" data-testid="link-checkout-sign-in">Sign in</Link>
               </div>
             )}
@@ -251,23 +249,14 @@ export default function CheckoutPage() {
               <StepNav id="extras" onBack={() => go(2)} onNext={() => go(4)} />
             </CheckoutStep>
 
-            <CheckoutStep id="step-payment" index={5} title="Payment" icon={<Wallet className="w-5 h-5 text-cnd-olive" />} open={openStep === 4} done={isTest} error={errStep === 4} onToggle={() => toggle(4)} summary={isTest ? "Test order confirmed, nothing charged" : "Test-only, confirm below"}>
-              <fieldset className="grid sm:grid-cols-2 gap-3 mb-3">
-                <legend className="text-sm font-semibold mb-2">Payment preference (test only)</legend>
-                {([["cash", "Cash at Pickup"], ["upi", "UPI"]] as const).map(([value, label]) => (
-                  <label key={value} className={`flex items-center gap-2 rounded-xl border p-4 cursor-pointer ${paymentPreference === value ? "border-primary bg-primary/5" : "border-border"}`}>
-                    <input type="radio" name="payment-preference" value={value} checked={paymentPreference === value} onChange={() => setPaymentPreference(value)} className="accent-primary" data-testid={`payment-option-${value}`} />
-                    <span className="font-semibold text-sm">{label}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <div className="rounded-xl border border-border bg-primary/5 p-3" data-testid="payment-test-only">
-                <p className="text-sm font-bold">Test checkout, no payment collected</p>
-                <p className="text-xs text-muted-foreground mt-1">Only test orders are currently available. You won't be charged online or at pickup.</p>
+            <CheckoutStep id="step-payment" index={5} title="Payment" icon={<Wallet className="w-5 h-5 text-cnd-olive" />} open={openStep === 4} done={cashConfirmed} error={errStep === 4} onToggle={() => toggle(4)} summary="Cash at pickup">
+              <div className="rounded-xl border border-border bg-primary/5 p-3">
+                <p className="text-sm font-bold">Cash at pickup</p>
+                <p className="text-xs text-muted-foreground mt-1">Pay the cook directly when you collect your food. No online payment or delivery.</p>
               </div>
               <label className="mt-4 flex items-start gap-2.5 rounded-xl border-2 border-dashed border-primary/50 p-3 text-sm cursor-pointer">
-                <input ref={testRef} type="checkbox" checked={isTest} onChange={(e) => setIsTest(e.target.checked)} className="mt-1 accent-[hsl(var(--primary))]" data-testid="checkbox-test-order" />
-                <span>I understand this is a <strong>test order</strong>. Nothing is charged, delivered or paid to the cook.</span>
+                <input ref={cashRef} type="checkbox" checked={cashConfirmed} onChange={(e) => setCashConfirmed(e.target.checked)} className="mt-1 accent-[hsl(var(--primary))]" data-testid="checkbox-cash-pickup" />
+                <span>I’ll collect my order and pay the cook in cash.</span>
               </label>
               {errStep === 4 && err && <p role="alert" className="text-sm text-destructive mt-3" data-testid="text-step-error-payment">{err}</p>}
               <StepNav id="payment" onBack={() => go(3)} />
@@ -303,7 +292,7 @@ export default function CheckoutPage() {
               <span className="font-bold tabular-nums">{formatMoney(subtotal, currency)}</span>
             </div>
             <OrderFeeSummary subtotal={subtotal} currency={currency} itemCount={items.length} />
-            <p className="text-xs text-muted-foreground mt-2">The server recalculates the total. Payment is not collected for test orders.</p>
+            <p className="text-sm font-bold text-cnd-olive mt-2">{currency === "INR" ? `Pay ${inr(subtotal)} in cash at pickup` : "Cash at pickup · INR only"}</p>
 
             {((err && errStep === null) || (blocked && !stock.checking && items.length > 0)) && (
               <p role="alert" className="text-sm text-destructive mt-3" data-testid="text-checkout-error">
@@ -312,8 +301,8 @@ export default function CheckoutPage() {
                 {(kitchen.isError || slots.isError) && <button type="button" onClick={() => { void kitchen.refetch(); void slots.refetch(); }} className="block underline mt-1" data-testid="button-retry-kitchen">Retry schedule check</button>}
               </p>
             )}
-            <PrimaryButton onClick={submit} disabled={place.isPending || !ready} className="py-4 mt-4 inline-flex items-center justify-center gap-2" data-testid="button-place-test-order">
-              {place.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Place test order
+            <PrimaryButton onClick={submit} disabled={place.isPending || !ready} className="py-4 mt-4 inline-flex items-center justify-center gap-2" data-testid="button-place-order">
+              {place.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Place order
             </PrimaryButton>
             <Link href="/" className="block text-center text-sm font-bold text-primary py-2">Keep browsing</Link>
           </aside>

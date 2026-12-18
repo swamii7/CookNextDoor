@@ -13,3 +13,9 @@ description: User's decision on where the chef portal app lives and how it conne
 - The operator admin page stays on the website at /admin.
 - Old chef notification links fall back to home (website) or the notifications list (app).
 - Giving the Business project a website on its own address requires adding that address to CORS here.
+
+**Rule:** Cook Next Door Business is also called Chef Connect. Keep customer and chef notification audiences separate even for the same Clerk account.
+
+**Why:** The owner specified that one phone number can be both chef and customer. A Clerk ID alone does not identify the intended app.
+
+**How to apply:** Preserve app-specific device routing and test both roles against a single identity when changing order notifications.

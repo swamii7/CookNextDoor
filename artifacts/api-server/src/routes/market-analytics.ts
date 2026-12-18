@@ -12,7 +12,7 @@ router.get("/test-analytics",async(req,res)=>{
   const [chef]=await db.select({id:chefsTable.id}).from(chefsTable).where(and(eq(chefsTable.clerkUserId,getAuth(req).userId!),eq(chefsTable.status,"approved")));
   if(!chef)throw new MarketError(403,"Chef access required.");
   // Aggregate in PostgreSQL: never transfer the order ledger to calculate totals.
-  const filter=sql`chef_id=${chef.id} and service_date between ${from} and ${to}`;
+  const filter=sql`chef_id=${chef.id} and data->'isTest' = 'false'::jsonb and service_date between ${from} and ${to}`;
   const result=await db.transaction(async tx=>{
     await tx.execute(sql`set transaction isolation level repeatable read`);
     const days=await tx.execute(sql`

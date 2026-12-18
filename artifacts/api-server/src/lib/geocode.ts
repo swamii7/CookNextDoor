@@ -1,5 +1,7 @@
+import { z } from "zod/v4";
+
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
-const USER_AGENT = "Cook-Next-Door/1.0 (neighborhood home-chef marketplace)";
+const USER_AGENT = "CookNextDoor/1.0 (+https://cooknextdoor.ai)";
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 500;
 
@@ -9,51 +11,98 @@ export interface GeoResult {
   lng: number;
 }
 
-const cache = new Map<string, { at: number; results: GeoResult[] }>();
+const GAP_MS = 1100;
+const MAX_WAIT_MS = 8000;
+let nextStart = 0;
+let waiting = 0;
+let tail = Promise.resolve();
 
-export async function geocodeSearch(query: string): Promise<GeoResult[]> {
-  const key = query.trim().toLowerCase();
-  if (!key) return [];
+// Both endpoints share one queue. Hold the turn through response decoding.
+function schedule<T>(load: () => Promise<T>): Promise<T> {
+  const now = performance.now();
+  const deadline = now + MAX_WAIT_MS;
+  const busy = new Error("Geocoding queue wait exceeds 8 seconds");
+  if (Math.max(nextStart, now) + waiting * GAP_MS > deadline) return Promise.reject(busy);
+  waiting++;
+  return new Promise<T>((resolve, reject) => {
+    const expiry = setTimeout(() => reject(busy), MAX_WAIT_MS);
+    tail = tail.then(async () => {
+      try {
+        if (nextStart > deadline) throw busy;
+        while (performance.now() < nextStart) {
+          await new Promise(done => setTimeout(done, Math.ceil(nextStart - performance.now())));
+        }
+        if (performance.now() >= deadline) throw busy;
+      } catch (error) {
+        reject(error);
+        return;
+      } finally {
+        waiting--;
+        clearTimeout(expiry);
+      }
+      nextStart = performance.now() + GAP_MS;
+      try { resolve(await load()); } catch (error) { reject(error); }
+    });
+  });
+}
 
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.results;
+function cachedLookup<T>() {
+  const cache = new Map<string, { at: number; value: T }>();
+  const pending = new Map<string, Promise<T>>();
+  return (key: string, load: () => Promise<T>): Promise<T> => {
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) return Promise.resolve(hit.value);
+    const current = pending.get(key);
+    if (current) return current;
+    cache.delete(key);
+    const request = schedule(load).then(value => {
+      if (cache.size >= MAX_CACHE_ENTRIES) {
+        const oldest = cache.keys().next().value;
+        if (oldest !== undefined) cache.delete(oldest);
+      }
+      cache.set(key, { at: Date.now(), value });
+      return value;
+    }).finally(() => pending.delete(key));
+    pending.set(key, request);
+    return request;
+  };
+}
 
-  const url = `${NOMINATIM_URL}?format=jsonv2&limit=5&addressdetails=0&countrycodes=in&viewbox=72.7,19.4,73.2,18.8&q=${encodeURIComponent(key)}`;
+const search = cachedLookup<GeoResult[]>();
+const reverse = cachedLookup<string | null>();
+
+async function lookup(url: string) {
   const res = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+    headers: { "User-Agent": USER_AGENT, Referer: "https://cooknextdoor.ai", Accept: "application/json", "Accept-Language": "en" },
     signal: AbortSignal.timeout(8000),
   });
+  if (!res.ok) throw new Error(`Geocoding service responded with ${res.status}`);
+  const data = await res.json();
+  if (data && typeof data === "object" && "error" in data) throw new Error("Geocoding service returned an error response");
+  return data;
+}
 
-  if (!res.ok) {
-    throw new Error(`Geocoding service responded with ${res.status}`);
-  }
+const places = z.array(z.object({ display_name: z.string(), lat: z.string(), lon: z.string() }));
+const location = z.object({ address: z.record(z.string(), z.string()).optional() });
 
-  const data = (await res.json()) as Array<{
-    display_name?: string;
-    lat?: string;
-    lon?: string;
-  }>;
-
-  const results: GeoResult[] = data
-    .filter((r) => r.display_name && r.lat && r.lon)
-    .map((r) => ({
-      label: r.display_name!,
-      lat: parseFloat(r.lat!),
-      lng: parseFloat(r.lon!),
-    }))
-    .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng));
-
-  if (cache.size >= MAX_CACHE_ENTRIES) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, { at: Date.now(), results });
-
-  return results;
+export function geocodeSearch(query: string): Promise<GeoResult[]> {
+  const key = query.trim().toLowerCase();
+  if (!key) return Promise.resolve([]);
+  return search(key, async () => {
+    const url = `${NOMINATIM_URL}?format=jsonv2&limit=5&addressdetails=0&countrycodes=in&viewbox=72.7,19.4,73.2,18.8&q=${encodeURIComponent(key)}`;
+    const data = places.safeParse(await lookup(url));
+    if (!data.success) throw new Error("Invalid geocoding response");
+    return data.data.flatMap(r => {
+      const lat = parseFloat(r.lat);
+      const lng = parseFloat(r.lon);
+      return r.display_name && Number.isFinite(lat) && Number.isFinite(lng)
+        ? [{ label: r.display_name, lat, lng }] : [];
+    });
+  });
 }
 
 const NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
-const reverseCache = new Map<string, { at: number; result: GeoResult | null }>();
+
 
 type NominatimAddress = Partial<Record<"neighbourhood" | "residential" | "suburb" | "quarter" | "city_district" | "village" | "town" | "city" | "county" | "state_district", string>>;
 
@@ -73,25 +122,13 @@ export async function geocodeReverse(lat: number, lng: number): Promise<GeoResul
   const rlat = Math.round(lat * 1000) / 1000;
   const rlng = Math.round(lng * 1000) / 1000;
   const key = `${rlat},${rlng}`;
-  const hit = reverseCache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.result;
-
-  const url = `${NOMINATIM_REVERSE_URL}?format=jsonv2&zoom=16&addressdetails=1&lat=${rlat}&lon=${rlng}`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json", "Accept-Language": "en" },
-    signal: AbortSignal.timeout(8000),
+  const label = await reverse(key, async () => {
+    const url = `${NOMINATIM_REVERSE_URL}?format=jsonv2&zoom=16&addressdetails=1&lat=${rlat}&lon=${rlng}`;
+    const data = location.safeParse(await lookup(url));
+    if (!data.success) throw new Error("Invalid reverse geocoding response");
+    return areaLabelFromAddress(data.data.address);
   });
-  if (!res.ok) throw new Error(`Geocoding service responded with ${res.status}`);
-  const data = (await res.json()) as { address?: NominatimAddress; error?: string };
-  const label = data.error ? null : areaLabelFromAddress(data.address);
-  const result = label ? { label, lat, lng } : null;
-
-  if (reverseCache.size >= MAX_CACHE_ENTRIES) {
-    const oldest = reverseCache.keys().next().value;
-    if (oldest !== undefined) reverseCache.delete(oldest);
-  }
-  reverseCache.set(key, { at: Date.now(), result });
-  return result;
+  return label ? { label, lat, lng } : null;
 }
 
 const APPROX_OFFSET_DEG = 0.0022;

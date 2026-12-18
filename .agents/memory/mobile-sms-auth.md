@@ -1,9 +1,9 @@
 ---
-name: Deferred mobile SMS authentication
-description: Mobile OTP preparation is authorized, but SMS provider and live authentication are deferred.
+name: Mobile SMS authentication
+description: Owner’s provider and sign-in preferences for mobile
 ---
-The user wants mobile SMS OTP sign-in, with the SMS provider integrated later.
+Use the owner's external Clerk for phone OTP instead of a separate SMS provider. Use email codes only for existing accounts. Require phone signup, omit passwords, and defer Google.
 
-**Why:** The user explicitly said to make the system change now and integrate the SMS provider later.
+**Why:** The owner superseded the SMS deferral with “create sign in with mobile otp for now later we will think of google sign”.
 
-**How to apply:** Keep the prepared phone flow disabled until delivery, challenge validation, abuse controls, verified account linking, and session issuance are implemented together. Preserve existing login access in the meantime. Do not treat an unverified profile phone as proof of ownership, or use a fixed OTP to unblock native testing.
+**How to apply:** Do not infer account ownership from unverified profile numbers. The owner specified required phone and optional email/password in production. Confirm native API access before assuming device sign-in works.

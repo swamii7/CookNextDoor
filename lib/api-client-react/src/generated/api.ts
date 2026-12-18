@@ -2690,6 +2690,9 @@ export const getPlaceTestOrderUrl = () => {
   return `/api/market/test-orders`
 }
 
+/**
+ * @summary Place a pickup order payable in cash directly to the cook
+ */
 export const placeTestOrder = async (testOrderInput: TestOrderInput, options?: Parameters<typeof customFetch>[1]): Promise<TestOrder> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
@@ -2753,7 +2756,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PlaceTestOrderMutationError = ErrorType<unknown>
     export type PlaceTestOrderMutationVariables = {data: BodyType<TestOrderInput>}
 
-    export const usePlaceTestOrder = <TError = ErrorType<unknown>,
+    /**
+ * @summary Place a pickup order payable in cash directly to the cook
+ */
+export const usePlaceTestOrder = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeTestOrder>>, TError,PlaceTestOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof placeTestOrder>>,

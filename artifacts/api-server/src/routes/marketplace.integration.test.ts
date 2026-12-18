@@ -12,6 +12,7 @@ vi.mock("../middleware/admin-auth",()=>({
   },
 }));
 import router from "./marketplace";
+import chefRouter from "./chefs";
 
 // Real PostgreSQL transactions exercise concurrency and persistence; auth is injected ONLY in this test server.
 describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=>{
@@ -20,7 +21,7 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
   const request=(path:string,method="GET",body?:unknown,user=customer,admin=false)=>fetch(`${base}${path}`,{
     method,headers:{"Content-Type":"application/json",...(user?{"x-test-user":user}:{}),...(admin?{"x-test-admin":"yes"}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),
   });
-  const payload=()=>({requestKey:randomUUID(),chefId,items:[{dishId,quantity:1,expectedPrice:125}],scheduledAt:slotTimes(DEFAULT_KITCHEN)[0],
+  const payload=()=>({paymentPreference:"cash",cashAtPickupConfirmed:true,requestKey:randomUUID(),chefId,items:[{dishId,quantity:1,expectedPrice:125}],scheduledAt:slotTimes(DEFAULT_KITCHEN)[0],
     name:"Integration Customer",phone:"9876543210",instructions:"Test only",lat:19.076,lng:72.8777});
   const analytics=async()=>{
     const r=await request("/market/test-analytics?from=2020-01-01&to=2020-01-02","GET",undefined,owner);
@@ -38,7 +39,7 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
     chefId=chef.id;
     const [dish]=await db.insert(dishesTable).values({chefId,name:"Integration thali",price:125,currency:"INR",quantityAvailable:1,quantityTotal:1,published:true}).returning();
     dishId=dish.id;
-    const app=express();app.use(express.json(),router);
+    const app=express();app.use(express.json(),router,chefRouter);
     app.use((err:Error,_req:express.Request,res:express.Response,_next:express.NextFunction)=>res.status(500).json({error:err.message}));
     server=app.listen(0,"127.0.0.1");await new Promise<void>(r=>server.once("listening",r));
     const address=server.address();if(!address||typeof address==="string")throw Error("No port");
@@ -82,15 +83,23 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
     expect((await request("/market/test-orders","POST",{...payload(),lat:28,lng:77})).status).toBe(400);
     expect((await request("/market/test-orders","POST",{...payload(),items:[{dishId,quantity:1,expectedPrice:1}]})).status).toBe(409);
   });
-  it("reserves last test portion atomically without touching actual stock and retries idempotently",async()=>{
-    const a={...payload(),paymentPreference:"upi"},b={...payload(),paymentPreference:"cash"};
+  it("rejects legacy checkout, unconfirmed orders and non-cash requests", async()=>{
+    for(const change of [{cashAtPickupConfirmed:undefined},{cashAtPickupConfirmed:false},{paymentPreference:"upi"}]){
+      const r=await request("/market/test-orders","POST",{...payload(),...change});
+      expect(r.status).toBe(400);
+      expect((await r.json()).error).toContain("cash at pickup");
+    }
+    expect((await analytics()).orders).toBe(0);
+  });
+  it("reserves last daily portion atomically without touching actual stock and retries idempotently",async()=>{
+    const a=payload(),b=payload();
     const rs=await Promise.all([request("/market/test-orders","POST",a),request("/market/test-orders","POST",b)]);
     expect(rs.map(r=>r.status).sort()).toEqual([200,409]);
     const index=rs.findIndex(r=>r.status===200),order=await rs[index].json();orderId=order.id;
-    expect(order.paymentPreference).toBe(index===0?"upi":"cash");
+    expect(order.paymentPreference).toBe("cash");
     expect((await(await request(`/market/test-orders/${orderId}`)).json()).paymentPreference).toBe(order.paymentPreference);
     expect(await analytics()).toEqual({orders:1,completed:0,cancelled:0,gross:0});
-    expect(order).toMatchObject({platformFee:0,total:125,subtotal:125,isTest:true,pickupAddress:""});
+    expect(order).toMatchObject({platformFee:0,total:125,subtotal:125,isTest:false,pickupAddress:"",events:[{note:"Order placed. Pay the cook in cash at pickup."}]});
     const retry=await(await request("/market/test-orders","POST",index===0?a:b)).json();
     expect(retry.id).toBe(orderId);
     expect((await request("/market/test-orders","POST",{...(index===0?a:b),instructions:"Changed"})).status).toBe(409);
@@ -103,7 +112,7 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
     expect((await request(`/market/test-orders/${orderId}`,"GET",undefined,stranger)).status).toBe(404);
     expect((await request(`/market/test-orders/${orderId}`,"PATCH",{status:"completed",reason:"",prepMinutes:30},owner)).status).toBe(409);
   });
-  it("releases test capacity exactly once on cancellation and completes a new order",async()=>{
+  it("releases pickup capacity exactly once on cancellation and completes a new order",async()=>{
     expect((await request(`/market/test-orders/${orderId}`,"PATCH",{status:"cancelled",reason:"Test cancellation",prepMinutes:30})).status).toBe(200);
     expect(await analytics()).toEqual({orders:1,completed:0,cancelled:1,gross:0});
     const slots=await(await request(`/market/kitchens/${chefId}/slots`)).json();
@@ -152,6 +161,9 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
   });
   it('targets the right outbox once per order event, including replay, rejection and cancellation',async()=>{
     const rows=await db.select().from(notificationsTable).where(or(eq(notificationsTable.recipientChefId,chefId),eq(notificationsTable.recipientClerkUserId,customer))).orderBy(notificationsTable.id);
+    expect(rows[0].title).toBe(`New order #${rows[0].orderPush?.orderId}`);
+    expect(rows[1].body).toBe(`Order #${rows[0].orderPush?.orderId} is waiting for the kitchen to accept.`);
+    for (const row of rows) expect(`${row.title} ${row.body}`).not.toMatch(/test order|test #|no real|no payment collected/i);
     const pushes=rows.filter(r=>r.orderPush);
     expect(pushes.map(r=>r.recipientChefId ? 'chef' : 'customer')).toEqual(['chef','chef','chef','customer','customer','customer','chef','customer']);
     expect(pushes[0].orderPush?.title).toBe(`New order #${pushes[0].orderPush?.orderId}`);
@@ -174,5 +186,34 @@ describe.skipIf(!process.env.DATABASE_URL)("marketplace API with PostgreSQL",()=
     await patch('ready');
     const rows=await db.select().from(notificationsTable).where(eq(notificationsTable.link,`/test-orders/${id}`));
     expect(rows.filter(r=>r.orderPush?.title==='Your order is ready for pickup.')).toHaveLength(1);
+  });
+  it('counts cash sales without owing a payout and excludes practice records from sales and reviews',async()=>{
+    const [completed]=await db.select().from(testOrders).where(eq(testOrders.id,orderId));
+    const day=new Date(Date.now()+330*60000).toISOString().slice(0,10);
+    const before=await analytics();
+    const [archived]=await db.insert(testOrders).values({userId:customer,chefId,status:'completed',requestKey:randomUUID(),requestHash:'archived',
+      serviceDate:day,data:{...completed.data,isTest:true,paymentPreference:'upi'}}).returning();
+    expect((await request(`/market/test-orders/${archived.id}/review`,'POST',{rating:5})).status).toBe(409);
+    expect(await analytics()).toEqual(before);
+    const sales=async(path:string)=>await(await request(`/chefs/${chefId}/${path}`,'GET',undefined,owner)).json();
+    const summary=await sales('summary'), earnings=await sales('earnings');
+    expect(summary).toMatchObject({mealsSold:1,availablePayout:0});
+    expect(earnings).toMatchObject({availableBalance:0,recentPayouts:[]});
+    // A late-night placement may use tomorrow's first slot. Include a known sale today.
+    await db.insert(testOrders).values({userId:customer,chefId,status:'completed',requestKey:randomUUID(),requestHash:'cash',
+      serviceDate:day,data:{...completed.data,isTest:false}});
+    expect(await sales('summary')).toMatchObject({mealsSold:2,revenueToday:summary.revenueToday+125,availablePayout:0});
+    expect(await sales('earnings')).toMatchObject({weeklyTotal:earnings.weeklyTotal+125,monthlyTotal:earnings.monthlyTotal+125,availableBalance:0,recentPayouts:[]});
+  });
+  it('ignores historical practice portions and leaves archived rows unchanged',async()=>{
+    const getSlots=async()=>await(await request(`/market/kitchens/${chefId}/slots`)).json();
+    const available=(await getSlots()).find((s:{stock:{remaining:number}[]})=>s.stock[0].remaining>0);
+    const [source]=await db.select().from(testOrders).where(eq(testOrders.id,orderId));
+    const [old]=await db.insert(testOrders).values({userId:customer,chefId,requestKey:randomUUID(),requestHash:'practice',status:'new',
+      serviceDate:new Date(Date.parse(available.at)+330*60000).toISOString().slice(0,10),data:{...source.data,isTest:true,scheduledAt:available.at}}).returning();
+    expect((await request(`/market/test-orders/${old.id}`,'PATCH',{status:'accepted',reason:'',prepMinutes:30},owner)).status).toBe(409);
+    expect((await getSlots()).find((s:{at:string})=>s.at===available.at)).toEqual(available);
+    expect((await request('/market/test-orders','POST',{...payload(),scheduledAt:available.at})).status).toBe(200);
+    expect((await db.select().from(testOrders).where(eq(testOrders.id,old.id)))[0]).toEqual(old);
   });
 });

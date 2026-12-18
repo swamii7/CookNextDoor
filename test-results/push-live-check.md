@@ -1,0 +1,3 @@
+- Unauthenticated POST https://www.cooknextdoor.ai/api/notifications/push-tokens — HTTP 401.
+- Unauthenticated POST https://cooknextdoor.replit.app/api/notifications/push-tokens — HTTP 401.
+- Production database: confirmed `public.push_tokens` exists via read-only query.

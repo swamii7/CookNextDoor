@@ -33,6 +33,8 @@ import OrdersPage from "@/pages/customer/orders";
 import AccountPage from "@/pages/customer/account";
 import CommunityPage from "@/pages/customer/community";
 import FavoritesPage from "@/pages/customer/favorites";
+import TermsPage from "@/pages/legal/terms";
+import PrivacyPage from "@/pages/legal/privacy";
 import SupportPage from "@/pages/customer/support";
 import DeleteAccountPage from "@/pages/customer/delete-account";
 import TestOrderDetailPage from "@/pages/customer/test-order-detail";
@@ -318,7 +320,21 @@ function CartAccountReset() {
 }
 
 function App() {
-  // Chef sign-up domain: show only the pre-registration form, at every path, without the customer app.
+  return (
+    <WouterRouter base={basePath}>
+      <Switch>
+        {/* Legal documents must not depend on a host, session, location or API request. */}
+        <Route path="/terms" component={TermsPage} />
+        <Route path="/privacy" component={PrivacyPage} />
+        <Route path="/terms-of-service"><Redirect to="/terms" replace /></Route>
+        <Route path="/privacy-policy"><Redirect to="/privacy" replace /></Route>
+        <Route component={Site} />
+      </Switch>
+    </WouterRouter>
+  );
+}
+
+function Site() {
   if (isChefSignupHost()) {
     return (
       <QueryClientProvider client={queryClient}>
@@ -326,24 +342,19 @@ function App() {
       </QueryClientProvider>
     );
   }
+  if (AUTH_MODE === "clerk") return <ClerkProviderWithRoutes />;
   return (
-    <WouterRouter base={basePath}>
-      {AUTH_MODE === "clerk" ? (
-        <ClerkProviderWithRoutes />
+    <QueryClientProvider client={queryClient}>
+      {AUTH_MODE === "local" ? (
+        <LocalAuthFacade>
+          <AppShell resetCartOnAccountChange />
+        </LocalAuthFacade>
       ) : (
-        <QueryClientProvider client={queryClient}>
-          {AUTH_MODE === "local" ? (
-            <LocalAuthFacade>
-              <AppShell resetCartOnAccountChange />
-            </LocalAuthFacade>
-          ) : (
-            <UnavailableAuthFacade>
-              <AppShell />
-            </UnavailableAuthFacade>
-          )}
-        </QueryClientProvider>
+        <UnavailableAuthFacade>
+          <AppShell />
+        </UnavailableAuthFacade>
       )}
-    </WouterRouter>
+    </QueryClientProvider>
   );
 }
 

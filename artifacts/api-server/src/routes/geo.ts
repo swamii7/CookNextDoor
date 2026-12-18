@@ -1,3 +1,4 @@
+import { logger } from "../lib/logger";
 import { Router, type IRouter } from "express";
 import { db, areaWaitlistTable } from "@workspace/db";
 import {
@@ -24,7 +25,8 @@ router.get("/geo/search", async (req, res): Promise<void> => {
   try {
     const results = await geocodeSearch(parsed.data.q);
     res.json(SearchLocationsResponse.parse(results));
-  } catch {
+  } catch (error) {
+    logger.warn({ message: error instanceof Error ? error.message : String(error) }, "Nominatim search failed");
     res
       .status(502)
       .json({ error: "Location lookup is temporarily unavailable" });
@@ -41,7 +43,8 @@ router.get("/geo/reverse", async (req, res): Promise<void> => {
     const result = await geocodeReverse(parsed.data.lat, parsed.data.lng);
     if (!result) { res.status(404).json({ error: "No named area found here" }); return; }
     res.json(ReverseGeocodeResponse.parse(result));
-  } catch {
+  } catch (error) {
+    logger.warn({ message: error instanceof Error ? error.message : String(error) }, "Nominatim reverse failed");
     res.status(502).json({ error: "Location lookup is temporarily unavailable" });
   }
 });

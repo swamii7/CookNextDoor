@@ -32,6 +32,11 @@ CHEF_ID = "1"
 [userenv.development]
 TEST_AUTH_ENABLED = "true"
 
+[userenv.production]
+VITE_CHEF_SIGNUP_HOSTS = "cooknextdoor.ai,www.cooknextdoor.ai"
+CHEF_PREREG_SHEET_ID = "1LV_Jgtddt47dexoaFOvVlo6wbdEXiNZKrmkaiXuh8Qg"
+CLERK_LIVE_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuY29va25leHRkb29yLmFpJA"
+
 [[ports]]
 localPort = 8080
 externalPort = 8080

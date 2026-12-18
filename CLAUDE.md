@@ -7,10 +7,10 @@ Cook Next Door is a marketplace for homemade food in India, launching first in M
 - **Community Shelf:** neighbours share surplus food. Posts include pickup windows and allergen information.
 - **Tiffin plans:** recurring meal subscriptions, currently in test mode. The API exists; the website screen for them is not built yet.
 
-**Current mode:** ordering is **test-only**.
-- No real payments are taken. Stripe is wired in, but payments are deferred.
-- No couriers are dispatched. DoorDash code exists, but delivery shows "not available".
-- Test orders must stay separate from real stock, earnings, ratings and fulfilment.
+**Current mode:** ordering is live with cash at pickup. Customers pay the cook directly when collecting their food.
+- No online payments, Stripe checkout, delivery or couriers for these orders.
+- Keep the existing `/market/test-orders` routes and `market_test_orders` table. Require explicit cash confirmation. New rows use `isTest: false`; old practice records are read-only and excluded from capacity, sales and reviews.
+- Completed cash sales count in earnings, not platform payout balances. Tiffin subscriptions remain in test mode.
 
 ## Project layout (pnpm monorepo)
 | Path | What it is |
@@ -37,7 +37,6 @@ Phone app screens: the tabs are home, community, cart, orders and account. Other
 
 Dev servers run as Replit workflows. Restart the **API Server** workflow after backend changes.
 
-**Known issue:** the root typecheck fails only in the investor deck (`src/widgets/ImportedChart.tsx` line 78, where `total` is possibly null). The website, phone app and API pass.
 
 ## Rules: do not break these
 1. **Never show invented data.**
@@ -100,7 +99,7 @@ Test these first. Each applies to both the website and the phone app unless note
 **C. Cart and checkout**
 1. Add 2 portions of a dish, then confirm the totals.
 2. Add a dish from a second kitchen. A "start a new cart" prompt should appear.
-3. Run a test checkout with "Cash at pickup".
+3. Use an isolated development fixture for cash checkout. Never place a live order for testing.
 4. Confirm the order appears in Orders.
 
 **D. Other checks:** rating text, red allergens, the "Add N to Cart" wording, the sort control and the counts.
@@ -113,5 +112,4 @@ Test these first. Each applies to both the website and the phone app unless note
 - Should the website get a screen for tiffin plans?
 - The phone app changes listed above are **not on GitHub yet**. The next Android build needs version 0.0.5 (version code 5).
 - The website changes need to be **published** to go live.
-- Fix the investor deck typecheck error.
 - Delivery: enable it only once a courier provider is connected, then show the delivery time instead of "not available".

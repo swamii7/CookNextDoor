@@ -12,14 +12,14 @@ import router from "./marketplace";
 describe.skipIf(!process.env.DATABASE_URL)("bounded marketplace history (10,000 synthetic orders)",()=>{
   const user=`scale-${randomUUID()}`,owner=`${user}-chef`,stranger=`${user}-other`;
   let chefId:number,server:Server,second:Server,base:string,base2:string,firstOrder:number;
-  const payload={requestKey:randomUUID(),chefId:0,items:[{dishId:1,quantity:1,expectedPrice:125}],scheduledAt:"2026-01-01T06:30:00.000Z",name:"Synthetic Customer",phone:"9876543210",instructions:"",lat:19.076,lng:72.8777};
+  const payload={cashAtPickupConfirmed:true,paymentPreference:"cash",requestKey:randomUUID(),chefId:0,items:[{dishId:1,quantity:1,expectedPrice:125}],scheduledAt:"2026-01-01T06:30:00.000Z",name:"Synthetic Customer",phone:"9876543210",instructions:"",lat:19.076,lng:72.8777};
   const request=(path:string,actor=user,body?:unknown,target=base)=>fetch(`${target}${path}`,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","x-test-user":actor},...(body?{body:JSON.stringify(body)}:{})});
   beforeAll(async()=>{
     [ {id:chefId} ]=await db.insert(chefsTable).values({name:"Synthetic scale kitchen",clerkUserId:owner,status:"approved"}).returning({id:chefsTable.id});
     payload.chefId=chefId;
     const data:TestOrderData={chefName:"Synthetic",kitchenName:"Synthetic",customerName:"Synthetic Customer",phone:"+919876543210",scheduledAt:payload.scheduledAt,
       placedAt:payload.scheduledAt,items:[{dishId:1,name:"Synthetic thali",image:"",quantity:2,unitPrice:125}],instructions:"",
-      subtotal:250,platformFee:2,total:252,prepMinutes:30,events:[],pickupArea:"Mumbai",pickupAddress:"",pickupLat:null,pickupLng:null,isTest:true};
+      subtotal:250,platformFee:2,total:252,prepMinutes:30,events:[],pickupArea:"Mumbai",pickupAddress:"",pickupLat:null,pickupLng:null,isTest:false};
     await db.execute(sql`insert into market_test_orders(user_id,chef_id,request_key,request_hash,status,service_date,data)
       select ${user},${chefId},${user}||'-'||g,'synthetic',case when g%2=0 then 'completed' else 'cancelled' end,
       '2026-01-01',${JSON.stringify(data)}::jsonb from generate_series(1,10000) g`);
@@ -110,7 +110,7 @@ describe.skipIf(!process.env.DATABASE_URL)("bounded marketplace history (10,000 
     expect(result).toHaveLength(1);expect(result[0].chefId).toBe(chefId);
     expect((await request(`/market/kitchens?ids=${Array.from({length:51},(_,i)=>i+1).join(",")}`)).status).toBe(400);
   });
-  it("shares atomic burst quotas across two servers and supplies Retry-After",async()=>{
+  it("shares atomic burst quotas across two servers and supplies Retry-After",{timeout:15000},async()=>{
     // Keep the race away from a minute boundary.
     const time=await db.execute(sql`select extract(epoch from clock_timestamp())::bigint as seconds`);
     if(Number(time.rows[0].seconds)%60>55)await new Promise(r=>setTimeout(r,6000));

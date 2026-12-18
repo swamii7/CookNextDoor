@@ -8,7 +8,6 @@ import { useMyTestOrders, useOrderReview } from "@/hooks/use-test-orders";
 import { useReorder } from "@/lib/reorder";
 import { PageNavigation } from "@/hooks/use-cursor-page";
 import { StatusPill } from "@/components/market/status-timeline";
-import { TestBadge } from "@/components/market/test-mode";
 import { formatIST, inr, isOpenOrder, useMarketUser } from "@/lib/market";
 
 export function TestOrdersSection() {
@@ -26,8 +25,8 @@ export function TestOrdersSection() {
     <section aria-labelledby="h-test-orders">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <h2 id="h-test-orders" className="font-serif text-2xl font-bold text-cnd-olive flex items-center gap-2">Test orders <TestBadge /></h2>
-          <p className="text-sm text-muted-foreground">Practice orders. Nothing charged, delivered or paid.</p>
+          <h2 id="h-test-orders" className="font-serif text-2xl font-bold text-cnd-olive flex items-center gap-2">Pickup orders</h2>
+          <p className="text-sm text-muted-foreground">Pay the cook in cash when you collect your food.</p>
         </div>
         <div className="flex gap-2 items-center">
           <div className="relative"><Search className="w-4 h-4 absolute left-2.5 top-2.5 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="pl-8 bg-card w-40" data-testid="input-search-test-orders" /></div>
@@ -36,14 +35,14 @@ export function TestOrdersSection() {
           </div>
         </div>
       </div>
-      {isLoaded && !ready ? <p className="text-sm rounded-2xl border border-dashed border-border p-6 text-center"><Link href="/sign-in" className="text-primary font-bold underline">Sign in</Link> to see your test orders.</p>
+      {isLoaded && !ready ? <p className="text-sm rounded-2xl border border-dashed border-border p-6 text-center"><Link href="/sign-in" className="text-primary font-bold underline">Sign in</Link> to see your orders.</p>
         : orders.isLoading ? <OrderListSkeleton />
-        : orders.isError ? <p className="text-sm rounded-2xl border border-destructive/30 bg-destructive/5 p-5">Couldn't load test orders. <button onClick={() => void orders.refetch()} className="underline font-semibold">Retry</button></p>
-        : list.length === 0 ? <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground" data-testid="empty-test-orders">{q ? "No test orders match that search." : tab === "active" ? "No active test orders. Build a tiffin and try a test checkout." : "No finished test orders yet."}</div>
+        : orders.isError ? <p className="text-sm rounded-2xl border border-destructive/30 bg-destructive/5 p-5">Couldn't load orders. <button onClick={() => void orders.refetch()} className="underline font-semibold">Retry</button></p>
+        : list.length === 0 ? <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground" data-testid="empty-test-orders">{q ? "No orders match that search." : tab === "active" ? "No active orders. Choose a nearby kitchen to get started." : "No finished orders yet."}</div>
         : (
           <div className="grid md:grid-cols-2 gap-4">
             {list.map((o) => (
-              <article key={o.id} className="bg-card p-4 rounded-2xl border-2 border-dashed border-primary/25" data-testid={`card-test-order-${o.id}`}>
+              <article key={o.id} className="bg-card p-4 rounded-2xl border border-border" data-testid={`card-test-order-${o.id}`}>
               <Link href={`/test-orders/${o.id}`} className="block">
                 <div className="flex justify-between items-start gap-2 mb-2">
                   <div>
@@ -53,10 +52,10 @@ export function TestOrdersSection() {
                   <StatusPill status={o.status} />
                 </div>
                 <p className="text-sm text-muted-foreground truncate">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
-                <div className="flex justify-between mt-2 text-sm"><TestBadge /><span className="font-bold">{inr(o.total)} <span className="text-xs font-normal text-muted-foreground">not charged</span></span></div>
+                <div className="flex justify-between mt-2 text-sm"><span>{o.isTest ? "Practice record · No payment due" : ["cancelled", "declined"].includes(o.status) ? "No payment due" : "Cash at pickup"}</span><span className="font-bold">{inr(o.total)}</span></div>
               </Link>
-              {o.status === "completed" && <CompletedOrderActions order={o} onReorder={() => void reorder(o)} reordering={pendingId === o.id} busy={pendingId !== null} />}
-              {(o.status === "new" || o.status === "accepted") && (
+              {!o.isTest && o.status === "completed" && <CompletedOrderActions order={o} onReorder={() => void reorder(o)} reordering={pendingId === o.id} busy={pendingId !== null} />}
+              {!o.isTest && (o.status === "new" || o.status === "accepted") && (
                 <Link href={`/test-orders/${o.id}?action=cancel`} className="mt-3 inline-flex min-h-10 items-center rounded-xl border border-destructive/30 px-4 text-sm font-bold text-destructive" data-testid={`button-cancel-order-${o.id}`}>
                   Cancel Order
                 </Link>

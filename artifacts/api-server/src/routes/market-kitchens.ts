@@ -52,7 +52,7 @@ kitchenRouter.get("/:id/slots", async (req,res) => {
   const s=row.data;
   const dishes=await db.select().from(dishesTable).where(and(eq(dishesTable.chefId,id),eq(dishesTable.published,true),eq(dishesTable.currency,"INR")));
   const orders=await db.select().from(testOrders).where(and(eq(testOrders.chefId,id),sql`${testOrders.serviceDate} >= ${indiaDay(new Date())}`));
-  const used=orders.filter(o=>counted(o.status));
+  const used=orders.filter(o=>o.data.isTest===false && counted(o.status));
   res.json(slotTimes(s).map(at=>({
     at,
     stock: dishes.map(d=>({

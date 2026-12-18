@@ -1295,11 +1295,12 @@ export type TestOrderInputPaymentPreference = typeof TestOrderInputPaymentPrefer
 
 export const TestOrderInputPaymentPreference = {
   cash: 'cash',
-  upi: 'upi',
 } as const;
 
 export interface TestOrderInput {
-  paymentPreference?: TestOrderInputPaymentPreference;
+  /** Must be true. Older clients that promised no payment cannot submit a real order. */
+  cashAtPickupConfirmed: boolean;
+  paymentPreference: TestOrderInputPaymentPreference;
   requestKey: string;
   chefId: number;
   items: TestOrderItemInput[];

@@ -224,6 +224,9 @@ importers:
       '@google-cloud/storage':
         specifier: ^8.4.0
         version: 8.4.0
+      '@replit/connectors-sdk':
+        specifier: ^0.8.0
+        version: 0.8.0
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
@@ -3048,6 +3051,9 @@ packages:
 
   '@react-navigation/routers@7.6.4':
     resolution: {integrity: sha512-GI7eJm8/KsZUQaYcXvEExikKurRZRgEsSzyZ7faENfi65yqJBCXjDMwyN1pF6pNW1MoLH1ErDwDivFxY6BzD3w==}
+
+  '@replit/connectors-sdk@0.8.0':
+    resolution: {integrity: sha512-PXGLG8noNqf1DllB8jj4Sicd/UEirp0Ay1KqLn1GC9cPlUXcLzgFbu9HQ9wzQAWCq33DmEb4KLfy0CzVcY2FsQ==}
 
   '@replit/vite-plugin-cartographer@0.5.21':
     resolution: {integrity: sha512-E5rco8Mov05QDfUOjoim3MVJdDX0/pBYql5Jay3w9cqmU/QOL6cEOUAjsBZPB/V8FEChsk++sZUrcWt1bHaAoQ==}
@@ -10467,6 +10473,8 @@ snapshots:
   '@react-navigation/routers@7.6.4':
     dependencies:
       nanoid: 3.3.19
+
+  '@replit/connectors-sdk@0.8.0': {}
 
   '@replit/vite-plugin-cartographer@0.5.21':
     dependencies:

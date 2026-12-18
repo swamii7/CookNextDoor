@@ -588,3 +588,87 @@ mtime_ms = 1797234509663
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/2fa84aa5-9851-43db-b837-10d54cecbfd7/cb8866fb-9e9e-4d31-9054-63c1aac73987"
 storage_version_token = "1797234517304561"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "tSauJIyAr3F6J9Tr36mYe"
+uri = "file://exports/flyer/chef-preregistration-flyer.pdf"
+type = "pdf"
+title = "Chef pre-registration flyer (A4 PDF, print)"
+description = "A4 print flyer with a QR code linking to cooknextdoor.ai/join-as-chef."
+logical_id = "59a1a7b0-01c3-46e3-abea-73e79bf9f793"
+content_hash = "sha256:16bebae892b9f105dcf25cb29456f354f71f1d2a594900ca1bc9d56480c8c3bb"
+size = 969466
+mtime_ms = 1797270305393
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/59a1a7b0-01c3-46e3-abea-73e79bf9f793/e96f877b-4057-4cca-9870-fcc9fac84c9d"
+storage_version_token = "1797270323732573"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "FvMCuht4mnFVoZQfpr1kd"
+uri = "file://exports/flyer/chef-preregistration-flyer.png"
+type = "image"
+title = "Chef pre-registration flyer (PNG, WhatsApp/social)"
+description = "Same flyer as an image for sharing."
+logical_id = "a69b5fbf-1fbc-4a87-b544-94ff790fd02d"
+content_hash = "sha256:b9d2bf41131757eb2a195dda2139d62036d19c13e14befb438e170d2f6de9a3a"
+size = 909516
+mtime_ms = 1797270310413
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/a69b5fbf-1fbc-4a87-b544-94ff790fd02d/f2b4980d-371a-4c5b-a25c-930da8a6f9e4"
+storage_version_token = "1797270324342417"
+content_type = "image/png"
+
+[[outputs]]
+id = "rUx5kfTJxdPpOKm2qugOi"
+uri = "file://exports/flyer/chef-preregistration-flyer-hi.pdf"
+type = "pdf"
+title = "Chef flyer — Hindi (A4 PDF)"
+description = "Hindi A4 print flyer with QR to cooknextdoor.ai/join-as-chef."
+logical_id = "78f8c89c-299f-42a9-b6c5-582e572b36ae"
+content_hash = "sha256:a2ad0b4fc1f712a336d1cfdb80b7d79871f22b619e5092c0d6043ef567533f0d"
+size = 926544
+mtime_ms = 1797270503109
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/78f8c89c-299f-42a9-b6c5-582e572b36ae/b6fe2819-89c1-40b3-813c-7c565f7641fb"
+storage_version_token = "1797270526427616"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "WdjIACb_mZb3vnws_JZRt"
+uri = "file://exports/flyer/chef-preregistration-flyer-hi.png"
+type = "image"
+title = "Chef flyer — Hindi (PNG)"
+description = "Hindi flyer image for WhatsApp/social sharing."
+logical_id = "871b965e-af29-4bed-bf20-9fa2975490f2"
+content_hash = "sha256:179ca1ecd42e1ad1a083235693615c519be57e224855df73b5b5fa7cc06b69c4"
+size = 782669
+mtime_ms = 1797270508401
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/871b965e-af29-4bed-bf20-9fa2975490f2/255757f1-107c-45a4-a7d9-0be69fbebec0"
+storage_version_token = "1797270526978416"
+content_type = "image/png"
+
+[[outputs]]
+id = "kqQ4kVSatoJHD1-PsEyA2"
+uri = "file://exports/flyer/chef-preregistration-flyer-mr.pdf"
+type = "pdf"
+title = "Chef flyer — Marathi (A4 PDF)"
+description = "Marathi A4 print flyer with QR to cooknextdoor.ai/join-as-chef."
+logical_id = "629e1cc6-a0c6-4fd9-9433-63be1629b47b"
+content_hash = "sha256:e6a7cc1fb2a4761abc736001115609fcaca8ec28b71dc826a9d258c4cbbef2c5"
+size = 927478
+mtime_ms = 1797270513025
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/629e1cc6-a0c6-4fd9-9433-63be1629b47b/1a815e68-f50e-4a0c-b8be-750caf68bc42"
+storage_version_token = "1797270527512941"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "HC0xxK3CWancN8CdxzdDU"
+uri = "file://exports/flyer/chef-preregistration-flyer-mr.png"
+type = "image"
+title = "Chef flyer — Marathi (PNG)"
+description = "Marathi flyer image for WhatsApp/social sharing."
+logical_id = "edf32b38-aa17-4252-9afd-d3f0f0ae4b4e"
+content_hash = "sha256:98869c1cdb3f401df9f225f827934f89428b0c9332439988dd76f49f5bfe32c7"
+size = 792622
+mtime_ms = 1797270517889
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:7dfabbd9-4d12-4dc7-ab09-baf98495c0ce/edf32b38-aa17-4252-9afd-d3f0f0ae4b4e/be78bfc4-8f14-4994-9f5d-aff07f1a07fe"
+storage_version_token = "1797270528006373"
+content_type = "image/png"

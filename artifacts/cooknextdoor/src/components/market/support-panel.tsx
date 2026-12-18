@@ -45,11 +45,11 @@ export function SupportPanel({ orders = [], presetOrderId = null, presetSubject 
     <div className="grid lg:grid-cols-[380px_1fr] gap-5 items-start">
       <form onSubmit={submit} className="bg-card border border-border rounded-2xl p-5 space-y-3" data-testid="form-support">
         <h2 className="font-serif text-xl font-bold text-cnd-olive flex items-center gap-2"><LifeBuoy className="w-5 h-5" /> Open a case</h2>
-        <p className="text-sm text-muted-foreground">{intro ?? "Tell us about a test order, an account problem or something that looks wrong."}</p>
-        <label className="block text-sm font-semibold">Related test order
+        <p className="text-sm text-muted-foreground">{intro ?? "Tell us about an order, an account problem or something that looks wrong."}</p>
+        <label className="block text-sm font-semibold">Related order
           <select value={orderId} onChange={(e) => setOrderId(e.target.value)} className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm" data-testid="select-support-order">
             <option value="">Not about a specific order</option>
-            {orders.map((o) => <option key={o.id} value={o.id}>Test #{o.id} · {o.kitchenName || o.chefName || o.customerName}</option>)}
+            {orders.map((o) => <option key={o.id} value={o.id}>Order #{o.id} · {o.kitchenName || o.chefName || o.customerName}</option>)}
           </select>
           <span className="text-xs text-muted-foreground">Recent orders shown. For an older order, enter its number below or open help from its order page.</span>
           <Input type="number" min={1} value={orderId} onChange={e=>setOrderId(e.target.value)} placeholder="Order number (optional)" />
@@ -91,7 +91,7 @@ function CaseCard({ c, listKey }: { c: SupportCase; listKey: readonly unknown[] 
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{c.subject}</p>
-          <p className="text-xs text-muted-foreground">Case #{c.id} · {formatIST(c.createdAt)}{c.orderId ? ` · Test order #${c.orderId}` : ""}</p>
+          <p className="text-xs text-muted-foreground">Case #{c.id} · {formatIST(c.createdAt)}{c.orderId ? ` · Order #${c.orderId}` : ""}</p>
         </div>
         <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${CASE_TONE[c.status] ?? "bg-secondary"}`}>{c.status.replace("_", " ")}</span>
       </div>

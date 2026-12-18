@@ -131,6 +131,7 @@ paths:
     $ref: './marketplace.json#/paths/~1market~1tiffin-subscriptions'
   /market/tiffin-subscriptions/{id}/cancel:
     $ref: './marketplace.json#/paths/~1market~1tiffin-subscriptions~1{id}~1cancel'
+  # Existing route retained for cash-at-pickup orders and historical practice records.
   /market/test-orders:
     $ref: './marketplace.json#/paths/~1market~1test-orders'
   /market/test-orders/{id}:

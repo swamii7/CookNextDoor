@@ -96,7 +96,7 @@ export default function CartPage() {
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </span>
               </PrimaryButton>
-              <p className="text-center text-xs text-muted-foreground mt-2">Review {totalItems} {totalItems === 1 ? "item" : "items"} · Test checkout only, nothing is charged</p>
+              <p className="text-center text-xs text-muted-foreground mt-2">Review {totalItems} {totalItems === 1 ? "item" : "items"} · Cash at pickup · No delivery</p>
             </div>
             </div>
           </div>
