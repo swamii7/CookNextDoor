@@ -75,9 +75,13 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-if (process.env.CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY) app.use(
+const LIVE_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuY29va25leHRkb29yLmFpJA";
+const production = process.env.REPLIT_DEPLOYMENT === "1" || process.env.NODE_ENV === "production";
+const publishableKey = process.env.CLERK_LIVE_PUBLISHABLE_KEY ||
+  (production ? LIVE_CLERK_PUBLISHABLE_KEY : process.env.CLERK_PUBLISHABLE_KEY || "");
+if (publishableKey && process.env.CLERK_SECRET_KEY) app.use(
   clerkMiddleware({
-    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+    publishableKey,
     secretKey: process.env.CLERK_SECRET_KEY,
   }),
 );

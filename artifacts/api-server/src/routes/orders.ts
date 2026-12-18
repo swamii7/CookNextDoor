@@ -45,7 +45,7 @@ const router: IRouter = Router();
 // from the INR catalogue. Historic orders/refunds remain accessible.
 router.post(["/orders", "/delivery/quote"], (_req, res) => {
   res.status(503).json({
-    error: "Mumbai launch preview: ordering, payments and courier booking are not available yet.",
+    error: "Online payments and delivery are unavailable. Choose cash at pickup in checkout.",
     code: "INDIA_LAUNCH_PREVIEW",
   });
 });

@@ -1,0 +1,17 @@
+# Customer push notifications — 0.0.8 (Android 8)
+
+- Contract and data: `lib/api-spec/openapi.yaml`, regenerated `lib/api-client-react` and `lib/api-zod`, `lib/db/src/schema/{index,notifications,push-tokens}.ts`. Applied the schema to development only.
+- API (`artifacts/api-server/src`): `index.ts`, `routes/{notifications,market-orders,market-tiffin}.ts`, `lib/{notifications,availability-alerts,pushSender,pushSender.test}.ts`. Authenticated registration/disable, targeted outbox, guarded retries, 10-minute lease recovery, 24-hour cutoff, and accepted-device checkpoints across batches. Broadcasts remain in-app. Sent means Expo ticket acceptance or no eligible device, not confirmed phone delivery.
+- Mobile (`artifacts/cooknextdoor-mobile`): `app.json`, `app.config.js`, `package.json`, `app/{_layout,notifications}.tsx`, `lib/{auth.tsx,push.ts}` and workspace lockfile. Expo SDK 54 permissions, Android channel, foreground alerts, tap navigation, account sign-out cleanup and settings shortcut.
+
+**Checks:** 207/207 API tests passed in 33 files, including 9 push tests using PostgreSQL and mocked Expo fetch. Shared libraries, API, mobile and web typechecks passed. Both anonymous token routes returned 401. Mock mobile checks passed for denial, settings return, registration, foreground display, cold/warm taps, deduplication and sign-out. Verified conditional configuration with and without the Android file; Expo public config resolved without it.
+
+**Not done:** No real-device delivery test. Android needs the matching `google-services.json` and FCM credentials; iOS needs APNs credentials. Native binaries with the plugin are required. No native/EAS build, GitHub push, production schema change or publish.
+
+## GitHub and production schema — 15 December 2026
+
+- Pushed [c0887b7993142868cf73efe2f18837ae7f81b028](https://github.com/swamii7/CookNextDoor/commit/c0887b7993142868cf73efe2f18837ae7f81b028) to `swamii7/CookNextDoor` on `main`. Verified all 36 files against the remote tree, including mobile 0.0.8 (8), the role-specific order pushes, generated clients and `pnpm-lock.yaml`. Applied only the push-related changes to GitHub's startup file and lockfile; excluded unrelated spreadsheet integration, Clerk key changes and `.replit`. No native or EAS build.
+- Production schema: `DATABASE_URL` is Replit-managed and used by the API. Before publication the push schema was present in development but absent in production. The Publish preview contains 9 additive statements: create `push_tokens`, add `notifications.{push_status,push_attempts,push_next_attempt_at,push_accepted_ids,order_push}`, create two indexes and add the push-status constraint. The constraint checks 13 existing rows; existing notifications default to `none`. No drops, truncation or renames indicated.
+- Manual step: review the migration and choose **Approve and publish** in Replit. No manual SQL or data overwrite is needed. Publishing uses the current workspace, including the separate Clerk key fix. Production application is pending until publishing succeeds.
+
+- Firebase Android config: pushed only `google-services.json` to `main` in [16de6cd09c79ceff8bfb6eaa844152487ce1577f](https://github.com/swamii7/CookNextDoor/commit/16de6cd09c79ceff8bfb6eaa844152487ce1577f). Verified remote bytes and no ignore rules. `npx expo config --type public` passed: `android.googleServicesFile=./google-services.json`, version `0.0.8`, `android.versionCode=8`. No build or publication.

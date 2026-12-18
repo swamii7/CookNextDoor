@@ -25,7 +25,7 @@ supportRouter.post("/support",async(req,res)=>{
   if(p.data.orderId!==null){
     const [o]=await db.select().from(testOrders).where(eq(testOrders.id,p.data.orderId));
     const [chef]=o?await db.select().from(chefsTable).where(and(eq(chefsTable.id,o.chefId),eq(chefsTable.clerkUserId,user),eq(chefsTable.status,"approved"))):[];
-    if(!o||(o.userId!==user&&!chef)){res.status(404).json({error:"Test order not found."});return;}
+    if(!o||(o.userId!==user&&!chef)){res.status(404).json({error:"Order not found."});return;}
   }
   const at=new Date().toISOString();
   const row=await db.transaction(async tx=>{
@@ -66,8 +66,8 @@ supportRouter.post("/test-orders/:id/review",async(req,res)=>{
   const id=Number(req.params.id),user=getAuth(req).userId!,p=AddTestReviewBody.safeParse(req.body);
   if(!Number.isSafeInteger(id)||!p.success){res.status(400).json({error:"Choose a rating from 1 to 5. Optional comments must be at most 1000 characters."});return;}
   const [o]=await db.select().from(testOrders).where(and(eq(testOrders.id,id),eq(testOrders.userId,user)));
-  if(!o){res.status(404).json({error:"Test order not found."});return;}
-  if(o.status!=="completed"){res.status(409).json({error:"Only completed test orders can be reviewed."});return;}
+  if(!o){res.status(404).json({error:"Order not found."});return;}
+  if(o.status!=="completed" || o.data.isTest !== false){res.status(409).json({error:"Only completed pickup orders can be reviewed."});return;}
   const r=await db.transaction(async tx=>{
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`market-review:${id}`}))`);
     const [prior]=await tx.select().from(marketReviews).where(eq(marketReviews.orderId,id));
@@ -77,7 +77,7 @@ supportRouter.post("/test-orders/:id/review",async(req,res)=>{
     rating:p.data.rating,comment:(p.data.comment??"").trim(),response:"",hidden:false,reportReason:"",createdAt:new Date().toISOString(),audit:[]}}).onConflictDoNothing().returning()
     )[0];
   });
-  if(!r){res.status(409).json({error:"You already reviewed this test order."});return;}
+  if(!r){res.status(409).json({error:"You already reviewed this order."});return;}
   res.json(reviewView(r));
 });
 supportRouter.put("/reviews/:id/reply",requireChefAuth,async(req,res)=>{

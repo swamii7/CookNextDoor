@@ -1,4 +1,4 @@
-- [Mobile SMS authentication](mobile-sms-auth.md) — OTP UI prepared; provider and live login deferred, existing account access must remain available.
+- [Mobile SMS authentication](mobile-sms-auth.md) — use external Clerk for phone OTP, preserve email access and defer Google.
 - [Mobile auth navigation](mobile-auth-navigation.md) — preserve navigator mounting during account and cart hydration; isolate state without resetting deep links.
 - [Seed data does not merge from tasks](seed-data-not-merged.md) — DB rows created in a task agent's isolated DB are lost on merge; keep a committed, re-runnable seed script.
 - [Env vars vs secrets](replit-env-vars-vs-secrets.md) — setEnvVars writes plaintext to version-controlled .replit; use requestEnvVar for secrets and rotate anything already leaked.
@@ -22,7 +22,7 @@
 - [FSSAI licensing](fssai-verification.md) — only separately reviewed, unexpired licence records qualify; never infer licensing from general verification or training.
 - [Dish photo storage](dish-photo-storage.md) — publish verified immutable copies; a still-valid signed PUT must not be able to replace a public photo.
 - [Nearby chef alerts](nearby-chef-alerts.md) — automatic in-app alerts are separate from the contact waitlist; never promise email/SMS delivery without a provider.
-- [Non-payment ordering](non-payment-ordering.md) — test orders must stay isolated from real stock, earnings, ratings and fulfilment until live ordering is authorized.
+- [Cash pickup](non-payment-ordering.md) — older clients promised no charges; never interpret their cash preference as consent to a real purchase.
 - [Marketplace traffic constraints](market-traffic-constraints.md) — shared quotas distinguish attempts from successful writes; synthetic history checks are not production-capacity evidence.
 - [Notification browser testing](notification-browser-testing.md) — automated tabs may remain visible; distinguish visibility simulation from native background-tab verification.
 - [Tiffin plans](tiffin-plans.md) — test-only recurring meal subscriptions; prices/dates frozen at subscribe; website UI not built yet.
@@ -30,3 +30,4 @@
 - [Chef portal project](chef-portal-separate-project.md) — chef UI removed here; lives in Cook Next Door Business; keep chef API routes working.
 - [Kitchen pickup hours](kitchen-pickup-hours.md) — kitchens without a saved schedule show hours-not-set; never show default hours as real.
 - [Location-driven headings](location-heading.md) — headings follow detected/chosen area; no fixed city, no guessed area when naming fails.
+- [Chef registrations sheet](chef-registrations-sheet.md) — Google Sheet is a production-only full-rewrite mirror of the DB; share the sheet, not admin login.

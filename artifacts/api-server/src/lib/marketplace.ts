@@ -91,7 +91,8 @@ export function toOrderResponse(o: Order, c: Chef, items: OrderItem[]) {
   };
 }
 
-export function chefNet(o: Order): number {
+type Sale = Pick<Order, "status" | "placedAt" | "subtotal" | "chefCommissionPct" | "tip" | "currency">;
+export function chefNet(o: Sale): number {
   if (["declined", "cancelled"].includes(o.status)) return 0;
   return round2(o.subtotal * (1 - (o.chefCommissionPct ?? 15) / 100) + o.tip);
 }
@@ -101,7 +102,7 @@ function startOfDay(d: Date): Date {
   return new Date(`${day}T00:00:00+05:30`);
 }
 
-export function weeklyBuckets(orders: Order[]): { day: string; val: number }[] {
+export function weeklyBuckets(orders: Sale[]): { day: string; val: number }[] {
   const now = new Date();
   const buckets: { day: string; val: number }[] = [];
   for (let i = 6; i >= 0; i--) {
@@ -126,7 +127,7 @@ export function weeklyBuckets(orders: Order[]): { day: string; val: number }[] {
 }
 
 export function monthlyBuckets(
-  orders: Order[],
+  orders: Sale[],
 ): { day: string; val: number }[] {
   const now = new Date();
   const buckets: { day: string; val: number }[] = [];
@@ -201,13 +202,13 @@ export function recentPayouts(
     }));
 }
 
-export function buildSummary(chef: Chef, dishes: Dish[], orders: Order[], mealsSold = 0) {
+export function buildSummary(chef: Chef, dishes: Dish[], orders: Order[], mealsSold = 0, pickup: Sale[] = []) {
   const today = startOfDay(new Date());
-  const todays = orders.filter(
+  const todays = [...orders, ...pickup].filter(
     (o) => o.placedAt >= today && o.placedAt < new Date(today.getTime() + 86400_000),
   );
   const rupeeOrders = orders.filter((o) => o.currency === "INR");
-  const week = weeklyBuckets(rupeeOrders);
+  const week = weeklyBuckets([...rupeeOrders, ...pickup]);
   const mealsLeft = dishes
     .filter((d) => d.published)
     .reduce((s, d) => s + d.quantityAvailable, 0);
@@ -237,11 +238,13 @@ export function buildSummary(chef: Chef, dishes: Dish[], orders: Order[], mealsS
   };
 }
 
-export function buildEarnings(chef: Chef, orders: Order[]) {
+export function buildEarnings(chef: Chef, orders: Order[], pickup: Sale[] = []) {
   // Never add historical USD amounts to INR balances or relabel them as rupees.
   orders = orders.filter((o) => o.currency === "INR");
-  const week = weeklyBuckets(orders);
-  const month = monthlyBuckets(orders);
+  // Cash is already collected by the cook. Include it in sales, never payouts.
+  const sales = [...orders, ...pickup];
+  const week = weeklyBuckets(sales);
+  const month = monthlyBuckets(sales);
   const availableBalance = round2(
     orders
       .filter((o) => o.status === "completed")

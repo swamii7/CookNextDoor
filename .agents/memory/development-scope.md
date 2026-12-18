@@ -39,7 +39,7 @@ Cash on delivery is an option only for now; payment-system implementation is def
 
 **Why:** The user said “Cash on delivery add option just option will add payment system later.”
 
-**How to apply:** Show the option as coming soon without enabling cash order placement or changing existing payment processing.
+**How to apply:** Do not enable delivery. Cash at kitchen pickup is separately authorized; see non-payment-ordering.md.
 
 Customers should choose a location first so they can see whether chefs are available nearby.
 

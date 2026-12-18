@@ -485,6 +485,7 @@
       },
       "post": {
         "operationId": "placeTestOrder",
+        "summary": "Place a pickup order payable in cash directly to the cook",
         "tags": [
           "marketplace"
         ],
@@ -1669,12 +1670,13 @@
       "TestOrderInput": {
         "type": "object",
         "properties": {
+          "cashAtPickupConfirmed": {
+            "type": "boolean",
+            "description": "Must be true. Older clients that promised no payment cannot submit a real order."
+          },
           "paymentPreference": {
             "type": "string",
-            "enum": [
-              "cash",
-              "upi"
-            ]
+            "enum": ["cash"]
           },
           "requestKey": {
             "type": "string"
@@ -1711,6 +1713,8 @@
           }
         },
         "required": [
+          "cashAtPickupConfirmed",
+          "paymentPreference",
           "requestKey",
           "chefId",
           "items",

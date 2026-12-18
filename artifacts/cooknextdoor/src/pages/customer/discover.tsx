@@ -259,8 +259,8 @@ export default function DiscoverPage() {
         <aside className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4 mb-4 text-sm flex gap-3" data-testid="launch-preview-disclosure">
           <Info aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-foreground">Mumbai launch preview. Ordering is in test mode.</p>
-            <p className="text-muted-foreground text-xs mt-1">Kitchens named "Demo" are sample listings to show how the app will work. They are not real or verified cooks. Prices are indicative in rupees. The cart supports test checkout only: no real payments are taken and no couriers are dispatched.</p>
+            <p className="font-bold text-foreground">Pickup only · Pay the cook in cash</p>
+            <p className="text-muted-foreground text-xs mt-1">Choose a pickup window at checkout. Online payments and delivery are unavailable. Kitchens marked “Demo” are sample listings only.</p>
           </div>
         </aside>
         <div>

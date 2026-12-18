@@ -56,7 +56,7 @@ function AdminCase({ c }: { c: SupportCase }) {
   return (
     <article className="rounded-xl border border-border p-4" data-testid={`card-admin-case-${c.id}`}>
       <p className="font-semibold">{c.subject}</p>
-      <p className="text-xs text-muted-foreground">Case #{c.id} · {formatIST(c.createdAt)}{c.orderId ? ` · Test order #${c.orderId}` : ""} · {c.status.replace("_", " ")}</p>
+      <p className="text-xs text-muted-foreground">Case #{c.id} · {formatIST(c.createdAt)}{c.orderId ? ` · Order #${c.orderId}` : ""} · {c.status.replace("_", " ")}</p>
       <ul className="mt-2 space-y-1.5">{c.messages.map((m, i) => <li key={i} className="text-sm rounded-lg bg-secondary/40 px-2.5 py-1.5"><span className="text-[11px] font-bold text-cnd-ink-soft">{m.author} · {formatIST(m.at)}</span><p className="whitespace-pre-wrap">{m.message}</p></li>)}</ul>
       <div className="flex flex-wrap gap-2 mt-3">
         <select value={status} onChange={(e) => setStatus(e.target.value as SupportUpdateStatus)} className="h-9 rounded-md border border-input bg-background px-2 text-sm" data-testid={`select-case-status-${c.id}`}>
@@ -94,7 +94,7 @@ function AdminReview({ r }: { r: MarketReview }) {
   };
   return (
     <article className={`rounded-xl border p-4 ${r.reportReason ? "border-primary/50 bg-primary/5" : "border-border"}`} data-testid={`card-admin-review-${r.id}`}>
-      <p className="text-sm"><span className="font-semibold">{r.customerName}</span> · {r.rating}/5 · chef #{r.chefId} · test order #{r.orderId} {r.hidden && <span className="text-destructive font-bold ml-1">Hidden</span>}</p>
+      <p className="text-sm"><span className="font-semibold">{r.customerName}</span> · {r.rating}/5 · chef #{r.chefId} · order #{r.orderId} {r.hidden && <span className="text-destructive font-bold ml-1">Hidden</span>}</p>
       <p className="text-sm mt-1">{r.comment}</p>
       {r.response && <p className="text-xs mt-1 text-muted-foreground">Chef reply: {r.response}</p>}
       {r.reportReason && <p className="text-xs mt-1 font-semibold text-primary">Reported: {r.reportReason}</p>}

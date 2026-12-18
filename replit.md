@@ -40,6 +40,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 - Chef pre-registration (`/join-as-chef`, admin list + CSV on `/admin`): set the website env var `VITE_CHEF_SIGNUP_HOSTS` to a comma-separated list of hostnames (e.g. `chefs.example.com,www.chefs.example.com`). On those hosts the website renders ONLY the pre-registration form at every path (no customer header/cart/nav). Empty by default. It is a build-time Vite variable, so republish after changing it. Helper: `artifacts/cooknextdoor/src/lib/chef-signup-host.ts`.
 
+- Chef registrations Google Sheet: when `CHEF_PREREG_SHEET_ID` is set (production env only), the API rewrites the "Registrations" tab of that spreadsheet from the `chef_preregistrations` table after every new registration, at startup, and every 5 min, via the Google Sheets connector. Keep it unset in development so test rows never overwrite the real sheet. The sheet is view-only output; edits there are overwritten. Code: `artifacts/api-server/src/lib/chefPreregSheet.ts`.
+
 - DoorDash webhooks: `POST /api/doordash/webhook` needs `DOORDASH_WEBHOOK_SECRET` set (secret) and the same value configured as the Basic-auth password (or Bearer token) on the webhook subscription in the DoorDash Developer Portal. Without it, the route rejects everything with 401 and courier tracking falls back to 30s polling on the order page.
 
 ## Pointers

@@ -662,6 +662,9 @@ export const ListTestOrdersResponse = zod.object({
 })
 
 
+/**
+ * @summary Place a pickup order payable in cash directly to the cook
+ */
 export const placeTestOrderBodyNameMax = 80;
 
 export const placeTestOrderBodyPhoneMax = 30;
@@ -671,7 +674,8 @@ export const placeTestOrderBodyInstructionsMax = 500;
 
 
 export const PlaceTestOrderBody = zod.object({
-  "paymentPreference": zod.enum(['cash', 'upi']).optional(),
+  "cashAtPickupConfirmed": zod.boolean().describe('Must be true. Older clients that promised no payment cannot submit a real order.'),
+  "paymentPreference": zod.enum(['cash']),
   "requestKey": zod.string(),
   "chefId": zod.int(),
   "items": zod.array(zod.object({

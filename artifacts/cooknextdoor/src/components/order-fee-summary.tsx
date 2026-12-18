@@ -10,7 +10,7 @@ export function OrderFeeSummary({ subtotal, currency, itemCount }: { subtotal: n
         <span>Estimated total</span>
         <span data-testid="estimated-order-total">{total === null ? "Unavailable" : `${estimated ? "≈ " : ""}${formatMoney(total, "INR")}`}</span>
       </div>
-      <p className="text-xs text-muted-foreground">Food total only. Taxes and delivery charges are not configured yet; this is not a final payable quote.</p>
+      <p className="text-xs text-muted-foreground">Food total only. Prices and availability are checked when you place your order.</p>
     </div>
   );
 }

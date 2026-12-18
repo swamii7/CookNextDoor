@@ -11,5 +11,4 @@ export type TestOrderInputPaymentPreference = typeof TestOrderInputPaymentPrefer
 
 export const TestOrderInputPaymentPreference = {
   cash: 'cash',
-  upi: 'upi',
 } as const;

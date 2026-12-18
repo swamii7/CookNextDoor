@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
+const LIVE_CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuY29va25leHRkb29yLmFpJA";
 const rawPort = process.env.PORT;
 
 if (!rawPort) {
@@ -38,7 +39,10 @@ return {
   base: basePath,
   define: {
     // Only the public key is exposed to the browser, never CLERK_SECRET_KEY.
-    "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify(process.env.CLERK_PUBLISHABLE_KEY || ""),
+    "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify(
+      process.env.CLERK_LIVE_PUBLISHABLE_KEY ||
+        (command === "build" ? LIVE_CLERK_PUBLISHABLE_KEY : process.env.CLERK_PUBLISHABLE_KEY || ""),
+    ),
     "import.meta.env.VITE_TEST_AUTH_ENABLED": JSON.stringify(testAuthEnabled ? "true" : "false"),
   },
   plugins: [

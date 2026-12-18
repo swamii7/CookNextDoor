@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { and, eq, desc, sql } from "drizzle-orm";
-import { db, chefsTable, dishesTable, ordersTable, orderItemsTable } from "@workspace/db";
+import { db, chefsTable, dishesTable, ordersTable, orderItemsTable, testOrders } from "@workspace/db";
 import {
   ListChefsResponse,
   GetChefParams,
@@ -161,6 +161,18 @@ router.get("/chefs/:id/orders", requireChefAuth, async (req, res): Promise<void>
   res.json(ListChefOrdersResponse.parse(await assembleOrders(rows)));
 });
 
+// The marketplace ledger is in INR. Use pickup dates, not the date an advance order was placed.
+async function pickupSales(chefId: number) {
+  const rows = await db.select({
+    day: testOrders.serviceDate,
+    subtotal: sql<number>`(${testOrders.data}->>'subtotal')::numeric`.mapWith(Number),
+    portions: sql<number>`(select sum((i->>'quantity')::int) from jsonb_array_elements(${testOrders.data}->'items') i)`.mapWith(Number),
+  }).from(testOrders).where(and(eq(testOrders.chefId, chefId), eq(testOrders.status, "completed"),
+    sql`${testOrders.data}->'isTest' = 'false'::jsonb`));
+  return rows.map(r => ({ ...r, placedAt: new Date(`${r.day}T00:00:00+05:30`),
+    status: "completed", currency: "INR", chefCommissionPct: 0, tip: 0 }));
+}
+
 router.get("/chefs/:id/summary", requireChefAuth, async (req, res): Promise<void> => {
   const params = GetChefSummaryParams.safeParse(req.params);
   if (!params.success) {
@@ -182,7 +194,7 @@ router.get("/chefs/:id/summary", requireChefAuth, async (req, res): Promise<void
     return;
   }
 
-  const [dishes, orders] = await Promise.all([
+  const [dishes, orders, pickup] = await Promise.all([
     db.select().from(dishesTable).where(eq(dishesTable.chefId, chef.id)),
     db
       .select()
@@ -193,6 +205,7 @@ router.get("/chefs/:id/summary", requireChefAuth, async (req, res): Promise<void
           eq(ordersTable.paymentStatus, "paid"),
         ),
       ),
+    pickupSales(chef.id),
   ]);
 
   const [sold] = await db
@@ -204,7 +217,7 @@ router.get("/chefs/:id/summary", requireChefAuth, async (req, res): Promise<void
       eq(ordersTable.paymentStatus, "paid"),
       eq(ordersTable.status, "completed"),
     ));
-  res.json(GetChefSummaryResponse.parse(buildSummary(chef, dishes, orders, sold?.count ?? 0)));
+  res.json(GetChefSummaryResponse.parse(buildSummary(chef, dishes, orders, (sold?.count ?? 0) + pickup.reduce((sum, sale) => sum + sale.portions, 0), pickup)));
 });
 
 router.get("/chefs/:id/profile", requireChefAuth, async (req, res): Promise<void> => {
@@ -326,7 +339,7 @@ router.get("/chefs/:id/earnings", requireChefAuth, async (req, res): Promise<voi
       ),
     );
 
-  res.json(GetChefEarningsResponse.parse(buildEarnings(chef, orders)));
+  res.json(GetChefEarningsResponse.parse(buildEarnings(chef, orders, await pickupSales(chef.id))));
 });
 
 export default router;

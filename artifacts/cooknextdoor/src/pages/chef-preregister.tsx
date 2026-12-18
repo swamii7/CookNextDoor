@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal-links";
 import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import {
@@ -420,7 +421,10 @@ export default function ChefPreregisterPage() {
             </form>
           )}
         </section>
-        <p className="mt-6 text-center text-xs text-cnd-ink-soft">© Cook Next Door</p>
+        <footer className="mt-6 text-center text-xs text-cnd-ink-soft">
+          <LegalLinks />
+          <p>© Cook Next Door</p>
+        </footer>
       </main>
     </div>
   );

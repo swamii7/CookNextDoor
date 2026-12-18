@@ -32,7 +32,7 @@ export default function OrdersPage() {
       <div className="p-5 pb-20">
         <TestOrdersSection />
         <h2 className="font-serif text-2xl font-bold text-cnd-olive mt-10 mb-1">Historical records</h2>
-        <p className="text-sm text-muted-foreground mb-4">Orders from before test ordering, kept for your reference on this device. Amounts are shown as originally recorded.</p>
+        <p className="text-sm text-muted-foreground mb-4">Earlier purchases, kept for your reference on this device. Amounts are shown as originally recorded.</p>
         {isLoading ? (
           <OrderListSkeleton />
         ) : orders.length === 0 ? (
