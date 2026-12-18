@@ -19,3 +19,9 @@ description: User's decision on where the chef portal app lives and how it conne
 **Why:** The owner specified that one phone number can be both chef and customer. A Clerk ID alone does not identify the intended app.
 
 **How to apply:** Preserve app-specific device routing and test both roles against a single identity when changing order notifications.
+
+**Rule:** The owner identified `swamii7/CookNextDoorBusiness` as the Business repository and requires chef name, kitchen name, valid phone, pickup address and map location for profile saves.
+
+**Why:** The Business repository's default branch has historically held an older preview, while `android-live-orders` contains the connected app.
+
+**How to apply:** Verify the active branch before editing. Do not substitute a city centre for a missing pickup location.
