@@ -29,13 +29,13 @@ export default function DishScreen() {
   const dishId = Number(id);
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { items: cartItems } = useCart();
+  const { items: cartItems, removeItem } = useCart();
   const addDish = useAddDish();
   const [quantity, setQuantity] = useState(1);
   const [footerH, setFooterH] = useState(90);
 
   const { data: dish, isLoading } = useGetDish(dishId);
-  const ordering = useKitchenOrdering(dish?.chefId ?? 0);
+  const ordering = useKitchenOrdering(dish?.chefId ?? 0, { refresh: true });
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
@@ -57,6 +57,7 @@ export default function DishScreen() {
   const maxQty = Math.max(dish.quantityAvailable, 0);
 
   const inCart = cartItems.find((i) => i.dishId === dish.id)?.quantity ?? 0;
+  const showCartBar = cartItems.length > 0 && !(ordering.blocked && inCart > 0);
   const handleAdd = () => {
     if (cannotOrder) return;
     addDish(dish, quantity, () => setQuantity(1));
@@ -64,7 +65,7 @@ export default function DishScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 140 + (cartItems.length ? CART_BAR_SPACE : 0) }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: footerH + 28 + (showCartBar ? CART_BAR_SPACE : 0) }}>
         <View>
           <Image source={{ uri: resolveAssetUrl(dish.image) }} style={styles.hero} contentFit="cover" />
           <Pressable
@@ -142,7 +143,7 @@ export default function DishScreen() {
             <View style={{ marginBottom: 12, gap: 4 }}>
               {dish.portionSize ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Portion: {dish.portionSize}</Text> : null}
               {dish.preparationMinutes ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Preparation: about {dish.preparationMinutes} min{ordering.blocked ? ', once the kitchen takes orders' : ''}</Text> : null}
-              <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Pickup: available · Delivery: not available</Text>
+              <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Pickup only · No delivery</Text>
               {dish.ingredients ? <Text style={{ color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }}>Ingredients: {dish.ingredients}</Text> : null}
             </View>
           ) : null}
@@ -190,7 +191,7 @@ export default function DishScreen() {
         <ReviewsSection subject="dish" id={dish.id} rating={dish.rating} ratingCount={dish.ratingCount} />
       </ScrollView>
 
-      <CartBar bottom={footerH + 8} />
+      {showCartBar && <CartBar bottom={footerH + 8} />}
       <View
         onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
         style={[
@@ -202,9 +203,18 @@ export default function DishScreen() {
           },
         ]}
       >
-        {ordering.blocked && inCart === 0 ? (
+        {ordering.blocked ? (
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.destructive, marginBottom: 8 }} testID="text-ordering-blocked">{ordering.reason}</Text>
+            {inCart > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <Pressable accessibilityRole="link" testID="view-closed-dish-cart" onPress={() => router.push('/cart')} style={styles.cartAction}>
+                  <Text style={{ color: colors.foreground, fontFamily: 'Inter_600SemiBold', textDecorationLine: 'underline' }}>{inCart} in your cart</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" testID="remove-closed-dish" onPress={() => removeItem(dish.id)} style={styles.cartAction}>
+                  <Text style={{ color: colors.destructive, fontFamily: 'Inter_600SemiBold' }}>Remove from cart</Text>
+                </Pressable>
+              </View>
+            )}
             <KitchenClosedActions chefId={dish.chefId} row />
           </View>
         ) : inCart > 0 ? (
@@ -212,7 +222,7 @@ export default function DishScreen() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.addText, { color: colors.foreground }]}>In your cart</Text>
               <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>
-                {maxQty} {maxQty === 1 ? 'portion' : 'portions'} available
+                {ordering.checking ? 'Checking kitchen…' : `${maxQty} ${maxQty === 1 ? 'portion' : 'portions'} available`}
               </Text>
             </View>
             <DishStepper dish={dish} />
@@ -261,9 +271,7 @@ export default function DishScreen() {
                   { color: cannotOrder ? colors.mutedForeground : '#fff' },
                 ]}
               >
-                {ordering.blocked
-                  ? 'Kitchen not taking orders'
-                  : soldOut
+                {soldOut
                   ? 'Sold out'
                   : ordering.checking
                   ? 'Checking kitchen…'
@@ -341,6 +349,7 @@ const styles = StyleSheet.create({
   },
   tagText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
   availability: { fontFamily: 'Inter_600SemiBold', fontSize: 13, marginTop: 16 },
+  cartAction: { minHeight: 44, justifyContent: 'center' },
   footer: {
     position: 'absolute',
     left: 0,
