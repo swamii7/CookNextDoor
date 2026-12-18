@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchKitchenBatch } from "@/lib/kitchen-batch";
 import { Clock, PauseCircle } from "lucide-react";
 import { WEEKDAYS } from "@/lib/market";
+import { KitchenClosedActions } from "@/components/market/kitchen-closed-actions";
 
 export function useKitchen(chefId: number) {
   return useQuery({
@@ -29,7 +30,7 @@ export function useKitchenOrdering(chefId: number) {
   };
 }
 
-export function KitchenAvailability({ chefId, compact = false }: { chefId: number; compact?: boolean }) {
+export function KitchenAvailability({ chefId, compact = false, actions = true }: { chefId: number; compact?: boolean; actions?: boolean }) {
   const { data, isLoading, isError } = useKitchen(chefId);
   if (isLoading) return <span className="inline-block h-6 w-40 rounded-full bg-muted animate-pulse" data-testid="kitchen-availability-loading" />;
   if (isError || !data) return <span className="text-xs text-muted-foreground" data-testid="kitchen-availability-error">Kitchen hours unavailable right now</span>;
@@ -43,10 +44,21 @@ export function KitchenAvailability({ chefId, compact = false }: { chefId: numbe
     </span>
   );
   if (compact) return pill;
+  if (!accepting) {
+    // One place says why the kitchen can't take orders and what to do next; the rest of the page doesn't repeat it.
+    const why = s.openDays.length === 0 ? "This cook hasn't set pickup hours yet." : s.paused ? "This cook has paused ordering for now." : (data.reason || "This kitchen isn't taking orders right now.");
+    return (
+      <div className="rounded-xl border border-destructive/30 bg-card p-3 text-sm" data-testid={`card-kitchen-availability-${chefId}`}>
+        <div className="flex flex-wrap items-center gap-2">{pill}<span className="text-muted-foreground" data-testid={`text-kitchen-closed-reason-${chefId}`}>{why}</span></div>
+        <p className="text-xs text-muted-foreground mt-2">You can browse the menu, but dishes can't be ordered until the kitchen opens.</p>
+        {actions && <KitchenClosedActions chefId={chefId} />}
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl border border-border bg-card p-3 text-sm" data-testid={`card-kitchen-availability-${chefId}`}>
-      <div className="flex flex-wrap items-center gap-2">{pill}<span className="text-muted-foreground">{s.openDays.length === 0 ? "Pickup hours not set yet" : `${days} · ${s.opensAt}–${s.closesAt} IST`}</span></div>
-      {!data.available && data.reason && <p className={`text-xs mt-2 ${accepting ? "text-muted-foreground" : "text-destructive"}`}>{data.reason}{accepting ? ". You can still order for a later pickup window." : ""}</p>}
+      <div className="flex flex-wrap items-center gap-2">{pill}<span className="text-muted-foreground">{`${days} · ${s.opensAt}–${s.closesAt} IST`}</span></div>
+      {!data.available && data.reason && <p className="text-xs mt-2 text-muted-foreground">{data.reason}. You can still order for a later pickup window.</p>}
     </div>
   );
 }

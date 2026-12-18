@@ -13,6 +13,7 @@ import doordashRouter from "./doordash";
 import payRouter from "./pay";
 import storageRouter from "./storage";
 import availabilityAlertsRouter from "./availability-alerts";
+import kitchenAlertsRouter from "./kitchen-alerts";
 import marketplaceRouter from "./marketplace";
 import mobileSmsRouter from "./mobile-sms";
 import chefPreregistrationsRouter from "./chef-preregistrations";
@@ -34,6 +35,7 @@ router.use(doordashRouter);
 router.use(payRouter);
 router.use(storageRouter);
 router.use(availabilityAlertsRouter);
+router.use(kitchenAlertsRouter);
 
 router.use(fssaiRouter);
 router.use(chefPreregistrationsRouter);

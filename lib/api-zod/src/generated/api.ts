@@ -1305,6 +1305,37 @@ export const UpdateFssaiLicenseResponse = zod.object({
 })
 
 
+export const ListKitchenAlertsResponseItem = zod.object({
+  "id": zod.int(),
+  "chefId": zod.int(),
+  "active": zod.boolean(),
+  "notifiedAt": zod.string().nullable()
+})
+export const ListKitchenAlertsResponse = zod.array(ListKitchenAlertsResponseItem)
+
+
+
+
+
+export const SubscribeKitchenAlertBody = zod.object({
+  "chefId": zod.int().min(1)
+})
+
+export const SubscribeKitchenAlertResponse = zod.object({
+  "id": zod.int(),
+  "chefId": zod.int(),
+  "active": zod.boolean(),
+  "notifiedAt": zod.string().nullable()
+})
+
+
+export const CancelKitchenAlertParams = zod.object({
+  "chefId": zod.coerce.number().int()
+})
+
+export const CancelKitchenAlertResponse = zod.void()
+
+
 export const ListAvailabilityAlertsResponseItem = zod.object({
   "id": zod.int(),
   "area": zod.string(),

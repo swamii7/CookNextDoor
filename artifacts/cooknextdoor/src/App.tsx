@@ -97,8 +97,9 @@ const clerkAppearance = {
     identityPreviewEditButton: "text-[#B4532A]",
     formFieldSuccessText: "text-[#2B211C]",
     alertText: "text-[#2B211C]",
-    logoBox: "justify-center",
-    logoImage: "h-24 w-auto object-contain",
+    // Clerk gives the logo box a fixed small height; let it grow so the logo can't overlap the title.
+    logoBox: "justify-center !h-auto mb-2",
+    logoImage: "!h-20 w-auto object-contain",
     socialButtonsBlockButton:
       "bg-white border border-[#E6DEC9] hover:bg-[#FAF6EC]",
     formButtonPrimary:

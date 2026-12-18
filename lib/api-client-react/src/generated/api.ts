@@ -60,6 +60,8 @@ import type {
   GeoResult,
   GetTestAnalyticsParams,
   HealthStatus,
+  KitchenAlert,
+  KitchenAlertInput,
   KitchenPublic,
   KitchenSettings,
   ListAdminReviewsParams,
@@ -2688,9 +2690,6 @@ export const getPlaceTestOrderUrl = () => {
   return `/api/market/test-orders`
 }
 
-/**
- * @summary Place a pickup order payable in cash directly to the cook
- */
 export const placeTestOrder = async (testOrderInput: TestOrderInput, options?: Parameters<typeof customFetch>[1]): Promise<TestOrder> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
@@ -2754,10 +2753,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PlaceTestOrderMutationError = ErrorType<unknown>
     export type PlaceTestOrderMutationVariables = {data: BodyType<TestOrderInput>}
 
-    /**
- * @summary Place a pickup order payable in cash directly to the cook
- */
-export const usePlaceTestOrder = <TError = ErrorType<unknown>,
+    export const usePlaceTestOrder = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeTestOrder>>, TError,PlaceTestOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof placeTestOrder>>,
@@ -4494,6 +4490,251 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getUpdateFssaiLicenseMutationOptions(options), queryClient);
+    }
+
+export const getListKitchenAlertsUrl = () => {
+
+
+
+
+  return `/api/kitchen-alerts`
+}
+
+export const listKitchenAlerts = async ( options?: Parameters<typeof customFetch>[1]): Promise<KitchenAlert[]> => {
+
+  return customFetch<KitchenAlert[]>(getListKitchenAlertsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListKitchenAlertsQueryKey = () => {
+    return [
+    `/api/kitchen-alerts`
+    ] as const;
+    }
+
+
+export const getListKitchenAlertsQueryOptions = <TData = Awaited<ReturnType<typeof listKitchenAlerts>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListKitchenAlertsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listKitchenAlerts>>> = ({ signal }) => listKitchenAlerts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListKitchenAlertsQueryResult = NonNullable<Awaited<ReturnType<typeof listKitchenAlerts>>>
+export type ListKitchenAlertsQueryError = ErrorType<unknown>
+
+
+export function useListKitchenAlerts<TData = Awaited<ReturnType<typeof listKitchenAlerts>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listKitchenAlerts>>,
+          TError,
+          Awaited<ReturnType<typeof listKitchenAlerts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListKitchenAlerts<TData = Awaited<ReturnType<typeof listKitchenAlerts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listKitchenAlerts>>,
+          TError,
+          Awaited<ReturnType<typeof listKitchenAlerts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListKitchenAlerts<TData = Awaited<ReturnType<typeof listKitchenAlerts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListKitchenAlerts<TData = Awaited<ReturnType<typeof listKitchenAlerts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listKitchenAlerts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListKitchenAlertsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubscribeKitchenAlertUrl = () => {
+
+
+
+
+  return `/api/kitchen-alerts`
+}
+
+export const subscribeKitchenAlert = async (kitchenAlertInput: KitchenAlertInput, options?: Parameters<typeof customFetch>[1]): Promise<KitchenAlert> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<KitchenAlert>(getSubscribeKitchenAlertUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(kitchenAlertInput)
+  }
+);}
+
+
+
+
+
+export const getSubscribeKitchenAlertMutationKey = () => ['subscribeKitchenAlert'] as const;
+
+export const getSubscribeKitchenAlertMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeKitchenAlert>>, TError,SubscribeKitchenAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof subscribeKitchenAlert>>, TError,SubscribeKitchenAlertMutationVariables, TContext> => {
+
+const mutationKey = getSubscribeKitchenAlertMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof subscribeKitchenAlert>>, SubscribeKitchenAlertMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  subscribeKitchenAlert(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubscribeKitchenAlertMutationResult = NonNullable<Awaited<ReturnType<typeof subscribeKitchenAlert>>>
+    export type SubscribeKitchenAlertMutationBody = BodyType<KitchenAlertInput>
+    export type SubscribeKitchenAlertMutationError = ErrorType<unknown>
+    export type SubscribeKitchenAlertMutationVariables = {data: BodyType<KitchenAlertInput>}
+
+    export const useSubscribeKitchenAlert = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeKitchenAlert>>, TError,SubscribeKitchenAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof subscribeKitchenAlert>>,
+        TError,
+        SubscribeKitchenAlertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubscribeKitchenAlertMutationOptions(options), queryClient);
+    }
+
+export const getCancelKitchenAlertUrl = (chefId: number,) => {
+
+
+
+
+  return `/api/kitchen-alerts/${chefId}`
+}
+
+export const cancelKitchenAlert = async (chefId: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getCancelKitchenAlertUrl(chefId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelKitchenAlertMutationKey = () => ['cancelKitchenAlert'] as const;
+
+export const getCancelKitchenAlertMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelKitchenAlert>>, TError,CancelKitchenAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelKitchenAlert>>, TError,CancelKitchenAlertMutationVariables, TContext> => {
+
+const mutationKey = getCancelKitchenAlertMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelKitchenAlert>>, CancelKitchenAlertMutationVariables> = (props) => {
+          const {chefId} = props ?? {};
+
+          return  cancelKitchenAlert(chefId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelKitchenAlertMutationResult = NonNullable<Awaited<ReturnType<typeof cancelKitchenAlert>>>
+
+    export type CancelKitchenAlertMutationError = ErrorType<unknown>
+    export type CancelKitchenAlertMutationVariables = {chefId: number}
+
+    export const useCancelKitchenAlert = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelKitchenAlert>>, TError,CancelKitchenAlertMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelKitchenAlert>>,
+        TError,
+        CancelKitchenAlertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelKitchenAlertMutationOptions(options), queryClient);
     }
 
 export const getListAvailabilityAlertsUrl = () => {

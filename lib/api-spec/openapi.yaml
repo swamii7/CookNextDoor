@@ -249,6 +249,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FssaiLicense"
+  /kitchen-alerts:
+    get:
+      operationId: listKitchenAlerts
+      tags: [notifications]
+      responses:
+        "200":
+          description: Your "notify me when this kitchen opens" alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KitchenAlert"
+    post:
+      operationId: subscribeKitchenAlert
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KitchenAlertInput"
+      responses:
+        "200":
+          description: Alert saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KitchenAlert"
+  /kitchen-alerts/{chefId}:
+    delete:
+      operationId: cancelKitchenAlert
+      tags: [notifications]
+      parameters:
+        - name: chefId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Alert cancelled
   /availability-alerts:
     get:
       operationId: listAvailabilityAlerts
@@ -1426,6 +1468,25 @@ components:
           items:
             $ref: "#/components/schemas/Dish"
 
+    KitchenAlertInput:
+      type: object
+      required: [chefId]
+      properties:
+        chefId:
+          type: integer
+          minimum: 1
+    KitchenAlert:
+      type: object
+      required: [id, chefId, active, notifiedAt]
+      properties:
+        id:
+          type: integer
+        chefId:
+          type: integer
+        active:
+          type: boolean
+        notifiedAt:
+          type: ["string", "null"]
     AvailabilityAlertInput:
       type: object
       required: [area, lat, lng]

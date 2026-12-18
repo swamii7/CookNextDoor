@@ -217,9 +217,11 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
             </View>
             {dishes.data ? (() => {
               const dishTotal = kitchens.reduce((n, k) => n + k.inStock, 0);
+              const nearbyTotal = new Set(nearby.map((d) => d.chefId)).size;
+              const notTaking = Math.max(0, nearbyTotal - kitchens.length);
               return <View style={{ marginBottom: 10 }} testID="text-available-counts"><P muted bold size={12}>
-                {kitchens.length} {kitchens.length === 1 ? 'kitchen' : 'kitchens'} available · {dishTotal} {dishTotal === 1 ? 'dish' : 'dishes'} available
-              </P></View>;
+                {kitchens.length} {kitchens.length === 1 ? 'kitchen' : 'kitchens'} taking orders (of {nearbyTotal} nearby within {RADIUS_KM} km) · {dishTotal} {dishTotal === 1 ? 'dish' : 'dishes'} you can order
+              </P>{notTaking > 0 ? <P muted size={12}>{notTaking} nearby {notTaking === 1 ? "kitchen isn't" : "kitchens aren't"} listed (no pickup hours set, paused, or not matching your filters).</P> : null}</View>;
             })() : null}
             {open ? (
               <View style={[st.panel, { borderColor: c.border, backgroundColor: c.card }]}>

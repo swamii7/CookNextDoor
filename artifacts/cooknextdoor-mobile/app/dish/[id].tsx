@@ -22,6 +22,7 @@ import { useKitchenOrdering } from '@/hooks/useKitchenOrdering';
 import { DishStepper, useAddDish } from '@/components/DishStepper';
 import { CartBar, CART_BAR_SPACE } from '@/components/CartBar';
 import { ReviewsSection } from '@/components/ReviewsSection';
+import { KitchenClosedActions } from '@/components/KitchenClosedActions';
 
 export default function DishScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -85,11 +86,14 @@ export default function DishScreen() {
             </Text>
           </View>
           <View style={styles.metaRow}>
-            <Feather name="star" size={14} color={colors.accent} />
-            <Text style={[styles.metaText, { color: colors.foreground }]}>
-              {dish.ratingCount > 0 ? `${dish.rating.toFixed(1)} (${dish.ratingCount})` : 'Be the first to rate this dish'}
-            </Text>
-            <Text style={[styles.metaDot, { color: colors.mutedForeground }]}>·</Text>
+            {/* With no ratings yet, "Be the first to rate" appears once, in the reviews section. */}
+            {dish.ratingCount > 0 ? (
+              <>
+                <Feather name="star" size={14} color={colors.accent} />
+                <Text style={[styles.metaText, { color: colors.foreground }]}>{`${dish.rating.toFixed(1)} (${dish.ratingCount})`}</Text>
+                <Text style={[styles.metaDot, { color: colors.mutedForeground }]}>·</Text>
+              </>
+            ) : null}
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
               {dish.cuisine}
             </Text>
@@ -137,7 +141,7 @@ export default function DishScreen() {
           {(dish.portionSize || dish.preparationMinutes || dish.ingredients) ? (
             <View style={{ marginBottom: 12, gap: 4 }}>
               {dish.portionSize ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Portion: {dish.portionSize}</Text> : null}
-              {dish.preparationMinutes ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Preparation: about {dish.preparationMinutes} min</Text> : null}
+              {dish.preparationMinutes ? <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Preparation: about {dish.preparationMinutes} min{ordering.blocked ? ', once the kitchen takes orders' : ''}</Text> : null}
               <Text style={{ color: colors.foreground, fontFamily: 'Inter_500Medium' }}>Pickup: available · Delivery: not available</Text>
               {dish.ingredients ? <Text style={{ color: colors.mutedForeground, fontFamily: 'Inter_400Regular' }}>Ingredients: {dish.ingredients}</Text> : null}
             </View>
@@ -173,11 +177,13 @@ export default function DishScreen() {
           <Text
             style={[
               styles.availability,
-              { color: soldOut ? colors.destructive : colors.success },
+              { color: soldOut || ordering.blocked ? colors.destructive : colors.success },
             ]}
           >
             {soldOut
               ? 'Sold out today'
+              : ordering.blocked
+              ? `${dish.quantityAvailable} portions listed · not orderable until the kitchen starts taking orders`
               : `${dish.quantityAvailable} portions left · Ready ${dish.readyTime}`}
           </Text>
         </View>
@@ -196,7 +202,12 @@ export default function DishScreen() {
           },
         ]}
       >
-        {inCart > 0 ? (
+        {ordering.blocked && inCart === 0 ? (
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.destructive, marginBottom: 8 }} testID="text-ordering-blocked">{ordering.reason}</Text>
+            <KitchenClosedActions chefId={dish.chefId} row />
+          </View>
+        ) : inCart > 0 ? (
           <>
             <View style={{ flex: 1 }}>
               <Text style={[styles.addText, { color: colors.foreground }]}>In your cart</Text>

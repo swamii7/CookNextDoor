@@ -1,5 +1,5 @@
 import { KitchenSkeleton } from "@/components/skeletons";
-import { KitchenAvailability } from "@/components/market/kitchen-availability";
+import { KitchenAvailability, useKitchenOrdering } from "@/components/market/kitchen-availability";
 import { priceOf } from "@/lib/money";
 import { useEffect, useRef, useState } from "react";
 import { FoodPreferenceFilter, FoodTypeBadge } from "@/components/food-preference-filter";
@@ -21,6 +21,7 @@ export default function ChefProfilePage() {
   const { id } = useParams<{ id: string }>();
   const chefId = parseInt(id || "0", 10);
   const { data: chef, isLoading } = useGetChef(chefId, { query: { enabled: !!chefId, queryKey: getGetChefQueryKey(chefId), staleTime: 0, refetchInterval: 30_000 } });
+  const ordering = useKitchenOrdering(chefId);
 
   if (isLoading) return <CustomerLayout active="home" width="wide"><KitchenSkeleton /></CustomerLayout>;
   if (!chef) return <CustomerLayout active="home"><div className="p-10 text-center"><p className="font-serif text-2xl font-bold mb-2">Kitchen not found</p><p className="text-muted-foreground mb-4">It may have closed or the link is out of date.</p><button onClick={() => window.history.back()} className="px-4 py-2 rounded-full bg-primary text-primary-foreground font-bold text-sm">Go back</button></div></CustomerLayout>;
@@ -45,9 +46,8 @@ export default function ChefProfilePage() {
             ) : (
               <div className="w-20 h-20 rounded-full border-4 border-background bg-secondary text-primary grid place-items-center"><ChefHat aria-hidden="true" className="w-8 h-8" /></div>
             )}
-            <div className="mb-2">
-              <StarRating value={chef.rating} count={chef.ratingCount} size={16} />
-            </div>
+            {/* With no ratings yet, the reviews section below carries the "Be the first to rate" line once. */}
+            {chef.ratingCount > 0 && <div className="mb-2"><StarRating value={chef.rating} count={chef.ratingCount} size={16} /></div>}
           </div>
           
           <div className="mb-4">
@@ -60,7 +60,11 @@ export default function ChefProfilePage() {
 
           <div className="flex gap-4 mb-6 text-sm text-muted-foreground">
             <div className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {chef.pickupArea}</div>
-            <div className="flex items-center gap-1"><Clock className="w-4 h-4"/> ~{chef.avgPrepMinutes}m prep</div>
+            {chef.avgPrepMinutes > 0 && (
+              <div className="flex items-center gap-1" data-testid="text-kitchen-prep"><Clock className="w-4 h-4" aria-hidden="true" />
+                {ordering.blocked ? `~${chef.avgPrepMinutes} min prep once ordering opens` : `~${chef.avgPrepMinutes} min prep`}
+              </div>
+            )}
           </div>
 
           <div className="mb-5 max-w-xl"><KitchenAvailability chefId={chef.id} /></div>
@@ -169,6 +173,8 @@ function KitchenMenu({ dishes, foodFilter, setFoodFilter }: { dishes: Dish[]; fo
 function MenuDishRow({ dish }: { dish: Dish }) {
   const [, navigate] = useLocation();
   const soldOut = dish.quantityAvailable <= 0;
+  // While the kitchen isn't taking orders, listed portions aren't orderable; say so instead of "N left".
+  const { blocked } = useKitchenOrdering(dish.chefId);
   return (
     <li className="md:border-b md:border-cnd-line">
       <div role="link" tabIndex={0} onClick={() => navigate(`/dish/${dish.id}`)} onKeyDown={(e) => { if (e.key === "Enter") navigate(`/dish/${dish.id}`); }}
@@ -178,8 +184,8 @@ function MenuDishRow({ dish }: { dish: Dish }) {
           <h4 className="font-bold text-base leading-snug group-hover:underline break-words">{dish.name}</h4>
           <div className="flex items-center gap-2 text-sm mt-0.5">
             <span className="font-bold">{priceOf(dish, dish.price)}</span>
-            <span className={`text-xs ${soldOut ? "text-destructive font-semibold" : dish.quantityAvailable <= 5 ? "text-primary font-semibold" : "text-muted-foreground"}`}>
-              {soldOut ? "Sold out" : `${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? "portion" : "portions"} left`}
+            <span className={`text-xs ${soldOut ? "text-destructive font-semibold" : blocked ? "text-muted-foreground" : dish.quantityAvailable <= 5 ? "text-primary font-semibold" : "text-muted-foreground"}`} data-testid={`text-menu-stock-${dish.id}`}>
+              {soldOut ? "Sold out" : blocked ? `${dish.quantityAvailable} listed · not orderable yet` : `${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? "portion" : "portions"} left`}
             </span>
           </div>
           {dish.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{dish.description}</p>}
@@ -189,7 +195,8 @@ function MenuDishRow({ dish }: { dish: Dish }) {
           <div className="w-28 h-24 rounded-xl overflow-hidden bg-muted">
             {dish.image ? <img src={getImageUrl(dish.image)} alt={dish.name} loading="lazy" className="w-full h-full object-cover" /> : <div className="w-full h-full grid place-items-center bg-cnd-pistachio"><ChefHat aria-hidden="true" className="w-8 h-8 text-cnd-olive" /></div>}
           </div>
-          <DishStepper dish={dish} size="sm" className="-mt-4 relative" />
+          {/* The kitchen-level notice explains why; no wide label overlapping the photo. */}
+          {blocked ? null : <DishStepper dish={dish} size="sm" className="-mt-4 relative" />}
         </div>
       </div>
     </li>

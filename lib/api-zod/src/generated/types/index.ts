@@ -72,6 +72,8 @@ export * from './fssaiLicenseInput';
 export * from './geoResult';
 export * from './getTestAnalyticsParams';
 export * from './healthStatus';
+export * from './kitchenAlert';
+export * from './kitchenAlertInput';
 export * from './kitchenPublic';
 export * from './kitchenSettings';
 export * from './listAdminReviewsParams';

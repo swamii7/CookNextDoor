@@ -14,6 +14,7 @@ import { NotificationPopupPreference } from "@/components/notification-popups";
 
 const ICONS: Record<string, typeof Bell> = {
   chef_available: ChefHat,
+  kitchen_open: ChefHat,
   new_order: ChefHat,
   order_ready: PartyPopper,
   order_declined: XCircle,

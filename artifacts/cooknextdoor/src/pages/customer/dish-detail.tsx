@@ -15,6 +15,7 @@ import { useParams, Link } from "wouter";
 import { useState } from "react";
 import { DishStepper } from "@/components/market/dish-stepper";
 import { CartSummaryBar } from "@/components/discovery/quick-access";
+import { KitchenClosedActions } from "@/components/market/kitchen-closed-actions";
 import { Minus, Plus, Leaf, Info, Clock, Scale, AlertTriangle, Truck } from "lucide-react";
 
 export default function DishDetailPage() {
@@ -73,7 +74,8 @@ export default function DishDetailPage() {
             <div className="flex items-center gap-3"><div className="font-serif font-bold text-xl md:text-3xl text-primary">{priceOf(dish, dish.price)}</div><FavoriteButton dishId={dish.id} /></div>
           </div>
           
-          <div className="mb-3"><StarRating value={dish.rating} count={dish.ratingCount} subject="dish" /></div>
+          {/* With no ratings yet, "Be the first to rate" appears once, in the reviews section. */}
+          {dish.ratingCount > 0 && <div className="mb-3"><StarRating value={dish.rating} count={dish.ratingCount} subject="dish" /></div>}
           <div className="flex gap-2 mb-4">
             <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider">{dish.cuisine}</span>
             {dish.isVegan && <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider flex items-center gap-1"><Leaf className="w-3 h-3"/> Vegan</span>}
@@ -84,7 +86,7 @@ export default function DishDetailPage() {
             {dish.description}
           </p>
 
-          <div className="mb-4"><KitchenAvailability chefId={dish.chefId} /></div>
+          <div className="mb-4"><KitchenAvailability chefId={dish.chefId} actions={false} /></div>
           <Link href={`/chef/${dish.chefId}`} className="flex items-center gap-3 p-3 bg-muted rounded-xl mb-6 hover:bg-muted/80 transition-colors">
             <ChefAvatar src={dish.chefAvatar} name={dish.chefName} className="w-12 h-12" textClass="text-sm" />
             <div className="flex-1">
@@ -104,7 +106,9 @@ export default function DishDetailPage() {
               <Info className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div>
                 <div className="font-semibold text-sm">Availability</div>
-                <div className="text-sm text-muted-foreground">{dish.availabilityText} • {dish.quantityAvailable} portions left</div>
+                <div className="text-sm text-muted-foreground">{ordering.blocked && !soldOut
+                  ? `${dish.quantityAvailable} portions listed · not orderable until the kitchen starts taking orders`
+                  : `${dish.availabilityText} • ${dish.quantityAvailable} portions left`}</div>
               </div>
             </div>
             
@@ -112,7 +116,7 @@ export default function DishDetailPage() {
               <Clock className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div>
                 <div className="font-semibold text-sm">Preparation time</div>
-                <div className="text-sm text-muted-foreground" data-testid="text-prep-minutes">{dish.preparationMinutes != null ? `About ${dish.preparationMinutes} min` : "Not provided"}</div>
+                <div className="text-sm text-muted-foreground" data-testid="text-prep-minutes">{dish.preparationMinutes != null ? `About ${dish.preparationMinutes} min${ordering.blocked ? ", once the kitchen takes orders" : ""}` : "Not provided"}</div>
               </div>
             </div>
 
@@ -150,7 +154,10 @@ export default function DishDetailPage() {
       
       <div className="sticky bottom-[76px] md:bottom-6 z-20 mx-3 md:mx-5 mb-4 bg-card border border-border rounded-2xl p-4 md:p-5 shadow-[0_10px_40px_rgba(43,33,28,0.12)]">
         {items.length > 0 && <div className="mb-3"><CartSummaryBar variant="inline" /></div>}
-        {cartItem ? (
+        {ordering.blocked && !cartItem ? (
+          // The kitchen card above already says why; here only the next steps.
+          <KitchenClosedActions chefId={dish.chefId} compact />
+        ) : cartItem ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -186,7 +193,6 @@ export default function DishDetailPage() {
           </PrimaryButton>
         </div>
         )}
-        {ordering.reason && <p className="text-xs text-destructive mt-2" data-testid="text-ordering-blocked">{ordering.reason}</p>}
       </div>
     </CustomerLayout>
   );

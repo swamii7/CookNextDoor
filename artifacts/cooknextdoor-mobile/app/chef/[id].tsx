@@ -18,7 +18,8 @@ import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { DishCategory, getGetKitchenAvailabilityQueryKey, useGetChef, useGetKitchenAvailability, type Dish } from '@workspace/api-client-react';
-import { acceptsOrders } from '@/hooks/useKitchenOrdering';
+import { acceptsOrders, useKitchenOrdering } from '@/hooks/useKitchenOrdering';
+import { KitchenClosedActions } from '@/components/KitchenClosedActions';
 import { TiffinPlansSection } from '@/components/Tiffin';
 import { useCart } from '@/context/CartContext';
 import { DishStepper } from '@/components/DishStepper';
@@ -135,7 +136,7 @@ export default function ChefScreen() {
                 {chef.ratingCount > 0 ? chef.rating.toFixed(1) : 'New'}
               </Text>
               <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
-                {chef.ratingCount > 0 ? `${chef.ratingCount} ratings` : 'Be the first to rate this kitchen'}
+                {chef.ratingCount > 0 ? `${chef.ratingCount} ratings` : 'No ratings yet'}
               </Text>
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
@@ -236,6 +237,8 @@ export default function ChefScreen() {
 function MenuDishRow({ dish }: { dish: Dish }) {
   const colors = useColors();
   const soldOut = dish.quantityAvailable <= 0;
+  // While the kitchen isn't taking orders, listed portions aren't orderable; say so instead of "N left".
+  const { blocked } = useKitchenOrdering(dish.chefId);
   return (
     <Pressable onPress={() => router.push(`/dish/${dish.id}`)} testID={`menu-dish-${dish.id}`}
       style={({ pressed }) => [styles.dishRow, { borderBottomColor: colors.border, opacity: pressed ? 0.9 : 1 }]}>
@@ -247,7 +250,7 @@ function MenuDishRow({ dish }: { dish: Dish }) {
         <Text style={[styles.dishName, { color: colors.foreground }]} numberOfLines={2}>{dish.name}</Text>
         <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.mutedForeground }}>
           <Text style={[styles.dishPrice, { color: colors.foreground }]}>{inr(dish.price)}</Text>
-          <Text style={{ color: soldOut ? colors.destructive : colors.mutedForeground }}>{soldOut ? '  ·  Sold out' : `  ·  ${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? 'portion' : 'portions'} left`}</Text>
+          <Text style={{ color: soldOut ? colors.destructive : colors.mutedForeground }}>{soldOut ? '  ·  Sold out' : blocked ? `  ·  ${dish.quantityAvailable} listed · not orderable yet` : `  ·  ${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? 'portion' : 'portions'} left`}</Text>
         </Text>
         {dish.description ? <Text style={[styles.dishMeta, { color: colors.mutedForeground }]} numberOfLines={2}>{dish.description}</Text> : null}
         {dish.allergens.length > 0 ? (
@@ -256,7 +259,8 @@ function MenuDishRow({ dish }: { dish: Dish }) {
       </View>
       <View style={{ width: 108, alignItems: 'center' }}>
         <Image source={{ uri: resolveAssetUrl(dish.image) }} style={styles.dishImage} contentFit="cover" />
-        <View style={{ marginTop: -16 }}><DishStepper dish={dish} size="sm" /></View>
+        {/* The kitchen notice above explains why; no wide label over the photo. */}
+        {blocked ? null : <View style={{ marginTop: -16 }}><DishStepper dish={dish} size="sm" /></View>}
       </View>
     </Pressable>
   );
@@ -283,6 +287,12 @@ function KitchenHours({ chefId }: { chefId: number }) {
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 14, color: tone }}>{title}</Text>
         <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.foreground, marginTop: 2 }} testID="kitchen-hours-detail">{detail}</Text>
+        {!open ? (
+          <>
+            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: colors.mutedForeground, marginTop: 4 }}>You can browse the menu, but dishes can't be ordered until the kitchen opens.</Text>
+            <KitchenClosedActions chefId={chefId} />
+          </>
+        ) : null}
       </View>
     </View>
   );

@@ -333,6 +333,19 @@ export interface ChefDetail {
   dishes: Dish[];
 }
 
+export interface KitchenAlertInput {
+  /** @minimum 1 */
+  chefId: number;
+}
+
+export interface KitchenAlert {
+  id: number;
+  chefId: number;
+  active: boolean;
+  /** @nullable */
+  notifiedAt: string | null;
+}
+
 export interface AvailabilityAlertInput {
   /**
      * @minLength 1
@@ -1282,12 +1295,11 @@ export type TestOrderInputPaymentPreference = typeof TestOrderInputPaymentPrefer
 
 export const TestOrderInputPaymentPreference = {
   cash: 'cash',
+  upi: 'upi',
 } as const;
 
 export interface TestOrderInput {
-  /** Must be true. Older clients that promised no payment cannot submit a real order. */
-  cashAtPickupConfirmed: boolean;
-  paymentPreference: TestOrderInputPaymentPreference;
+  paymentPreference?: TestOrderInputPaymentPreference;
   requestKey: string;
   chefId: number;
   items: TestOrderItemInput[];
