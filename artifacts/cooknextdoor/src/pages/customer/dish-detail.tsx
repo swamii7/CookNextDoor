@@ -23,7 +23,7 @@ export default function DishDetailPage() {
   const dishId = parseInt(id || "0", 10);
   const { data: dish, isLoading } = useGetDish(dishId, { query: { enabled: !!dishId, queryKey: getGetDishQueryKey(dishId) } });
   
-  const { addItem, items } = useCart();
+  const { addItem, items, removeItem } = useCart();
   const cartItem = items.find(i => i.dishId === dishId);
   const [quantity, setQuantity] = useState(1);
   const ordering = useKitchenOrdering(dish?.chefId ?? 0);
@@ -124,7 +124,7 @@ export default function DishDetailPage() {
               <Truck className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div>
                 <div className="font-semibold text-sm">Pickup / delivery</div>
-                <div className="text-sm text-muted-foreground" data-testid="text-collection-options">Pickup: available · Delivery: not available</div>
+                <div className="text-sm text-muted-foreground" data-testid="text-collection-options">Pickup only · No delivery</div>
               </div>
             </div>
 
@@ -153,16 +153,24 @@ export default function DishDetailPage() {
       </div>
       
       <div className="sticky bottom-[76px] md:bottom-6 z-20 mx-3 md:mx-5 mb-4 bg-card border border-border rounded-2xl p-4 md:p-5 shadow-[0_10px_40px_rgba(43,33,28,0.12)]">
-        {items.length > 0 && <div className="mb-3"><CartSummaryBar variant="inline" /></div>}
-        {ordering.blocked && !cartItem ? (
-          // The kitchen card above already says why; here only the next steps.
-          <KitchenClosedActions chefId={dish.chefId} compact />
+        {items.length > 0 && !(ordering.blocked && cartItem) && <div className="mb-3"><CartSummaryBar variant="inline" /></div>}
+        {ordering.blocked ? (
+          <>
+            {cartItem && (
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 text-sm font-semibold">
+                <Link href="/cart" className="underline underline-offset-4">{cartItem.quantity} in your cart</Link>
+                <button type="button" onClick={() => removeItem(dish.id)} data-testid="remove-closed-dish"
+                  className="min-h-11 text-destructive underline underline-offset-4">Remove from cart</button>
+              </div>
+            )}
+            <KitchenClosedActions chefId={dish.chefId} compact />
+          </>
         ) : cartItem ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-sm font-bold">In your cart</div>
-                <div className="text-xs text-muted-foreground">{dish.quantityAvailable} {dish.quantityAvailable === 1 ? "portion" : "portions"} available</div>
+                <div className="text-xs text-muted-foreground">{ordering.checking ? "Checking kitchen…" : `${dish.quantityAvailable} ${dish.quantityAvailable === 1 ? "portion" : "portions"} available`}</div>
               </div>
               <DishStepper dish={dish} />
             </div>
@@ -189,7 +197,7 @@ export default function DishDetailPage() {
             </button>
           </div>
           <PrimaryButton onClick={handleAddToCart} disabled={cannotAdd} className="flex-1 py-4 text-base" data-testid="button-add-to-cart">
-            {ordering.blocked ? "Kitchen not taking orders" : soldOut ? "Sold out" : ordering.checking ? "Checking kitchen…" : `Add ${quantity} to Cart · ${priceOf(dish, dish.price * quantity)}`}
+            {soldOut ? "Sold out" : ordering.checking ? "Checking kitchen…" : `Add ${quantity} to Cart · ${priceOf(dish, dish.price * quantity)}`}
           </PrimaryButton>
         </div>
         )}

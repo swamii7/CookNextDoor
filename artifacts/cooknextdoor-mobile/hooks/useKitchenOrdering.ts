@@ -7,8 +7,8 @@ export function acceptsOrders(k: KitchenPublic) {
 
 /** Whether dishes from this kitchen may be added to the cart. Blocks while the status loads and when the
  * kitchen isn't taking orders; a failed status check doesn't block (checkout re-checks the schedule). */
-export function useKitchenOrdering(chefId: number) {
-  const q = useGetKitchenAvailability(chefId, { query: { queryKey: getGetKitchenAvailabilityQueryKey(chefId), enabled: chefId > 0, staleTime: 60_000 } });
+export function useKitchenOrdering(chefId: number, { refresh = false } = {}) {
+  const q = useGetKitchenAvailability(chefId, { query: { queryKey: getGetKitchenAvailabilityQueryKey(chefId), enabled: chefId > 0, staleTime: 60_000, refetchInterval: refresh ? 60_000 : false } });
   const blocked = q.data ? !acceptsOrders(q.data) : false;
   return {
     checking: q.isLoading,

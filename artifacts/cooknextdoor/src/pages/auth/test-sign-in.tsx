@@ -5,12 +5,12 @@ import { useAuth, useLocalTestLogin } from "@/lib/auth";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-function Shell({ children }: { children: React.ReactNode }) {
+export function AuthPage({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background px-4 py-10">
       <div aria-hidden className="pointer-events-none absolute -top-40 -right-32 h-[420px] w-[420px] rounded-full bg-cnd-pistachio/70" />
       <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-40 h-[460px] w-[460px] rounded-full bg-cnd-gold/25" />
-      <div className="relative w-full max-w-[420px]">{children}</div>
+      <div className="relative w-full max-w-[420px]"><Brand />{children}</div>
     </div>
   );
 }
@@ -69,8 +69,7 @@ export function TestSignInPage() {
   };
 
   return (
-    <Shell>
-      <Brand />
+    <AuthPage>
       <div className="rounded-2xl border border-cnd-line bg-cnd-surface p-6 shadow-[0_18px_50px_rgba(42,36,32,0.12)] sm:p-7">
         <TestBadge />
         <h1 className="font-serif text-[26px] font-semibold leading-tight">Welcome back to the table</h1>
@@ -137,14 +136,13 @@ export function TestSignInPage() {
       <p className="mt-5 text-center text-[13px] text-muted-foreground">
         <Link href="/" className="font-semibold text-primary" data-testid="link-browse">Keep browsing without signing in</Link>
       </p>
-    </Shell>
+    </AuthPage>
   );
 }
 
 export function TestSignUpPage() {
   return (
-    <Shell>
-      <Brand />
+    <AuthPage>
       <div className="rounded-2xl border border-cnd-line bg-cnd-surface p-6 sm:p-7">
         <TestBadge />
         <h1 className="font-serif text-[24px] font-semibold">New accounts are paused</h1>
@@ -153,14 +151,13 @@ export function TestSignUpPage() {
           Go to test sign-in
         </Link>
       </div>
-    </Shell>
+    </AuthPage>
   );
 }
 
 export function AuthUnavailablePage() {
   return (
-    <Shell>
-      <Brand />
+    <AuthPage>
       <div role="status" className="rounded-2xl border border-cnd-line bg-cnd-surface p-6 text-center sm:p-7" data-testid="status-auth-unavailable">
         <h1 className="font-serif text-[24px] font-semibold">Sign-in is unavailable</h1>
         <p className="mt-2 text-[14px] text-muted-foreground">This build isn't connected to an account service, so nobody can sign in right now. You can still browse dishes and kitchens.</p>
@@ -168,6 +165,6 @@ export function AuthUnavailablePage() {
           Browse today's menus
         </Link>
       </div>
-    </Shell>
+    </AuthPage>
   );
 }

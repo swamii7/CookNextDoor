@@ -13,7 +13,7 @@ import {
 } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp, useClerk, useAuth } from "@clerk/react";
 import { AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade, useAuth as useFacadeAuth } from "@/lib/auth";
-import { TestSignInPage, TestSignUpPage, AuthUnavailablePage } from "@/pages/auth/test-sign-in";
+import { AuthPage, TestSignInPage, TestSignUpPage, AuthUnavailablePage } from "@/pages/auth/test-sign-in";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
@@ -140,30 +140,32 @@ const queryClient = new QueryClient({
   },
 });
 
+// AuthPage reserves its own space for branding above the form, independent of Clerk's header height.
+const pageAppearance = { options: { logoPlacement: "none" as const } };
+
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
-      {/* path must be the full browser path — Clerk reads window.location.pathname directly */}
-      <div className="flex w-full max-w-[420px] flex-col items-center gap-5">
-        <SignIn
-          routing="path"
-          path={`${basePath}/sign-in`}
-          signUpUrl={`${basePath}/sign-up`}
-        />
-      </div>
-    </div>
+    <AuthPage>
+      <SignIn
+        appearance={pageAppearance}
+        routing="path"
+        path={`${basePath}/sign-in`}
+        signUpUrl={`${basePath}/sign-up`}
+      />
+    </AuthPage>
   );
 }
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-8">
+    <AuthPage>
       <SignUp
+        appearance={pageAppearance}
         routing="path"
         path={`${basePath}/sign-up`}
         signInUrl={`${basePath}/sign-in`}
       />
-    </div>
+    </AuthPage>
   );
 }
 
