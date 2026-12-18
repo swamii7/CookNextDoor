@@ -23,6 +23,8 @@ export interface CommunityPost {
   status: CommunityPostStatus;
   createdAt: string;
   isOwner: boolean;
+  /** Opaque, stable ID of the person who posted, for blocking. Not their account ID. */
+  posterId?: string;
   /** @nullable */
   readyAt?: Date | null;
   /** @nullable */

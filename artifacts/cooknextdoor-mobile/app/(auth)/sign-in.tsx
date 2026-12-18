@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import { AUTH_MODE } from '@/lib/auth';
+import { setGuest, useGuest } from '@/lib/guest';
 import { TestSignInScreen, AuthUnavailableScreen } from '@/components/TestSignIn';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -19,6 +20,7 @@ function ClerkPhoneSignInScreen() {
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
   const sending = useRef(false);
+  const guest = useGuest();
   const [busy, setBusy] = useState(false);
   const [digits, setDigits] = useState('');
   const [touched, setTouched] = useState(false);
@@ -111,6 +113,19 @@ function ClerkPhoneSignInScreen() {
           <Text style={[s.emailText, { color: c.heading }]}>Use email instead</Text>
         </Pressable>
 
+        <Pressable
+          disabled={busy}
+          style={s.browseBtn}
+          onPress={() => {
+            if (guest && router.canGoBack()) { router.back(); return; }
+            setGuest(true);
+            router.replace('/' as never);
+          }}
+          testID="browse-as-guest"
+        >
+          <Text style={[s.browseText, { color: c.primary }]}>{guest ? 'Not now' : 'Browse without signing in'}</Text>
+        </Pressable>
+
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -138,6 +153,8 @@ const s = StyleSheet.create({
   dividerText: { paddingHorizontal: 16, fontSize: 14, fontFamily: 'Inter_500Medium' },
   emailBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderWidth: 1.5 },
   emailText: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
+  browseBtn: { alignItems: 'center', justifyContent: 'center', height: 48, marginTop: 12 },
+  browseText: { fontSize: 15, fontFamily: 'Inter_600SemiBold' },
 });
 
 export default function PhoneSignInScreen() {

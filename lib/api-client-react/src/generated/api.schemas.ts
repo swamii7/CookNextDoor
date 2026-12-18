@@ -5,6 +5,38 @@
  * Cook Next Door API — hyperlocal home-chef marketplace
  * OpenAPI spec version: 0.1.0
  */
+export interface CommunityPostReport {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export interface OkResult {
+  ok: boolean;
+}
+
+export interface ReviewLoginCheck {
+  /** @maxLength 320 */
+  email: string;
+}
+
+export interface ReviewLoginCheckResult {
+  reviewer: boolean;
+}
+
+export interface ReviewLoginInput {
+  /** @maxLength 320 */
+  email: string;
+  /** @maxLength 64 */
+  code: string;
+}
+
+export interface ReviewLoginTicket {
+  ticket: string;
+}
+
 export type AppPushTokenInputApp = typeof AppPushTokenInputApp[keyof typeof AppPushTokenInputApp];
 
 
@@ -947,6 +979,8 @@ export interface CommunityPost {
   status: CommunityPostStatus;
   createdAt: string;
   isOwner: boolean;
+  /** Opaque, stable ID of the person who posted, for blocking. Not their account ID. */
+  posterId?: string;
   /** @nullable */
   readyAt?: string | null;
   /** @nullable */

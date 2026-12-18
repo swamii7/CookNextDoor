@@ -35,7 +35,7 @@ export default function TermsPage() {
       <p>Neighbours may share surplus food for free. If you post food, describe it honestly, state the pickup window and disclose allergens. Never share unsafe, expired or spoiled food. Recipients accept shared food at their own risk.</p>
 
       <h2>Acceptable use, ratings and reviews</h2>
-      <p>Do not post unlawful, false or abusive content, misuse the service, scrape data or interfere with its operation. Ratings and reviews must be honest and based on real orders you placed. We may remove content or suspend accounts that break these rules.</p>
+      <p>Do not post unlawful, false or abusive content, misuse the service, scrape data or interfere with its operation. Ratings and reviews must be honest and based on real orders you placed. We have zero tolerance for objectionable or abusive content or users. You can report a Community post or block its sharer in the app; we review reports within 24 hours and remove content or suspend accounts that break these rules.</p>
 
       <h2>Notifications</h2>
       <p>We send order updates and account notifications. You can turn off push notifications in your device settings.</p>

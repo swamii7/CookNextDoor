@@ -16,12 +16,14 @@ import availabilityAlertsRouter from "./availability-alerts";
 import kitchenAlertsRouter from "./kitchen-alerts";
 import marketplaceRouter from "./marketplace";
 import mobileSmsRouter from "./mobile-sms";
+import reviewLoginRouter from "./review-login";
 import chefPreregistrationsRouter from "./chef-preregistrations";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(mobileSmsRouter);
+router.use(reviewLoginRouter);
 router.use(marketplaceRouter);
 router.use(chefAuthRouter);
 router.use(dishesRouter);

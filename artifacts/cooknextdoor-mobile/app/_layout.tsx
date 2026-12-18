@@ -9,6 +9,7 @@ import { CartProvider } from '@/context/CartContext';
 import { ClerkLoaded, ClerkLoading, ClerkProvider, useAuth as useClerkAuth } from '@clerk/expo';
 import { usePush } from '@/lib/push';
 import { useMyProfile } from '@/hooks/useMyProfile';
+import { setGuest, useGuest } from '@/lib/guest';
 import { useAuth, AUTH_MODE, CLERK_PUBLISHABLE_KEY, ClerkAuthFacade, LocalAuthFacade, UnavailableAuthFacade } from '@/lib/auth';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setAuthTokenGetter, setBaseUrl, setRequestCredentials } from '@workspace/api-client-react';
@@ -77,8 +78,11 @@ function RootLayoutNav() {
   const loading = gate && (!isLoaded || (isSignedIn && profile.query.isLoading));
   // If the profile can't be loaded (e.g. offline), don't lock the customer out.
   const needsProfile = gate && isSignedIn && !profile.complete && !profile.query.isError;
+  const guest = useGuest();
+  useEffect(() => { if (isSignedIn) setGuest(false); }, [isSignedIn]);
   const showAuth = gate && !isSignedIn;
-  const showApp = !gate || (isSignedIn && !needsProfile);
+  // Guests browse the app; screens that need an account show their own "Sign in" prompt.
+  const showApp = !gate || (isSignedIn && !needsProfile) || (guest && !isSignedIn);
   // Register push (and open tapped notifications) only once the main app is on screen.
   usePush(isLoaded && isSignedIn && showApp && !loading ? userId : null);
   if (loading) return <FullScreenLoader />;
@@ -110,7 +114,7 @@ function RootLayoutNav() {
       <Stack.Protected guard={showAuth || !gate}>
         <Stack.Screen
           name="(auth)"
-          options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
+          options={guest ? { headerShown: false, presentation: 'modal' } : { headerShown: false, gestureEnabled: false, animation: 'fade' }}
         />
       </Stack.Protected>
       <Stack.Protected guard={needsProfile}>

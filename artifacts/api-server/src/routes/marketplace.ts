@@ -3,6 +3,7 @@ import { getAuth } from "../lib/test-auth";
 import { kitchenRouter } from "./market-kitchens";
 import { tiffinPublicRouter, tiffinRouter } from "./market-tiffin";
 import accountRouter from "./market-account";
+import deleteAccountRouter from "./market-delete-account";
 import ordersRouter from "./market-orders";
 import analyticsRouter from "./market-analytics";
 import { supportRouter, adminMarketRouter } from "./market-support";
@@ -25,7 +26,7 @@ router.use("/market",(req,res,next)=>{
     await db.transaction(tx=>consumeWriteLimit(tx,getAuth(req).userId!,"attempts"));
   }
   next();
-},tiffinRouter,accountRouter,ordersRouter,supportRouter,analyticsRouter);
+},tiffinRouter,accountRouter,deleteAccountRouter,ordersRouter,supportRouter,analyticsRouter);
 const errors:ErrorRequestHandler=(err,req,res,next)=>{
   if(err instanceof MarketLimitError){res.setHeader("Retry-After",err.retryAfter);res.status(429).json({error:err.message,retryAfter:err.retryAfter});return;}
   if(err instanceof MarketError){res.status(err.status).json({error:err.message});return;}

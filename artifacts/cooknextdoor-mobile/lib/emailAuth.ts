@@ -1,5 +1,6 @@
 import type { useSignIn } from '@clerk/expo/legacy';
 import { clearChallenge } from './phoneAuth';
+import { checkReviewLogin, reviewLogin } from '@workspace/api-client-react';
 
 type SignIn = NonNullable<ReturnType<typeof useSignIn>['signIn']>;
 class EmailError extends Error {}
@@ -31,5 +32,24 @@ export async function verifyEmailCode(signIn: SignIn, code: string) {
   const result = await signIn.attemptFirstFactor({ strategy: 'email_code', code });
   if (result.status !== 'complete' || !result.createdSessionId)
     throw new EmailError('Additional verification is required. Try signing in with your phone number.');
+  return result.createdSessionId;
+}
+
+/** True only for the App Review demo email configured on the server. */
+export async function isReviewerEmail(email: string) {
+  try { return (await checkReviewLogin({ email: email.trim() })).reviewer; }
+  catch { return false; }
+}
+
+export async function reviewerSignIn(signIn: SignIn, email: string, code: string) {
+  let ticket: string;
+  try { ticket = (await reviewLogin({ email: email.trim(), code })).ticket; }
+  catch (e) {
+    const err = e as { status?: number; data?: { error?: string } } | null;
+    throw new EmailError(err?.data?.error ?? 'Demo sign-in failed. Try again.');
+  }
+  clearChallenge();
+  const result = await signIn.create({ strategy: 'ticket', ticket });
+  if (result.status !== 'complete' || !result.createdSessionId) throw new EmailError('Demo sign-in failed. Try again.');
   return result.createdSessionId;
 }
