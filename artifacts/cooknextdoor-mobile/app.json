@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cook Next Door",
     "slug": "cooknextdoor",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cooknextdoor-mobile",
@@ -23,13 +23,19 @@
       },
       "package": "com.cooknextdoor.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 10
+      "versionCode": 11
     },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
     "plugins": [
-      ["expo-notifications", { "color": "#6B7A3A", "defaultChannel": "orders" }],
+      [
+        "expo-notifications",
+        {
+          "color": "#6B7A3A",
+          "defaultChannel": "orders"
+        }
+      ],
       [
         "expo-router",
         {
@@ -60,7 +66,9 @@
               "pickFirst": [
                 "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
               ]
-            }
+            },
+            "enableMinifyInReleaseBuilds": true,
+            "extraProguardRules": "-keep class com.facebook.hermes.unicode.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }"
           }
         }
       ]
