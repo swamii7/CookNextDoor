@@ -25,6 +25,11 @@ test('Android release shrinks code but preserves reflected Expo and React Native
   const android = app.plugins.find(plugin => plugin[0] === 'expo-build-properties')?.[1].android;
   assert.equal(android.enableMinifyInReleaseBuilds, true);
   const rules = android.extraProguardRules.split('\n').map(line => line.trim());
+  for (const group of ['expo.modules', 'com.facebook.react', 'com.facebook.hermes', 'com.facebook.jni', 'com.swmansion', 'com.reactnativecommunity.asyncstorage']) {
+    assert.ok(rules.includes(`-keep class ${group}.** { *; }`), `Missing native protection for ${group}`);
+  }
+  assert.ok(rules.includes('-keep class kotlin.Metadata { *; }'));
+  assert.ok(rules.includes('-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions'));
   assert.ok(rules.includes('-keep class expo.modules.ExpoModulesPackageList { *; }'));
   assert.ok(rules.includes('-keep interface com.facebook.react.interfaces.TaskInterface'));
   assert.ok(rules.includes('-keepclassmembers class com.facebook.react.runtime.ReactHostImpl { com.facebook.react.interfaces.TaskInterface reload(java.lang.String); }'));
