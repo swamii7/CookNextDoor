@@ -435,7 +435,6 @@ export type DishInputCurrency = typeof DishInputCurrency[keyof typeof DishInputC
 
 
 export const DishInputCurrency = {
-  USD: 'USD',
   INR: 'INR',
 } as const;
 
@@ -452,6 +451,13 @@ export const DishInputCategory = {
 } as const;
 
 export interface DishInput {
+  /**
+     * Generate a fresh UUID per intended dish, including variants. Reuse it only for retries of that same save in this kitchen.
+     * @minLength 16
+     * @maxLength 80
+     * @pattern ^[a-zA-Z0-9-]+$
+     */
+  requestKey?: string;
   currency?: DishInputCurrency;
   chefId: number;
   /** @minLength 1 */

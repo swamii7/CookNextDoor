@@ -5,6 +5,7 @@ import { getGetOrderQueryKey, useGetOrder } from '@workspace/api-client-react';
 import { CustomerScreen } from '@/components/CustomerScreen';
 import { Card, ErrorBox, H, P, Skeleton } from '@/components/kit';
 import { getOrderToken } from '@/lib/orderStore';
+import { priceOf, currencyOf, INR_REFERENCE } from '@workspace/api-client-react/money';
 import { errorText } from '@/lib/market';
 
 export default function HistoricalOrder() {
@@ -29,8 +30,9 @@ function Receipt({ userId, id }: { userId: string | null; id: number }) {
   if (q.isError || !q.data) return <CustomerScreen><ErrorBox message={errorText(q.error, 'Historical order unavailable for this account.')} onRetry={() => void q.refetch()} /></CustomerScreen>;
   const o = q.data;
   // Historical receipts must retain their actual currency, never relabel USD as INR.
-  const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency ?? 'USD' }).format(value);
+  const money = (value: number) => priceOf(o, value);
   return <CustomerScreen><H>Historical purchase #{o.id}</H><P muted>Read-only receipt; no new payment is collected.</P>
+    {currencyOf(o) === 'USD' && <P muted>Approximate rupee values at the {INR_REFERENCE.date} reference rate. Original payment unchanged.</P>}
     <Card><H size={19}>{o.chefName}</H><P>Status: {o.status}</P><P>Payment: {o.paymentStatus ?? 'Unknown'}</P><P>{o.fulfillment} · {o.scheduledTime}</P></Card>
     <Card>{o.items.map(i => <P key={i.id}>{i.quantity} × {i.name} · {money(i.unitPrice * i.quantity)}</P>)}<P>Subtotal: {money(o.subtotal)}</P><P>Historical platform fee: {money(o.platformFee)}</P><P>Delivery: {money(o.deliveryFee)}</P><P>Tip: {money(o.tip)}</P><P>Discount: {money(o.rewardsDiscount)}</P><P bold>Total: {money(o.total)}</P></Card>
     {o.pickupAddress ? <Card><H size={17}>Pickup</H><P>{o.pickupAddress}</P><P>{o.pickupInstructions}</P></Card> : null}

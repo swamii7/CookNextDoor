@@ -15,7 +15,7 @@ import { useColors } from '@/hooks/useColors';
 import { useCustomerLocation } from '@/hooks/useCustomerLocation';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { Btn, Card, Check, Chip, Empty, ErrorBox, Field, H, P, Skeleton } from '@/components/kit';
-import { checkSlot, dateKeyLabel, errorStatus, errorText, groupByIstDate, inr, istDateTime, istTime, newRequestKey, RADIUS_KM } from '@/lib/market';
+import { rupeeCart, checkSlot, dateKeyLabel, errorStatus, errorText, groupByIstDate, inr, istDateTime, istTime, newRequestKey, RADIUS_KM } from '@/lib/market';
 
 export default function CheckoutScreen() {
   const c = useColors();
@@ -88,9 +88,9 @@ export default function CheckoutScreen() {
     ? (here.location ? { lat: here.location.lat, lng: here.location.lng, label: here.location.label || 'Chosen place' } : null)
     : (() => { const a = saved.find((x) => String(x.id) === placeId); return a ? { lat: a.lat, lng: a.lng, label: `${a.label}: ${a.address}` } : null; })();
 
-  const currency = items[0]?.currency ?? 'INR';
+  const inRupees = rupeeCart(items);
   const blocked = !items.length ? 'Your cart is empty.'
-    : currency !== 'INR' ? 'Orders support INR-priced dishes only. Remove older items to continue.'
+    : !inRupees ? 'Orders support INR-priced dishes only. Remove older items to continue.'
     : live.isLoading ? "Checking current prices…"
     : live.isError || !live.data ? "Could not verify prices. Return to the cart and retry."
     : kitchen.isLoading ? 'Checking the kitchen schedule...'
@@ -152,6 +152,9 @@ export default function CheckoutScreen() {
     return <View style={{ flex: 1, backgroundColor: c.background }}><Empty icon="shopping-bag" title="Nothing to check out" body="No fee is charged on an empty cart." action={<Btn label="Find a kitchen" onPress={() => router.replace('/')} />} /></View>;
   }
 
+  if (!inRupees) {
+    return <Empty icon="shopping-bag" title="Rupee prices required" body="Remove items without a rupee price before checkout." action={<Btn label="Review cart" onPress={() => router.replace('/cart')} />} />;
+  }
   const day = days.find((d) => d.date === pickDate);
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
@@ -241,7 +244,7 @@ export default function CheckoutScreen() {
           <View style={[st.row, { borderTopWidth: 1, borderColor: c.border, paddingTop: 8, marginTop: 4 }]}><P muted>Food subtotal</P><P bold>{inr(subtotal)}</P></View>
           <View style={st.row}><P muted>Platform fee</P><P bold>{inr(0)}</P></View>
           <View style={st.row}><P bold>Total</P><P bold>{inr(subtotal)}</P></View>
-          <P bold>{currency === 'INR' ? `Pay ${inr(subtotal)} in cash at pickup` : 'Cash at pickup · INR only'}</P>
+          <P bold>Pay {inr(subtotal)} in cash at pickup</P>
           {slot ? <P size={12}>Pickup {istDateTime(slot)}</P> : null}
         </Card>
         {(kitchen.isError || slots.isError) ? <Btn label="Retry schedule check" variant="outline" onPress={() => { void kitchen.refetch(); void slots.refetch(); }} /> : null}

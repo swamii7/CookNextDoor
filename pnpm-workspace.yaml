@@ -21,7 +21,7 @@ catalog:
   drizzle-orm: ^0.45.2
   framer-motion: ^12.23.24
   lucide-react: ^0.545.0
-  # Expo SDK 54 requires these exact React versions.
+  # Web consumers stay on this catalog; Expo requires its own exact React version.
   react: 19.1.0
   react-dom: 19.1.0
   tailwind-merge: ^3.3.1
@@ -106,7 +106,7 @@ overrides:
   esbuild>@esbuild/win32-ia32: '-'
   esbuild>@esbuild/win32-x64: '-'
   fast-copy@<4.1.0: 4.1.2
-  # Metro has companion patches for image-size 2's buffer-only named export.
+  # Metro now uses its own parser; retain the minimum for other consumers.
   image-size@<2.0.3: 2.0.4
   # Solana still requests Jayson 4; 5 preserves its browser client API and
   # removes stream-json. Tested with a JSON-RPC round trip and all Expo exports.
@@ -159,8 +159,3 @@ overrides:
 # docs/dependency-security.md and pnpm test:dependency-security.
 patchedDependencies:
   braces@3.0.3: patches/braces@3.0.3.patch
-  metro@0.83.3: patches/metro@0.83.3.patch
-  metro@0.83.7: patches/metro@0.83.7.patch
-  deepmerge@4.3.1: patches/deepmerge@4.3.1.patch
-  query-string@7.1.3: patches/query-string@7.1.3.patch
-  sprintf-js@1.0.3: patches/sprintf-js@1.0.3.patch

@@ -25,7 +25,7 @@ export default function SearchScreen() {
   const { recent, add, clear } = useRecentSearches();
   const s = useMemo(() => buildSuggestions(nearby, q), [nearby, q]);
   const total = s.dishes.length + s.kitchens.length + s.cuisines.length;
-  const input = useRef<TextInput>(null);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const top = Platform.OS === 'web' ? 67 : insets.top + 8;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));

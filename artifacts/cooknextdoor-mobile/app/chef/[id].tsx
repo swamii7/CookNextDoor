@@ -46,7 +46,7 @@ export default function ChefScreen() {
   const [query, setQuery] = useState('');
   const [diet, setDiet] = useState<Diet>('All');
   const [active, setActive] = useState<MenuGroup | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const sectionY = useRef<Partial<Record<MenuGroup, number>>>({});
   const tabsH = useRef(52);
   const lockUntil = useRef(0);

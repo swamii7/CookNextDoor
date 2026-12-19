@@ -2,14 +2,14 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Device from 'expo-device';
 import type { DevicePushToken, NotificationResponse } from 'expo-notifications';
 import { router, useRootNavigationState } from 'expo-router';
 import { removeAppPushToken, getListNotificationsQueryKey, registerAppPushToken } from '@workspace/api-client-react';
 import { notificationRoute } from './notificationRoute';
 
-const supported = (Platform.OS === 'android' || Platform.OS === 'ios') && Device.isDevice && Constants.appOwnership !== 'expo';
+const supported = (Platform.OS === 'android' || Platform.OS === 'ios') && Device.isDevice && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 const warned = () => console.warn('[push] Notifications unavailable. Check permissions, connectivity and native push configuration.');
 const TOKEN = 'cnd:push:token';
 const ASKED = 'cnd:push:asked';
@@ -166,14 +166,14 @@ export function usePush(userId: string | null) {
         const link = /^[1-9]\d*$/.test(orderId) && Number.isSafeInteger(Number(orderId))
           ? `/test-orders/${orderId}` : content.data?.link;
         router.push(notificationRoute(typeof link === 'string' ? link : null) as never);
-        void api.clearLastNotificationResponseAsync().catch(warned);
+        api.clearLastNotificationResponse();
       } catch { warned(); }
     };
     const subs: { remove(): void }[] = [];
     try {
       subs.push(api.addNotificationResponseReceivedListener(open));
       subs.push(api.addNotificationReceivedListener(invalidate));
-      void api.getLastNotificationResponseAsync().then(open).catch(warned);
+      open(api.getLastNotificationResponse());
     } catch { warned(); }
     return () => { active = false; subs.forEach(sub => sub.remove()); };
   }, [navReady, qc, userId]);

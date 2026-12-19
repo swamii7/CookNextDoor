@@ -275,7 +275,7 @@ function Kitchens({ header, here }: { header: React.ReactNode; here: { lat: numb
             {closedKitchens.map((k) => <Chip key={k.chefId} label={k.name} active={false} onPress={() => router.push(`/chef/${k.chefId}`)} testID={`closed-kitchen-${k.chefId}`} />)}
           </View>
         </View>
-      ) : null}
+      ) : undefined}
       renderItem={({ item: k }) => (
         <Pressable onPress={() => router.push(`/chef/${k.chefId}`)} testID={`kitchen-card-${k.chefId}`}
           style={({ pressed }) => [st.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.92 : 1 }]}>

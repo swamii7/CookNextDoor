@@ -8,7 +8,7 @@ import { useGetChef, getGetChefQueryKey } from '@workspace/api-client-react';
 import { useCart } from '@/context/CartContext';
 import { useColors } from '@/hooks/useColors';
 import { resolveAssetUrl } from '@/lib/assetUrl';
-import { inr } from '@/lib/market';
+import { inr, rupeeCart } from '@/lib/market';
 import { Btn, Card, Empty, H, P } from '@/components/kit';
 
 export function CartScreen({ showBack = true }: { showBack?: boolean }) {
@@ -47,7 +47,7 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
               <Image source={{ uri: resolveAssetUrl(i.image) }} style={st.img} contentFit="cover" />
               <View style={{ flex: 1 }}>
                 <P bold>{i.name}</P>
-                <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: c.mutedForeground }} testID={`line-total-${i.dishId}`}>{inr(i.price)} × {i.quantity} = <Text style={{ fontFamily: 'Inter_700Bold', color: c.primary }}>{inr(i.price * i.quantity)}</Text></Text>
+                {!rupeeCart([i]) ? <P>Remove this item and select a dish priced in rupees.</P> : <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: c.mutedForeground }} testID={`line-total-${i.dishId}`}>{inr(i.price)} × {i.quantity} = <Text style={{ fontFamily: 'Inter_700Bold', color: c.primary }}>{inr(i.price * i.quantity)}</Text></Text>}
                 {gone ? <Text style={[st.warn, { color: c.destructive }]}>No longer on the menu</Text>
                   : low ? <Text style={[st.warn, { color: c.destructive }]}>Only {Math.max(0, d.quantityAvailable)} portions left today</Text>
                   : priceChanged ? <Text style={[st.warn, { color: c.primary }]}>Price now {inr(d.price)}. Review at checkout.</Text> : null}
@@ -63,7 +63,7 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
           );
         })}
         <Card tone="muted">
-          <View style={st.line}><P muted>Food subtotal</P><P bold>{inr(subtotal)}</P></View>
+          <View style={st.line}><P muted>Food subtotal</P><P bold>{rupeeCart(items) ? inr(subtotal) : 'Review cart'}</P></View>
           <View style={st.line}><P muted>Platform fee</P><P bold>{inr(0)}</P></View>
           <P muted size={12}>Pickup only. The server recalculates the total.</P>
         </Card>
@@ -71,7 +71,7 @@ export function CartScreen({ showBack = true }: { showBack?: boolean }) {
         <Card tone="shelf"><P bold>Cash at pickup</P><P>Pay the cook when you collect your food. No delivery.</P></Card>
       </ScrollView>
       <View style={[st.footer, { backgroundColor: c.card, borderColor: c.border, paddingBottom: showBack ? insets.bottom + 12 : 12 }]}>
-        <Btn label={`Continue to checkout · ${inr(subtotal)}`} onPress={() => router.push('/checkout')} testID="button-checkout" />
+        <Btn disabled={!rupeeCart(items)} label={rupeeCart(items) ? `Continue to checkout · ${inr(subtotal)}` : 'Remove items without rupee prices'} onPress={() => router.push('/checkout')} testID="button-checkout" />
       </View>
     </View>
   );

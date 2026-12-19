@@ -6,12 +6,7 @@ import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
-import {
-  Badge,
-  Icon,
-  Label,
-  NativeTabs,
-} from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/native-tabs';
 import { SymbolView } from 'expo-symbols';
 
 function NativeTabLayout() {
@@ -20,30 +15,30 @@ function NativeTabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: 'safari', selected: 'safari.fill' }} />
-        <Label>Discover</Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'safari', selected: 'safari.fill' }} />
+        <NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="community">
-        <Icon sf={{ default: 'person.3', selected: 'person.3.fill' }} />
-        <Label>Community</Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.3', selected: 'person.3.fill' }} />
+        <NativeTabs.Trigger.Label>Community</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="cart">
-        <Icon sf={{ default: 'cart', selected: 'cart.fill' }} />
-        <Label>Cart</Label>
-        <Badge hidden={itemCount === 0}>{String(itemCount)}</Badge>
+        <NativeTabs.Trigger.Icon sf={{ default: 'cart', selected: 'cart.fill' }} />
+        <NativeTabs.Trigger.Label>Cart</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Badge hidden={itemCount === 0}>{String(itemCount)}</NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="orders">
-        <Icon sf={{ default: 'bag', selected: 'bag.fill' }} />
-        <Label>Orders</Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'bag', selected: 'bag.fill' }} />
+        <NativeTabs.Trigger.Label>Orders</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="account">
-        <Icon
+        <NativeTabs.Trigger.Icon
           sf={{
             default: 'person.crop.circle',
             selected: 'person.crop.circle.fill',
           }}
         />
-        <Label>Account</Label>
+        <NativeTabs.Trigger.Label>Account</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -92,11 +87,11 @@ function ClassicTabLayout() {
         name="index"
         options={{
           title: 'Discover',
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ focused }) =>
             isIOS ? (
-              <SymbolView name="safari" tintColor={color} size={24} />
+              <SymbolView name="safari" tintColor={focused ? colors.primary : colors.mutedForeground} size={24} />
             ) : (
-              <Feather name="compass" size={22} color={color} />
+              <Feather name="compass" size={22} color={focused ? colors.primary : colors.mutedForeground} />
             ),
         }}
       />
@@ -104,11 +99,11 @@ function ClassicTabLayout() {
         name="community"
         options={{
           title: 'Community',
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ focused }) =>
             isIOS ? (
-              <SymbolView name="person.3" tintColor={color} size={24} />
+              <SymbolView name="person.3" tintColor={focused ? colors.primary : colors.mutedForeground} size={24} />
             ) : (
-              <Feather name="users" size={22} color={color} />
+              <Feather name="users" size={22} color={focused ? colors.primary : colors.mutedForeground} />
             ),
         }}
       />
@@ -117,11 +112,11 @@ function ClassicTabLayout() {
         options={{
           title: 'Cart',
           tabBarBadge: itemCount || undefined,
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ focused }) =>
             isIOS ? (
-              <SymbolView name="cart" tintColor={color} size={24} />
+              <SymbolView name="cart" tintColor={focused ? colors.primary : colors.mutedForeground} size={24} />
             ) : (
-              <Feather name="shopping-cart" size={22} color={color} />
+              <Feather name="shopping-cart" size={22} color={focused ? colors.primary : colors.mutedForeground} />
             ),
         }}
       />
@@ -129,11 +124,11 @@ function ClassicTabLayout() {
         name="orders"
         options={{
           title: 'Orders',
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ focused }) =>
             isIOS ? (
-              <SymbolView name="bag" tintColor={color} size={24} />
+              <SymbolView name="bag" tintColor={focused ? colors.primary : colors.mutedForeground} size={24} />
             ) : (
-              <Feather name="shopping-bag" size={22} color={color} />
+              <Feather name="shopping-bag" size={22} color={focused ? colors.primary : colors.mutedForeground} />
             ),
         }}
       />
@@ -141,11 +136,11 @@ function ClassicTabLayout() {
         name="account"
         options={{
           title: 'Account',
-          tabBarIcon: ({ color }) =>
+          tabBarIcon: ({ focused }) =>
             isIOS ? (
-              <SymbolView name="person.crop.circle" tintColor={color} size={24} />
+              <SymbolView name="person.crop.circle" tintColor={focused ? colors.primary : colors.mutedForeground} size={24} />
             ) : (
-              <Feather name="user" size={22} color={color} />
+              <Feather name="user" size={22} color={focused ? colors.primary : colors.mutedForeground} />
             ),
         }}
       />

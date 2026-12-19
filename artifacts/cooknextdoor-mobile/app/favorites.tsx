@@ -33,7 +33,7 @@ export default function Favorites() {
       ListEmptyComponent={fav.isLoading || dishes.isLoading ? <><Skeleton /><Skeleton /></>
         : fav.isError ? <ErrorBox message="Couldn't load favourites." onRetry={() => void fav.refetch()} />
         : <Empty icon="heart" title="No favourites yet" body="Tap the heart on a dish to keep it here." />}
-      ListFooterComponent={missing.length ? <P muted size={12}>{missing.length} saved dish(es) are no longer on any menu.</P> : null}
+      ListFooterComponent={missing.length ? <P muted size={12}>{missing.length} saved dish(es) are no longer on any menu.</P> : undefined}
       renderItem={({ item: d }) => (
         <Pressable onPress={() => router.push(`/dish/${d.id}`)}>
           <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

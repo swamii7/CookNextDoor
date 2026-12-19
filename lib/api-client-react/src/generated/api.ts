@@ -5377,6 +5377,7 @@ export const getCreateDishUrl = () => {
 }
 
 /**
+ * Without requestKey each submission creates a new dish. A matching retry returns the current dish without changing it.
  * @summary Create a dish (chef menu upload)
  */
 export const createDish = async (dishInput: DishInput, options?: Parameters<typeof customFetch>[1]): Promise<Dish> => {
@@ -5410,7 +5411,7 @@ return customFetch<Dish>(getCreateDishUrl(),
 
 export const getCreateDishMutationKey = () => ['createDish'] as const;
 
-export const getCreateDishMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateDishMutationOptions = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDish>>, TError,CreateDishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createDish>>, TError,CreateDishMutationVariables, TContext> => {
 
@@ -5439,13 +5440,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateDishMutationResult = NonNullable<Awaited<ReturnType<typeof createDish>>>
     export type CreateDishMutationBody = BodyType<DishInput>
-    export type CreateDishMutationError = ErrorType<unknown>
+    export type CreateDishMutationError = ErrorType<Error>
     export type CreateDishMutationVariables = {data: BodyType<DishInput>}
 
     /**
  * @summary Create a dish (chef menu upload)
  */
-export const useCreateDish = <TError = ErrorType<unknown>,
+export const useCreateDish = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDish>>, TError,CreateDishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createDish>>,

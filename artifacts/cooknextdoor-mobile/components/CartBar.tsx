@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCart } from '@/context/CartContext';
 import { useColors } from '@/hooks/useColors';
-import { inr } from '@/lib/market';
+import { inr, rupeeCart } from '@/lib/market';
 
 /** Height the bar takes, so lists can add bottom padding and keep their last item visible. */
 export const CART_BAR_SPACE = 76;
@@ -34,12 +34,12 @@ export function CartBar({ bottom }: { bottom?: number }) {
         onPress={() => router.navigate('/(tabs)/cart' as never)}
         testID="cart-bar"
         accessibilityRole="button"
-        accessibilityLabel={`${itemCount} ${itemCount === 1 ? 'item' : 'items'}, ${inr(subtotal)}. View cart`}
+        accessibilityLabel={`${itemCount} ${itemCount === 1 ? 'item' : 'items'}, ${rupeeCart(items) ? inr(subtotal) : 'Review cart'}. View cart`}
         style={({ pressed }) => [st.bar, { backgroundColor: c.heading, opacity: pressed ? 0.92 : 1 }]}
       >
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[st.count, { color: c.primaryForeground }]} numberOfLines={1} testID="cart-bar-count">
-            {itemCount} {itemCount === 1 ? 'item' : 'items'} · {inr(subtotal)}
+            {itemCount} {itemCount === 1 ? 'item' : 'items'} · {rupeeCart(items) ? inr(subtotal) : 'Review cart'}
           </Text>
           {kitchen ? <Text style={[st.kitchen, { color: c.primaryForeground }]} numberOfLines={1} testID="cart-bar-kitchen">From {kitchen}</Text> : null}
         </View>

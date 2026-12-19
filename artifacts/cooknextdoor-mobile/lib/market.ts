@@ -61,12 +61,15 @@ export function dateKeyLabel(key: string) {
 }
 
 export function inr(n: number | null | undefined) {
-  const v = n ?? 0;
-  const fixed = Number.isInteger(v) ? String(v) : v.toFixed(2);
-  const [whole, dec] = fixed.split('.');
-  const last3 = whole.slice(-3);
-  const rest = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-  return `\u20B9${rest ? `${rest},${last3}` : last3}${dec ? `.${dec}` : ''}`;
+  const amount = n ?? 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', maximumFractionDigits: 2,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount);
+}
+
+export function rupeeCart(items: readonly { currency?: string }[]) {
+  return items.every(item => (item.currency ?? 'INR') === 'INR');
 }
 
 export function errorText(e: unknown, fallback = 'Something went wrong. Please try again.') {

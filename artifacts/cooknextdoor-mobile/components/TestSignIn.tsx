@@ -50,7 +50,7 @@ export function TestSignInScreen() {
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const pwRef = useRef<TextInput>(null);
+  const pwRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   if (!ctl) return null;
   const pending = ctl.isPending;

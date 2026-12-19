@@ -1,3 +1,4 @@
+import { inr } from './market';
 import type { QueryClient } from '@tanstack/react-query';
 import { getDish, type Dish, type TestOrder } from '@workspace/api-client-react';
 
@@ -57,10 +58,10 @@ export async function rebuildCart(order: TestOrder, qc: QueryClient) {
   for (const it of order.items) {
     try {
       const d = await qc.fetchQuery({ queryKey: ['reorder-dish', it.dishId], queryFn: () => getDish(it.dishId), staleTime: 0 });
-      if (!d.published || d.quantityAvailable <= 0) { notes.push(`${it.name} is unavailable right now.`); continue; }
+      if (!d.published || (d.currency ?? "INR") !== "INR" || d.quantityAvailable <= 0) { notes.push(`${it.name} is unavailable right now.`); continue; }
       const qty = Math.min(it.quantity, d.quantityAvailable);
       if (qty < it.quantity) notes.push(`${it.name}: only ${qty} left, quantity reduced.`);
-      if (d.price !== it.unitPrice) notes.push(`${it.name} now costs Rs ${d.price} (was Rs ${it.unitPrice}).`);
+      if (d.price !== it.unitPrice) notes.push(`${it.name} now costs ${inr(d.price)} (was ${inr(it.unitPrice)}).`);
       next.push({ dishId: d.id, name: d.name, image: d.image, price: d.price, quantity: qty, chefName: d.chefName, kitchenName: d.chefKitchenName, currency: d.currency ?? 'INR' });
     } catch {
       notes.push(`${it.name} could not be found.`);
