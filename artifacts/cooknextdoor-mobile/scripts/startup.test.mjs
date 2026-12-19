@@ -21,6 +21,12 @@ test('mobile startup keeps the splash image and order channel', () => {
   assert.notEqual(options('expo-build-properties').ios?.enableSceneSupport, false);
 });
 
+test('Android release keeps native startup classes intact', () => {
+  const props = app.plugins.find(plugin => plugin[0] === 'expo-build-properties')?.[1];
+  assert.equal(props?.android?.enableMinifyInReleaseBuilds, false);
+  assert.notEqual(props?.android?.enableShrinkResourcesInReleaseBuilds, true);
+});
+
 const source = readFileSync(new URL('../lib/phoneAuth.ts', import.meta.url), 'utf8');
 const js = ts.transpile(source, { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 });
 const auth = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);

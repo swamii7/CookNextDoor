@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cook Next Door",
     "slug": "cooknextdoor",
-    "version": "0.0.13",
+    "version": "0.0.14",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cooknextdoor-mobile",
@@ -50,7 +50,7 @@
       },
       "package": "com.cooknextdoor.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 13
+      "versionCode": 14
     },
     "web": {
       "output": "single",
@@ -103,8 +103,7 @@
                 "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
               ]
             },
-            "enableMinifyInReleaseBuilds": true,
-            "extraProguardRules": "-keep class com.facebook.hermes.unicode.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }"
+            "enableMinifyInReleaseBuilds": false
           }
         }
       ]
