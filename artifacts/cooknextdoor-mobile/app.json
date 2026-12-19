@@ -103,7 +103,8 @@
                 "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
               ]
             },
-            "enableMinifyInReleaseBuilds": false
+            "enableMinifyInReleaseBuilds": true,
+            "extraProguardRules": "-keep class com.facebook.hermes.unicode.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }\n# Expo uses reflection to obtain the generated package list and modules provider.\n-keep class expo.modules.ExpoModulesPackageList { *; }\n-keep class expo.modules.ExpoModulesPackageList$Companion { *; }\n# Preserve the JNI return descriptor for ReactHostImpl.reload(String).\n-keep interface com.facebook.react.interfaces.TaskInterface\n-keepclassmembers class com.facebook.react.runtime.ReactHostImpl { com.facebook.react.interfaces.TaskInterface reload(java.lang.String); }"
           }
         }
       ]

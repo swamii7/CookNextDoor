@@ -21,10 +21,14 @@ test('mobile startup keeps the splash image and order channel', () => {
   assert.notEqual(options('expo-build-properties').ios?.enableSceneSupport, false);
 });
 
-test('Android release keeps native startup classes intact', () => {
-  const props = app.plugins.find(plugin => plugin[0] === 'expo-build-properties')?.[1];
-  assert.equal(props?.android?.enableMinifyInReleaseBuilds, false);
-  assert.notEqual(props?.android?.enableShrinkResourcesInReleaseBuilds, true);
+test('Android release shrinks code but preserves reflected Expo and React Native JNI entry points', () => {
+  const android = app.plugins.find(plugin => plugin[0] === 'expo-build-properties')?.[1].android;
+  assert.equal(android.enableMinifyInReleaseBuilds, true);
+  const rules = android.extraProguardRules.split('\n').map(line => line.trim());
+  assert.ok(rules.includes('-keep class expo.modules.ExpoModulesPackageList { *; }'));
+  assert.ok(rules.includes('-keep interface com.facebook.react.interfaces.TaskInterface'));
+  assert.ok(rules.includes('-keepclassmembers class com.facebook.react.runtime.ReactHostImpl { com.facebook.react.interfaces.TaskInterface reload(java.lang.String); }'));
+  assert.ok(!rules.some(line => /^-dont(shrink|optimize|obfuscate)\b/.test(line)));
 });
 
 const source = readFileSync(new URL('../lib/phoneAuth.ts', import.meta.url), 'utf8');
