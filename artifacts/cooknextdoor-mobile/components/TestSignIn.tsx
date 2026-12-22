@@ -142,14 +142,10 @@ export function TestSignUpScreen() {
 
 export function AuthUnavailableScreen() {
   const c = useColors();
-  const router = useRouter();
   return (
     <Frame>
       <Text style={[s.title, { color: c.heading }]} testID="auth-unavailable">Sign-in is unavailable</Text>
-      <Text style={[s.sub, { color: c.mutedForeground }]}>This build isn’t connected to an account service, so nobody can sign in right now. You can still browse dishes and kitchens.</Text>
-      <Pressable style={[s.button, { backgroundColor: c.primary, borderRadius: c.radius }]} onPress={() => router.replace('/')} testID="link-browse">
-        <Text style={[s.buttonText, { color: c.primaryForeground }]}>Browse today’s menus</Text>
-      </Pressable>
+      <Text style={[s.sub, { color: c.mutedForeground }]}>This build isn’t connected to an account service, so nobody can sign in right now. Please update the app or try again later.</Text>
     </Frame>
   );
 }
