@@ -1,4 +1,5 @@
 import { startPushSweep } from "./lib/pushSender";
+import { startWelcomeEmailSweep } from "./lib/welcomeEmail";
 import { runMigrations } from "stripe-replit-sync";
 import app from "./app";
 import { logger } from "./lib/logger";
@@ -107,5 +108,6 @@ app.listen(port, (err) => {
   startAbandonedOrderSweep();
   startRefundSweep();
   startPushSweep();
+  startWelcomeEmailSweep();
   startAvailabilityAlertSweep();
 });

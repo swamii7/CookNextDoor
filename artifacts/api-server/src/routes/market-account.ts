@@ -6,18 +6,26 @@ import { MarketError } from "../lib/test-marketplace";
 import { db, dishesTable, marketProfiles, marketAddresses, marketFavorites } from "@workspace/db";
 import { SaveMarketProfileBody, AddMarketAddressBody, SaveMarketFavoriteBody } from "@workspace/api-zod";
 import { normalizeIndiaPhone } from "../lib/indiaPhone";
+import { cleanEmail, sendWelcomeEmail } from "../lib/welcomeEmail";
 const router = Router();
 router.get("/profile", async (req,res) => {
   const [profile] = await db.select().from(marketProfiles).where(eq(marketProfiles.userId,getAuth(req).userId!));
-  res.json({name: profile?.name ?? "", phone: profile?.phone ?? ""});
+  res.json({name: profile?.name ?? "", phone: profile?.phone ?? "", email: profile?.email ?? ""});
 });
 router.put("/profile", async (req,res) => {
   const p = SaveMarketProfileBody.safeParse(req.body);
   const phone = p.success && /^[+\d\s().-]+$/.test(p.data.phone) ? normalizeIndiaPhone(p.data.phone) : null;
   if (!p.success || p.data.name.trim().length < 2 || !phone) {res.status(400).json({error:"Enter your name and a valid mobile number."});return;}
-  const data = {name:p.data.name.trim(),phone};
-  await db.insert(marketProfiles).values({userId:getAuth(req).userId!,...data}).onConflictDoUpdate({target:marketProfiles.userId,set:data});
-  res.json(data);
+  const userId = getAuth(req).userId!;
+  // Older app versions don't send an email: leave the saved one alone.
+  const email = p.data.email === undefined ? undefined : cleanEmail(p.data.email);
+  if (email === null) {res.status(400).json({error:"Enter a valid email address, or leave it blank."});return;}
+  const data = {name:p.data.name.trim(),phone,...(email === undefined ? {} : {email: email || null})};
+  // The first email an account saves queues one welcome email in the same write.
+  const [row] = await db.insert(marketProfiles).values({userId,...data,welcomeStatus:email ? "due" : null}).onConflictDoUpdate({target:marketProfiles.userId,
+    set:{...data,...(email ? {welcomeStatus:sql`coalesce(${marketProfiles.welcomeStatus}, 'due')`} : {})}}).returning();
+  if (row.welcomeStatus === "due") void sendWelcomeEmail(userId);
+  res.json({name:row.name,phone:row.phone,email:row.email ?? ""});
 });
 router.get("/addresses", async (req,res) => {
   const rows = await db.select().from(marketAddresses).where(eq(marketAddresses.userId,getAuth(req).userId!));

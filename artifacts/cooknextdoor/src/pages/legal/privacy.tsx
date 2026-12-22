@@ -27,6 +27,7 @@ export default function PrivacyPage() {
       <p>We use the following services to operate Cook Next Door:</p>
       <ul>
         <li><strong>Clerk</strong> for sign-in and SMS passcodes.</li>
+        <li><strong>Resend</strong> for sending emails, if you add an email address.</li>
         <li><strong>Expo and Google Firebase Cloud Messaging</strong> for push notifications.</li>
         <li><strong>OpenStreetMap-based services</strong> for maps and address searches. Searches may send the area, search text or coordinates needed for the lookup. Map data is © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
         <li><strong>Replit</strong> for hosting and database services.</li>

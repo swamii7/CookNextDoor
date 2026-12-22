@@ -11,7 +11,7 @@ import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { Btn, Field } from '@/components/kit';
 import { errorText } from '@/lib/market';
-import { normalizePhoneE164, PHONE_ERROR } from '@/lib/parity';
+import { EMAIL_ERROR, isEmailOrBlank, normalizePhoneE164, PHONE_ERROR } from '@/lib/parity';
 
 type Extras = (name: string) => Promise<void>;
 /** Clerk accounts also keep the name on the Clerk user. Best effort. */
@@ -39,6 +39,7 @@ export default function Onboarding() {
   const signInPhone = user?.phone ?? '';
   const [name, setName] = useState(user?.firstName ? (user.fullName ?? user.firstName) : '');
   const [phone, setPhone] = useState(signInPhone.replace(/^\+91/, ''));
+  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const topPad = Platform.OS === 'web' ? 67 : insets.top + 16;
@@ -48,10 +49,11 @@ export default function Onboarding() {
     const normalized = normalizePhoneE164(phone);
     if (n.length < 2) return setError('Enter your name.');
     if (!normalized) return setError(PHONE_ERROR);
+    if (!isEmailOrBlank(email)) return setError(EMAIL_ERROR);
     setError('');
     setBusy(true);
     try {
-      const saved = await save.mutateAsync({ data: { name: n, phone: normalized } });
+      const saved = await save.mutateAsync({ data: { name: n, phone: normalized, ...(email.trim() ? { email: email.trim() } : {}) } });
       await saveExtras(n);
       // Setting the cached profile opens the app (the root layout watches it).
       qc.setQueryData<MarketProfile>(myProfileKey(userId), saved);
@@ -75,9 +77,11 @@ export default function Onboarding() {
         <Text style={[st.title, { color: c.heading }]}>What’s your name?</Text>
         <Text style={[st.sub, { color: c.mutedForeground }]}>Cooks see it when you order.</Text>
 
-        <Field label="Full name" value={name} onChangeText={setName} maxLength={80} autoFocus autoComplete="name" textContentType="name" autoCapitalize="words" returnKeyType="done" onSubmitEditing={() => void submit()} placeholder="e.g. Priya Sharma" testID="input-onboarding-name" />
+        <Field label="Full name" value={name} onChangeText={setName} maxLength={80} autoFocus autoComplete="name" textContentType="name" autoCapitalize="words" placeholder="e.g. Priya Sharma" testID="input-onboarding-name" />
         {/* Mobile comes from the OTP sign-in; only email sign-ins need to type it. */}
         {signInPhone ? null : <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} autoComplete="tel" placeholder="98765 43210" testID="input-onboarding-phone" />}
+
+        <Field label="Email (optional)" value={email} onChangeText={setEmail} maxLength={254} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => void submit()} placeholder="you@example.com" testID="input-onboarding-email" />
 
         {error ? <Text style={[st.error, { color: c.destructive }]} testID="onboarding-error">{error}</Text> : null}
         <Btn label="Continue" loading={busy} onPress={() => void submit()} testID="button-onboarding-continue" style={{ marginTop: 8 }} />

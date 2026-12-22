@@ -136,11 +136,14 @@ export const getMarketProfileResponseNameMax = 80;
 
 export const getMarketProfileResponsePhoneMax = 30;
 
+export const getMarketProfileResponseEmailMax = 254;
+
 
 
 export const GetMarketProfileResponse = zod.object({
   "name": zod.string().max(getMarketProfileResponseNameMax),
-  "phone": zod.string().max(getMarketProfileResponsePhoneMax)
+  "phone": zod.string().max(getMarketProfileResponsePhoneMax),
+  "email": zod.string().max(getMarketProfileResponseEmailMax).optional()
 })
 
 
@@ -148,22 +151,28 @@ export const saveMarketProfileBodyNameMax = 80;
 
 export const saveMarketProfileBodyPhoneMax = 30;
 
+export const saveMarketProfileBodyEmailMax = 254;
+
 
 
 export const SaveMarketProfileBody = zod.object({
   "name": zod.string().max(saveMarketProfileBodyNameMax),
-  "phone": zod.string().max(saveMarketProfileBodyPhoneMax)
+  "phone": zod.string().max(saveMarketProfileBodyPhoneMax),
+  "email": zod.string().max(saveMarketProfileBodyEmailMax).optional()
 })
 
 export const saveMarketProfileResponseNameMax = 80;
 
 export const saveMarketProfileResponsePhoneMax = 30;
 
+export const saveMarketProfileResponseEmailMax = 254;
+
 
 
 export const SaveMarketProfileResponse = zod.object({
   "name": zod.string().max(saveMarketProfileResponseNameMax),
-  "phone": zod.string().max(saveMarketProfileResponsePhoneMax)
+  "phone": zod.string().max(saveMarketProfileResponsePhoneMax),
+  "email": zod.string().max(saveMarketProfileResponseEmailMax).optional()
 })
 
 

@@ -1456,6 +1456,10 @@
           "phone": {
             "type": "string",
             "maxLength": 30
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
           }
         },
         "required": [

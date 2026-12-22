@@ -35,12 +35,13 @@ export function ProfileCard() {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
   const { userId } = useMarketUser();
   const initFor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (initFor.current !== userId) { setName(""); setPhone(""); setErr(""); }
-    if (profile.data && initFor.current !== userId) { initFor.current = userId; setName(profile.data.name); setPhone(profile.data.phone); }
+    if (initFor.current !== userId) { setName(""); setPhone(""); setEmail(""); setErr(""); }
+    if (profile.data && initFor.current !== userId) { initFor.current = userId; setName(profile.data.name); setPhone(profile.data.phone); setEmail(profile.data.email ?? ""); }
   }, [profile.data, userId]);
 
   const submit = (e: React.FormEvent) => {
@@ -49,7 +50,7 @@ export function ProfileCard() {
     if (!name.trim()) return setErr("Add the name your cook should call out at pickup.");
     if (digits.length < 10) return setErr("Enter a 10-digit Indian mobile number.");
     setErr("");
-    save.mutate({ data: { name: name.trim(), phone: phone.trim() } }, {
+    save.mutate({ data: { name: name.trim(), phone: phone.trim(), email: email.trim() } }, {
       onSuccess: (p) => { qc.setQueryData(profile.key, p); toast({ title: "Contact details saved" }); },
       onError: (e2) => setErr(errorText(e2)),
     });
@@ -58,13 +59,14 @@ export function ProfileCard() {
   return (
     <section className={card} aria-labelledby="h-contact">
       <h2 id="h-contact" className="font-serif text-xl font-bold text-cnd-olive">Contact details</h2>
-      <p className="text-sm text-muted-foreground mb-4">Shared only with the cook of an order you place.</p>
+      <p className="text-sm text-muted-foreground mb-4">Your name and mobile are shared only with the cook of an order you place. Your email isn't shared with cooks.</p>
       {profile.isLoading ? <div className="h-24 rounded-xl bg-muted animate-pulse" /> : profile.isError ? (
         <p className="text-sm text-destructive">Couldn't load your details. <button className="underline" onClick={() => void profile.refetch()}>Retry</button></p>
       ) : (
         <form onSubmit={submit} className="grid sm:grid-cols-2 gap-3">
           <label className="text-sm font-semibold">Name<Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="mt-1 bg-background" data-testid="input-profile-name" /></label>
           <label className="text-sm font-semibold">Mobile<Input value={phone} maxLength={30} inputMode="tel" placeholder="+91 98200 12345" onChange={(e) => setPhone(e.target.value)} className="mt-1 bg-background" data-testid="input-profile-phone" /></label>
+          <label className="text-sm font-semibold sm:col-span-2">Email (optional)<Input type="email" value={email} maxLength={254} autoComplete="email" onChange={(e) => setEmail(e.target.value)} className="mt-1 bg-background" data-testid="input-profile-email" /></label>
           {err && <p role="alert" className="sm:col-span-2 text-sm text-destructive">{err}</p>}
           <button disabled={save.isPending} className="sm:col-span-2 justify-self-start px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm disabled:opacity-50 inline-flex items-center gap-2" data-testid="button-save-profile">
             {save.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Save details

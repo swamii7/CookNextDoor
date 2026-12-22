@@ -108,3 +108,6 @@ export function formatIstInput(ms: number) {
   const g = (t: string) => p.find((x) => x.type === t)?.value ?? '';
   return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
 }
+
+export const EMAIL_ERROR = 'Enter a valid email address, or leave it blank.';
+export const isEmailOrBlank = (value: string) => !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());

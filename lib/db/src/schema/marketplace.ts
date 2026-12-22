@@ -1,8 +1,13 @@
-import { pgTable, serial, text, integer, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, jsonb, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 export const marketProfiles = pgTable("market_profiles", {
   userId: text("user_id").primaryKey(), name: text("name").notNull(), phone: text("phone").notNull(),
+  email: text("email"),
+  // Welcome email outbox: null (never queued) -> due -> sending -> sent | failed.
+  welcomeStatus: text("welcome_status").$type<"due" | "sending" | "sent" | "failed">(),
+  welcomeAttempts: integer("welcome_attempts").notNull().default(0),
+  welcomeNextAttemptAt: timestamp("welcome_next_attempt_at", { withTimezone: true }),
 });
 export const marketAddresses = pgTable("market_addresses", {
   id: serial("id").primaryKey(), userId: text("user_id").notNull(),

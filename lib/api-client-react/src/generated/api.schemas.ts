@@ -1260,6 +1260,8 @@ export interface MarketProfile {
   name: string;
   /** @maxLength 30 */
   phone: string;
+  /** @maxLength 254 */
+  email?: string;
 }
 
 export type MarketAddressInputLabel = typeof MarketAddressInputLabel[keyof typeof MarketAddressInputLabel];
