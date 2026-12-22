@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cook Next Door",
     "slug": "cooknextdoor",
-    "version": "0.0.14",
+    "version": "0.0.15",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cooknextdoor-mobile",
@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.cooknextdoor.app",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -50,7 +50,7 @@
       },
       "package": "com.cooknextdoor.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 14
+      "versionCode": 15
     },
     "web": {
       "output": "single",
@@ -104,7 +104,7 @@
               ]
             },
             "enableMinifyInReleaseBuilds": true,
-            "extraProguardRules": "# Keep Kotlin metadata and annotations (Expo modules read them at runtime)\n-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions\n-keep class kotlin.Metadata { *; }\n# React Native core, Hermes and JNI bridges (found by name from C++ and JS)\n-keep class com.facebook.react.** { *; }\n-keep class com.facebook.hermes.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.facebook.soloader.** { *; }\n-keep class com.facebook.yoga.** { *; }\n-keep class com.facebook.fbreact.** { *; }\n# Expo modules (all expo-* packages and @clerk/expo bridge)\n-keep class expo.modules.** { *; }\n# Native modules used by the app\n-keep class com.swmansion.** { *; }\n-keep class com.th3rdwave.safeareacontext.** { *; }\n-keep class com.reactnativekeyboardcontroller.** { *; }\n-keep class com.horcrux.svg.** { *; }\n-keep class com.reactnativecommunity.asyncstorage.** { *; }\n-dontwarn com.facebook.react.**\n-dontwarn expo.modules.**\n# Expo uses reflection to obtain the generated package list and modules provider.\n-keep class expo.modules.ExpoModulesPackageList { *; }\n-keep class expo.modules.ExpoModulesPackageList$Companion { *; }\n# Preserve the JNI return descriptor for ReactHostImpl.reload(String).\n-keep interface com.facebook.react.interfaces.TaskInterface\n-keepclassmembers class com.facebook.react.runtime.ReactHostImpl { com.facebook.react.interfaces.TaskInterface reload(java.lang.String); }"
+            "extraProguardRules": "# Keep Kotlin metadata and annotations (Expo modules read them at runtime)\n-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions\n-keep class kotlin.Metadata { *; }\n# React Native core, Hermes and JNI bridges (found by name from C++ and JS)\n-keep class com.facebook.react.** { *; }\n-keep class com.facebook.hermes.** { *; }\n-keep class com.facebook.jni.** { *; }\n-keep class com.facebook.soloader.** { *; }\n-keep class com.facebook.yoga.** { *; }\n-keep class com.facebook.fbreact.** { *; }\n# Expo modules (all expo-* packages and @clerk/expo bridge)\n-keep class expo.modules.** { *; }\n# Native modules used by the app\n-keep class com.swmansion.** { *; }\n-keep class com.th3rdwave.safeareacontext.** { *; }\n-keep class com.reactnativekeyboardcontroller.** { *; }\n-keep class com.horcrux.svg.** { *; }\n-keep class com.reactnativecommunity.asyncstorage.** { *; }\n-dontwarn com.facebook.react.**\n-dontwarn expo.modules.**\n# Expo uses reflection to obtain the generated package list and modules provider.\n-keep class expo.modules.ExpoModulesPackageList { *; }\n-keep class expo.modules.ExpoModulesPackageList$Companion { *; }\n# Preserve the JNI return descriptor for ReactHostImpl.reload(String).\n-keep interface com.facebook.react.interfaces.TaskInterface\n-keepclassmembers class com.facebook.react.runtime.ReactHostImpl { com.facebook.react.interfaces.TaskInterface reload(java.lang.String); }\n# WorkManager/Room are created by reflection from androidx.startup at app launch (expo/expo#52173).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }\n-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }"
           }
         }
       ]
