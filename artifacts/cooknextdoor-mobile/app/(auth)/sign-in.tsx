@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import { AUTH_MODE } from '@/lib/auth';
+import { setGuest, useGuest } from '@/lib/guest';
 import { TestSignInScreen, AuthUnavailableScreen } from '@/components/TestSignIn';
 import { useColors } from '@/hooks/useColors';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -19,6 +20,7 @@ function ClerkPhoneSignInScreen() {
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
   const sending = useRef(false);
+  const guest = useGuest();
   const [busy, setBusy] = useState(false);
   const [digits, setDigits] = useState('');
   const [touched, setTouched] = useState(false);
@@ -59,8 +61,8 @@ function ClerkPhoneSignInScreen() {
           <Text style={[s.kicker, { color: c.secondaryForeground }]}>COOK NEXT DOOR</Text>
         </View>
 
-        <Text style={[s.title, { color: c.heading }]}>Create your account</Text>
-        <Text style={[s.sub, { color: c.mutedForeground }]}>Sign up with your mobile number and we’ll text you a six-digit code. Already joined? The same number signs you in.</Text>
+        <Text style={[s.title, { color: c.heading }]}>Your number, your neighbourhood table</Text>
+        <Text style={[s.sub, { color: c.mutedForeground }]}>Sign in or join with your mobile number. We’ll text you a six-digit code.</Text>
 
         <Text style={[s.label, { color: c.foreground }]}>Mobile number</Text>
         <View style={[s.phoneRow, { backgroundColor: c.card, borderColor: touched && digits && !valid ? c.destructive : c.border, borderRadius: c.radius }]}>
@@ -108,8 +110,22 @@ function ClerkPhoneSignInScreen() {
 
         <Pressable disabled={busy} style={[s.emailBtn, { borderColor: c.heading, borderRadius: c.radius }]} onPress={() => router.push('/email-sign-in' as never)} testID="link-email-sign-in">
           <Ionicons name="mail-outline" size={20} color={c.heading} />
-          <Text style={[s.emailText, { color: c.heading }]}>Sign in with email</Text>
+          <Text style={[s.emailText, { color: c.heading }]}>Use email instead</Text>
         </Pressable>
+
+        <Pressable
+          disabled={busy}
+          style={s.browseBtn}
+          onPress={() => {
+            if (guest && router.canGoBack()) { router.back(); return; }
+            setGuest(true);
+            router.replace('/' as never);
+          }}
+          testID="browse-as-guest"
+        >
+          <Text style={[s.browseText, { color: c.primary }]}>{guest ? 'Not now' : 'Browse without signing in'}</Text>
+        </Pressable>
+
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -137,6 +153,8 @@ const s = StyleSheet.create({
   dividerText: { paddingHorizontal: 16, fontSize: 14, fontFamily: 'Inter_500Medium' },
   emailBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 54, borderWidth: 1.5 },
   emailText: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
+  browseBtn: { alignItems: 'center', justifyContent: 'center', height: 48, marginTop: 12 },
+  browseText: { fontSize: 15, fontFamily: 'Inter_600SemiBold' },
 });
 
 export default function PhoneSignInScreen() {

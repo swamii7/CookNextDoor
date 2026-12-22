@@ -1,8 +1,8 @@
-/** Only allow known native destinations. Legacy paid orders are not test orders. */
+/** Only allow known native destinations. Keep historical receipts separate from pickup orders. */
 export function notificationRoute(link?: string | null): string {
   if (!link || !link.startsWith('/') || link.startsWith('//')) return '/notifications';
   const path = link.split(/[?#]/)[0].replace(/\/$/, '') || '/';
-  const test = /^\/test-orders\/([1-9]\d*)$/.exec(path);
+  const test = /^\/(?:test-)?orders\/([1-9]\d*)$/.exec(path);
   if (test) return `/order/${test[1]}`;
   const historical = /^\/order\/([1-9]\d*)$/.exec(path);
   if (historical) return `/historical-order/${historical[1]}`;

@@ -129,7 +129,7 @@ export default function TestOrderDetail() {
           <StatusPill status={o.status} label={trackerLabel(o.status)} />
         </View>
         <P muted size={13}>Pickup {istDateTime(o.scheduledAt)}</P>
-        <P bold>{o.isTest ? "Practice record · No payment due" : ["cancelled", "declined"].includes(o.status)
+        <P bold>{o.isTest === true ? "Sample order · No payment due" : ["cancelled", "declined"].includes(o.status)
           ? "No payment due" : o.status === "completed" ? `Cash at pickup · ${inr(o.total)}` : `Pay ${inr(o.total)} in cash at pickup`}</P>
         <OrderTracker steps={tracker.steps} terminal={tracker.terminal} currentInfo={currentInfo} />
         <P muted size={12}>Steps change when the cook updates the order; times are when that happened. Pickup only, no live tracking.</P>

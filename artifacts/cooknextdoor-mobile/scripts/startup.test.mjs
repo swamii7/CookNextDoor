@@ -8,6 +8,19 @@ const require = createRequire(import.meta.url);
 const app = require('../app.json').expo;
 const matrix = require('../node_modules/expo/bundledNativeModules.json');
 
+test('release bundling resolves the Expo preset from the mobile package', () => {
+  const { dependencies } = require('../package.json');
+  assert.ok(dependencies['babel-preset-expo']);
+  const config = require('../babel.config.js')({ cache() {} });
+  assert.equal(config.presets[0][0], require.resolve('babel-preset-expo'));
+  const result = require('@babel/core').transformFileSync(require.resolve('../app/_layout.tsx'), {
+    configFile: require.resolve('../babel.config.js'),
+    envName: 'production',
+    caller: { name: 'metro', platform: 'ios', isDev: false },
+  });
+  assert.ok(result.code.length > 0);
+});
+
 test('React and React DOM match the mobile runtime, not the website catalog', () => {
   for (const name of ['react', 'react-dom']) {
     assert.equal(require(`${name}/package.json`).version, matrix[name]);

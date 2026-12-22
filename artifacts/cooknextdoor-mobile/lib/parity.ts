@@ -39,10 +39,10 @@ export function nativeRouteFor(link: string | null | undefined): string | null {
   if (!link) return null;
   let path = link.trim();
   try { if (/^https?:\/\//.test(path)) path = new URL(path).pathname + new URL(path).search; } catch { return null; }
-  const [bare] = path.split('?');
+  const [bare] = path.split(/[?#]/);
   const clean = bare.replace(/\/+$/, '') || '/';
   const mapped = clean;
-  let m = mapped.match(/^\/test-orders\/(\d+)$/); if (m) return `/order/${m[1]}`;
+  let m = mapped.match(/^\/(?:test-)?orders\/([1-9]\d*)$/); if (m) return `/order/${m[1]}`;
   m = mapped.match(/^\/order\/(\d+)$/); if (m) return `/order/${m[1]}`;
   m = mapped.match(/^\/dish\/(\d+)$/); if (m) return `/dish/${m[1]}`;
   m = mapped.match(/^\/chef\/(\d+)$/); if (m) return `/chef/${m[1]}`;

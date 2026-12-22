@@ -60,7 +60,7 @@ export default function OrdersTab() {
               </View>
               <Text style={[st.sub, { color: c.mutedForeground }]} numberOfLines={1}>{o.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')}</Text>
               <Text style={[st.sub, { color: c.mutedForeground }]}>Pickup {istDateTime(o.scheduledAt)} · {inr(o.total)}</Text>
-              <P muted size={12}>{o.isTest ? 'Practice record · No payment due' : ['cancelled', 'declined'].includes(o.status) ? 'No payment due' : 'Cash at pickup'}</P>
+              <P muted size={12}>{o.isTest === true ? 'Sample order · No payment due' : ['cancelled', 'declined'].includes(o.status) ? 'No payment due' : 'Cash at pickup'}</P>
             </View>
             <Feather name="chevron-right" size={18} color={c.mutedForeground} />
           </Pressable>

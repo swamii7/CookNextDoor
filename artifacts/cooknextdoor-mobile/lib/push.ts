@@ -164,7 +164,7 @@ export function usePush(userId: string | null) {
         invalidate();
         const orderId = String(content.data?.orderId ?? '');
         const link = /^[1-9]\d*$/.test(orderId) && Number.isSafeInteger(Number(orderId))
-          ? `/test-orders/${orderId}` : content.data?.link;
+          ? `/orders/${orderId}` : content.data?.link;
         router.push(notificationRoute(typeof link === 'string' ? link : null) as never);
         api.clearLastNotificationResponse();
       } catch { warned(); }
